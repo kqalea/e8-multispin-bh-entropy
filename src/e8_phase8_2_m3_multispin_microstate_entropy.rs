@@ -1,22 +1,22 @@
 // =============================================================================
-// E8 普朗克晶格湧現宇宙：Phase 8.2 [模組 3] — 平直因果菱形多自旋顯式微觀態對數異常
-//   ＋ 真實 3D E8 Primal-Dual DEC 麥克斯韋 1-form 面積係數與 κ_SM = 3.41 ℓ_P 複核
+// E8 Planck lattice emergent universe: Phase 8.2 [module 3] -- multi-spin explicit-microstate logarithmic anomalies on the flat causal diamond
+//   plus a cross-check of the real 3D E8 primal-dual DEC Maxwell 1-form area coefficient and kappa_SM = 3.41 l_P
 // -----------------------------------------------------------------------------
-// 全零外部依賴單檔 Rust 引擎
-// 編譯執行：rustc -O e8_phase8_2_m3_multispin_microstate_entropy.rs -o e8_phase8_2_m3 && ./e8_phase8_2_m3
+// Single-file Rust engine with zero external dependencies
+// Compile and run: rustc -O e8_phase8_2_m3_multispin_microstate_entropy.rs -o e8_phase8_2_m3 && ./e8_phase8_2_m3
 //
-// 核心防自嗨設計：
-//   1. [Audit 3A] 顯式微觀態對角化 (N_r = 180, ℓ_max = 1800 + 精確兩點微擾解析尾項
-//      至 ℓ = 200,000)：先獨立驗明單角動量通道 ℓ=0 與 ℓ=1 各精確貢獻 +1/6 ln R，
-//      再於同一套微觀譜同時驗證標量 (-1/90)、麥克斯韋體積 (-16/45) 與線性重力子
-//      (-61/45) 對 E8 紫外軟化 (η_2 = -0.0815) 之全面免疫性。
-//   2. [Audit 3B] Donnelly-Wall 球面電通量 Edge Modes：於 S² 拉普拉斯譜 λ_ℓ = ℓ(ℓ+1)/R²
-//      比較標準熱核與 E8 軟化紫外核（先以精確級數 E_1(x) 把關誤差 < 1e-14），獨立萃取
-//      γ_log^(edge) = -1/3，與 Audit 3A 體積項閉環還原 4D 麥克斯韋共形異常 -31/45。
-//   3. [Audit 3C] 真實 3D E8->H3 與 Z^3 Primal-Dual DEC 複形（同 Phase 7.2.4 底座）：
-//      以嚴格無規範固定之範圍投影 U_inv = range((*1_A)^(-1/2) d1_A^T) 實測 100% 規範
-//      不變之橫向光子糾纏熵（assert! 規範洩漏 < 1e-12 且海森堡下界 ν_min >= 0.5），
-//      並以抗半徑偏移二次面積斜率實測 η_EM = α_(1,1pol)/α_0，定量複核 κ_SM 與 GW250114 回音！
+// Core anti-self-deception design:
+//   1. [Audit 3A] explicit-microstate diagonalisation (N_r = 180, l_max = 1800 plus the exact two-point perturbative tail
+//      to l = 200,000): first verify independently that the single angular-momentum channels l = 0 and l = 1 each contribute +1/6 ln R exactly,
+//      then use that same microscopic spectrum to verify at once that the scalar (-1/90), the Maxwell bulk (-16/45) and the linear graviton
+//      (-61/45) channels are fully immune to the E8 ultraviolet softening (eta_2 = -0.0815).
+//   2. [Audit 3B] Donnelly-Wall sphere electric-flux edge modes: on the S^2 Laplacian spectrum lambda_l = l(l+1)/R^2
+//      compare the standard heat kernel against the E8 softened UV kernel (gated on the exact series for E_1(x) to below 1e-14) and extract independently
+//      gamma_log^(edge) = -1/3, which closes with the Audit 3A bulk term to recover the 4D Maxwell conformal anomaly -31/45.
+//   3. [Audit 3C] the real 3D E8 -> H3 and Z^3 primal-dual DEC complexes (same basis as Phase 7.2.4):
+//      use the strictly gauge-unfixed range projection U_inv = range((*1_A)^(-1/2) d1_A^T) to measure a 100% gauge-
+//      invariant transverse photon entanglement entropy (asserting gauge leakage below 1e-12 and the Heisenberg bound nu_min >= 0.5),
+//      and measure eta_EM = alpha_(1,1pol)/alpha_0 from the radius-shift-resistant quadratic area slope, quantifying kappa_SM and the GW250114 echo
 // =============================================================================
 
 use std::collections::{HashMap, VecDeque};
@@ -31,7 +31,7 @@ const PHI_BAR: f64 = -0.6180339887498948482;
 const EULER_GAMMA: f64 = 0.5772156649015328606;
 
 // =============================================================================
-// 第 1 節：基礎 3D 向量運算與精確 Z[φ] E8 -> H3 / Z^3 點雲生成
+// Section 1: basic 3D vector arithmetic and exact Z[phi] generation of the E8 -> H3 and Z^3 point sets
 // =============================================================================
 
 #[derive(Clone, Copy, Debug)]
@@ -195,7 +195,7 @@ fn generate_cubic_points(r_box_eff: f64) -> Vec<Vec3> {
 }
 
 // =============================================================================
-// 第 2 節：精確 3D 凸多面體裁切與完整 Primal-Dual DEC 複形 (與 Phase 7.2.4 同源)
+// Section 2: exact 3D convex-polyhedron clipping and the full primal-dual DEC complex (same origin as Phase 7.2.4)
 // =============================================================================
 
 #[derive(Clone)]
@@ -398,7 +398,7 @@ struct FullDecComplex {
     #[allow(dead_code)]
     edge_mid: Vec<Vec3>,
 
-    // 僅包含「完整共圓閉環之所有邊皆屬活動內域邊」之面索引標記
+    // face-index flags for faces whose complete cocircular loop lies entirely on active interior edges
     face_int_edges: Vec<Vec<(usize, f64)>>,
     face_is_complete: Vec<bool>,
     star2: Vec<f64>,
@@ -676,7 +676,7 @@ fn build_full_dec_complex(points: Vec<Vec3>, r_int: f64) -> FullDecComplex {
 }
 
 // =============================================================================
-// 第 3 節：高精度線性代數（Householder TRED2 + Implicit QL TQL2、快速矩陣乘法、OLS）
+// Section 3: high-accuracy linear algebra (Householder TRED2 + implicit QL TQL2, fast matrix products, OLS)
 // =============================================================================
 
 fn symmetric_eigen(a_in: &[f64], n: usize) -> (Vec<f64>, Vec<f64>) {
@@ -826,7 +826,7 @@ fn mat_mul(a: &[f64], b: &[f64], m: usize, k: usize, p: usize) -> Vec<f64> {
     c
 }
 
-/// 快取友善之對稱函數矩陣建構：M = V diag(f(λ)) V^T（支援只保留子集模式 cols_idx）
+/// Cache-friendly construction of a symmetric function of a matrix: M = V diag(f(lambda)) V^T, optionally restricted to the subset cols_idx
 fn build_sym_func_subset(
     evals: &[f64],
     evecs: &[f64],
@@ -835,7 +835,7 @@ fn build_sym_func_subset(
     f: impl Fn(f64) -> f64,
 ) -> Vec<f64> {
     let nc = cols.len();
-    // 預先轉置為 (nc x n) 行主序，令外積完全順序掃描快取！
+    // Pre-transpose to (nc x n) row-major so that the outer products sweep the cache in order
     let mut v_t = vec![0.0_f64; nc * n];
     let mut w_vals = Vec::with_capacity(nc);
     for (c_pos, &col) in cols.iter().enumerate() {
@@ -933,7 +933,7 @@ fn self_check_eigensolver() -> f64 {
     max_err / max_a
 }
 
-/// 由對稱正定 (X_A, P_A) 經對稱相似變換 X_A^(1/2) P_A X_A^(1/2) 精確計算高斯辛糾纏熵與最小辛本徵值 ν_min
+/// Exact Gaussian symplectic entanglement entropy and smallest symplectic eigenvalue nu_min from the symmetric positive definite (X_A, P_A) via the symmetric similarity transform X_A^(1/2) P_A X_A^(1/2)
 fn gaussian_symplectic_entropy(x_a: &[f64], p_a: &[f64], na: usize) -> (f64, f64) {
     if na == 0 { return (0.0, 0.5); }
     let (xe, xv) = symmetric_eigen(x_a, na);
@@ -964,7 +964,7 @@ fn gaussian_symplectic_entropy(x_a: &[f64], p_a: &[f64], na: usize) -> (f64, f64
 }
 
 // =============================================================================
-// 第 4 節：[Audit 3A] 多自旋徑向球諧顯式微觀態對角化 (標量 / 麥克斯韋 / 重力子)
+// Section 4: [Audit 3A] multi-spin radial spherical-harmonic explicit-microstate diagonalisation (scalar, Maxwell, graviton)
 // =============================================================================
 
 #[inline]
@@ -1146,10 +1146,10 @@ fn radial_sector_entropies(ell: usize, n_r: usize, radii: &[usize], alpha_e8: f6
 }
 
 struct MultiSpinRadialResult {
-    // 單角動量通道 (檢驗每少一組 m-態精確減去 -1/6 ln R)
+    // single angular-momentum channel: verify that each dropped m-state removes exactly -1/6 ln R
     gamma_l0: f64,
     gamma_l1_per_m: f64,
-    // 三大自旋體積通道 (c_2 面積係數與 γ_log 對數異常)
+    // the three spin bulk channels: the c_2 area coefficient and the gamma_log anomaly
     c2_s0: f64,
     gamma_s0: f64,
     c2_s1_bulk: f64,
@@ -1238,7 +1238,7 @@ fn compute_multispin_radial_anomalies(
         }
     }
 
-    // 自同一份精確微觀態譜直接組出 Spin-0 (ℓ>=0), Spin-1 體積 (2×ℓ>=1), Spin-2 體積 (2×ℓ>=2)
+    // assemble spin-0 (l >= 0), spin-1 bulk (2 x l >= 1) and spin-2 bulk (2 x l >= 2) directly from the same exact microscopic spectrum
     let mut total_s1_bulk = vec![0.0; n_rad];
     let mut total_s2_bulk = vec![0.0; n_rad];
     for i in 0..n_rad {
@@ -1266,10 +1266,10 @@ fn compute_multispin_radial_anomalies(
 }
 
 // =============================================================================
-// 第 5 節：[Audit 3B] Donnelly-Wall 球面電通量 Edge Modes (-1/3) 與 -31/45 閉環
+// Section 5: [Audit 3B] Donnelly-Wall sphere electric-flux edge modes (-1/3) and the -31/45 closure
 // =============================================================================
 
-// 16 點 Gauss-Legendre 節點與權重（於 [-1, 1] 精確至 31 階多項式）
+// 16-point Gauss-Legendre nodes and weights, exact for polynomials up to degree 31 on [-1, 1]
 const GL16_X: [f64; 16] = [
     -0.98940093499164993260, -0.94457502307323257608, -0.86563120238783174388, -0.75540440835500303390,
     -0.61787624440264374845, -0.45801677765722738634, -0.28160355077925891323, -0.09501250983763744019,
@@ -1291,17 +1291,17 @@ fn gl16_integrate(a: f64, b: f64, f: impl Fn(f64) -> f64) -> f64 {
     half * sum
 }
 
-/// 廣義熱核積分 G_β(x) = ∫_x^∞ (du / u) * exp(-u / √(1 + β u))
-///   - β = 0.0 時精確等於標準指數積分 E_1(x)
-///   - β = 2 α_E8 時對應 E8 普朗克紫外軟化形狀因子，改動非普適面積係數但不改 IR 對數項！
+/// Generalised heat-kernel integral G_beta(x) = int_x^inf (du / u) * exp(-u / sqrt(1 + beta u))
+///   - at beta = 0 it reduces exactly to the standard exponential integral E_1(x)
+///   - at beta = 2 alpha_E8 it is the E8 Planck UV softening form factor, which shifts the non-universal area coefficient without touching the infrared log term
 fn generalized_hk_kernel(x: f64, beta_uv: f64) -> f64 {
     let g = |u: f64| -> f64 {
         let arg = if beta_uv > 0.0 { u / (1.0 + beta_uv * u).sqrt() } else { u };
         (-arg).exp()
     };
     let tail_from = |x_start: f64| -> f64 {
-        // 變數代換 u = x_start + t^2 / (1 - t)^2 => du = 2t/(1-t)^3 dt, t ∈ [0, 1)
-        // 對 x_start >= 1 採 4 段複合 16 點 GL 達機器精度 1e-15！
+        // Substitute u = x_start + t^2 / (1 - t)^2, so du = 2t/(1-t)^3 dt with t in [0, 1)
+        // For x_start >= 1, four composite 16-point GL panels reach machine precision at 1e-15
         let edges = [0.0, 0.35, 0.65, 0.85, 0.999999];
         let mut acc = 0.0;
         for s in 0..4 {
@@ -1321,7 +1321,7 @@ fn generalized_hk_kernel(x: f64, beta_uv: f64) -> f64 {
         tail_from(x)
     } else {
         let c1 = tail_from(1.0);
-        // ∫_x^1 (g(u) / u) du = -ln(x) + ∫_x^1 ((g(u) - 1) / u) du（被積函數於 u=0 光滑 C^∞）
+        // int_x^1 (g(u) / u) du = -ln(x) + int_x^1 ((g(u) - 1) / u) du, whose integrand is smooth (C-infinity) at u = 0
         let smooth = gl16_integrate(x, 1.0, |u| {
             if u < 1e-12 { -1.0 } else { (g(u) - 1.0) / u }
         });
@@ -1329,7 +1329,7 @@ fn generalized_hk_kernel(x: f64, beta_uv: f64) -> f64 {
     }
 }
 
-/// 精確級數自檢 E_1(x) = -γ_E - ln(x) - Σ_{k>=1} (-x)^k / (k · k!)
+/// Exact series self-check E_1(x) = -gamma_E - ln(x) - Sum_{k>=1} (-x)^k / (k * k!)
 fn verify_hk_kernel_e1() -> f64 {
     let mut max_err = 0.0_f64;
     for &x in &[0.05_f64, 0.25, 1.0, 2.5] {
@@ -1351,9 +1351,9 @@ struct EdgeModeResult {
     s_at_r_max: f64,
 }
 
-/// Donnelly-Wall 球面 S² 電通量邊界模式熵：
+/// Donnelly-Wall entropy of the S^2 electric-flux edge modes:
 ///   S_edge(R) = -½ Σ_{ℓ>=1} (2ℓ+1) G_β(a² ℓ(ℓ+1) / R²) - ½ ln(4π R² / a²)
-/// 其中第二項來自高斯律零模約束 δ(∫_{S²} E_⊥ dA) = (1/√A) δ(e_00) 之精確面積歸一化！
+/// The second term comes from the exact area normalisation of the Gauss-law zero-mode constraint delta(int_{S^2} E_perp dA) = (1/sqrt(A)) delta(e_00)
 fn compute_s2_edge_mode_anomaly(radii: &[usize], beta_uv: f64) -> EdgeModeResult {
     let mut s_vals = Vec::with_capacity(radii.len());
     for &na in radii {
@@ -1384,7 +1384,7 @@ fn compute_s2_edge_mode_anomaly(radii: &[usize], beta_uv: f64) -> EdgeModeResult
 }
 
 // =============================================================================
-// 第 6 節：[Audit 3C] 真實 3D E8 / Z^3 Primal-Dual DEC 麥克斯韋 1-form 糾纏熵與 κ 複核
+// Section 6: [Audit 3C] real 3D E8 / Z^3 primal-dual DEC Maxwell 1-form entanglement entropy and the kappa cross-check
 // =============================================================================
 
 struct Dec3DGroundState {
@@ -1394,15 +1394,15 @@ struct Dec3DGroundState {
     n_zero_m1: usize,
     n_neg_m1: usize,
     n_phys_m1: usize,
-    x0_full: Vec<f64>,   // 標量 0-form (n_v_int x n_v_int)
+    x0_full: Vec<f64>,   // scalar 0-form (n_v_int x n_v_int)
     p0_full: Vec<f64>,
-    x1_phys: Vec<f64>,   // 麥克斯韋 1-form 物理橫向空間 (n_e_int x n_e_int)
+    x1_phys: Vec<f64>,   // Maxwell 1-form physical transverse space (n_e_int x n_e_int)
     p1_phys: Vec<f64>,
-    p_gauge: Vec<f64>,   // 規範零模投影矩陣 P_gauge = V_0 V_0^T (用於機器精度驗證 U_inv 零洩漏!)
+    p_gauge: Vec<f64>,   // gauge zero-mode projector P_gauge = V_0 V_0^T, used to verify to machine precision that U_inv leaks nothing
 }
 
 fn build_3d_dec_ground_states(dec: &FullDecComplex) -> Dec3DGroundState {
-    // 1) 標量 0-form 完整基態關聯 (X_0, P_0)
+    // 1) full ground-state correlators of the scalar 0-form (X_0, P_0)
     let nv = dec.int_v.len();
     let mut l0 = vec![0.0_f64; nv * nv];
     for (ii, &orig_i) in dec.int_v.iter().enumerate() {
@@ -1422,7 +1422,7 @@ fn build_3d_dec_ground_states(dec: &FullDecComplex) -> Dec3DGroundState {
     let x0_full = build_sym_func(&ev0, &ec0, nv, |l| 0.5 / l.max(1e-14).sqrt());
     let p0_full = build_sym_func(&ev0, &ec0, nv, |l| 0.5 * l.max(1e-14).sqrt());
 
-    // 2) 麥克斯韋 1-form 對稱旋度算子 M_1 = *1^{-1/2} d1^T *2 d1 *1^{-1/2}
+    // 2) symmetric Maxwell 1-form curl operator M_1 = *1^{-1/2} d1^T *2 d1 *1^{-1/2}
     let ne = dec.n_e_int;
     let mut m1 = vec![0.0_f64; ne * ne];
     for (fid, fe) in dec.face_int_edges.iter().enumerate() {
@@ -1483,9 +1483,9 @@ struct Sphere3DEntropySample {
     r_eff_v: f64,
 }
 
-/// 於指定中心與半徑 R 上，以嚴格頂點誘導子複形 (V_A -> E_A -> F_A) 使標量 0-form 與
-/// 麥克斯韋 1-form 共享完全相同的實心球域，計算 100% 規範不變之體積糾纏熵，
-/// 並顯式拆解區域邊空間 E_A = 物理橫向模 ⊕ 內部規範零模 ⊕ 球面邊界電通量模！
+/// At a given centre and radius R, use the strictly vertex-induced subcomplex (V_A -> E_A -> F_A) so that the scalar 0-form and the
+/// Maxwell 1-form share exactly the same solid ball and the bulk entanglement entropy is 100% gauge invariant,
+/// and decompose the region edge space explicitly: E_A = physical transverse modes + interior gauge zero modes + sphere boundary electric-flux modes
 fn measure_3d_sphere_entropies(
     dec: &FullDecComplex,
     gs: &Dec3DGroundState,
@@ -1495,7 +1495,7 @@ fn measure_3d_sphere_entropies(
     let nv = gs.n_v_int;
     let ne = gs.n_e_int;
 
-    // --- 1) 共享球域頂點集 V_A (r <= r_cut) 與標量 0-form 糾纏熵 ---
+    // --- 1) shared ball vertex set V_A with r <= r_cut, and the scalar 0-form entanglement entropy ---
     let mut in_va = vec![false; dec.points.len()];
     let mut a_v = Vec::new();
     let mut max_rv_in = 0.0_f64;
@@ -1523,9 +1523,9 @@ fn measure_3d_sphere_entropies(
         }
     }
     let (s_scalar, nu_min_s) = gaussian_symplectic_entropy(&xa_0, &pa_0, na_v);
-    assert!(nu_min_s >= 0.5 - 1e-8, "標量 3D 辛本徵值不得違反海森堡下界！");
+    assert!(nu_min_s >= 0.5 - 1e-8, "the scalar 3D symplectic eigenvalue must not violate the Heisenberg bound");
 
-    // --- 2) 頂點誘導麥克斯韋 1-form 邊集 E_A = { (u,v) : u ∈ V_A 且 v ∈ V_A } (零懸掛邊！) ---
+    // --- 2) vertex-induced Maxwell 1-form edge set E_A = {(u,v) : u in V_A and v in V_A}, with no dangling edges ---
     let mut in_ea = vec![false; ne];
     let mut e_to_local = vec![usize::MAX; ne];
     let mut a_e = Vec::new();
@@ -1538,8 +1538,8 @@ fn measure_3d_sphere_entropies(
     }
     let na_e = a_e.len();
 
-    // 建立局部磁旋度算子 W_A = (*1_A)^{-1/2} d1_A^T *2_A d1_A (*1_A)^{-1/2}
-    // 僅納入完整閉環且所有邊皆落在 E_A 之原始面 f => 保證 range(W_A) 精確正交於全宇宙所有規範零模！
+    // build the local magnetic curl operator W_A = (*1_A)^{-1/2} d1_A^T *2_A d1_A (*1_A)^{-1/2}
+    // include only primal faces f whose complete loop lies in E_A, which guarantees range(W_A) is exactly orthogonal to every gauge zero mode of the whole complex
     let mut w_a = vec![0.0_f64; na_e * na_e];
     for (fid, fe) in dec.face_int_edges.iter().enumerate() {
         if !dec.face_is_complete[fid] { continue; }
@@ -1565,7 +1565,7 @@ fn measure_3d_sphere_entropies(
     let r_a = inv_cols.len();
     let k_a = ker_cols.len();
 
-    // 萃取子矩陣 (X1_phys)_{AA}, (P1_phys)_{AA}, (P_gauge)_{AA}
+    // extract the submatrices (X1_phys)_{AA}, (P1_phys)_{AA}, (P_gauge)_{AA}
     let mut xa_1 = vec![0.0_f64; na_e * na_e];
     let mut pa_1 = vec![0.0_f64; na_e * na_e];
     let mut pg_aa = vec![0.0_f64; na_e * na_e];
@@ -1577,7 +1577,7 @@ fn measure_3d_sphere_entropies(
         }
     }
 
-    // 建構 U_inv (na_e x r_a) 與 U_inv^T (r_a x na_e)
+    // build U_inv (na_e x r_a) and U_inv^T (r_a x na_e)
     let mut u_inv = vec![0.0_f64; na_e * r_a];
     let mut u_inv_t = vec![0.0_f64; r_a * na_e];
     for (c_pos, &col) in inv_cols.iter().enumerate() {
@@ -1588,19 +1588,19 @@ fn measure_3d_sphere_entropies(
         }
     }
 
-    // 機器精度把關：驗證 ||U_inv^T P_gauge U_inv||_max == 0 (證明 [q̃_A, p̃_A] == i I_{r_A} 精確成立！)
+    // machine-precision gate: verify ||U_inv^T P_gauge U_inv||_max == 0, proving [q_A, p_A] == i I_{r_A} exactly
     let pg_u = mat_mul(&pg_aa, &u_inv, na_e, na_e, r_a);
     let leak_mat = mat_mul(&u_inv_t, &pg_u, r_a, na_e, r_a);
     let max_gauge_leak = leak_mat.iter().map(|v| v.abs()).fold(0.0_f64, f64::max);
 
-    // 計算嚴格規範不變之物理橫向光子關聯 (X̃_A, P̃_A) 與精確辛糾纏熵
+    // compute the strictly gauge-invariant physical transverse photon correlators (X_A, P_A) and the exact symplectic entropy
     let xa_u = mat_mul(&xa_1, &u_inv, na_e, na_e, r_a);
     let x_tilde = mat_mul(&u_inv_t, &xa_u, r_a, na_e, r_a);
     let pa_u = mat_mul(&pa_1, &u_inv, na_e, na_e, r_a);
     let p_tilde = mat_mul(&u_inv_t, &pa_u, r_a, na_e, r_a);
     let (s_em_bulk, min_nu_em) = gaussian_symplectic_entropy(&x_tilde, &p_tilde, r_a);
 
-    // 同步拆解核空間 ker(W_A) 為：內部規範零模 (P_phys = 0) vs. 球面邊界電通量模 E_⊥ (P_phys > 0)！
+    // decompose ker(W_A) in step into interior gauge zero modes (P_phys = 0) and sphere boundary electric-flux modes E_perp (P_phys > 0)
     let mut n_gauge_int_a = 0usize;
     let mut n_edge_flux_a = 0usize;
     if k_a > 0 {
@@ -1647,17 +1647,17 @@ fn measure_3d_sphere_entropies(
 struct Lattice3DAreaSummary {
     alpha0_raw: f64,
     alpha1_raw: f64,
-    alpha0_logcorr: f64,  // 扣除精確對數異常 (-1/90 ln R) 後之純面積係數
-    alpha1_logcorr: f64,  // 扣除精確對數異常 (-16/45 ln R) 後之純面積係數
+    alpha0_logcorr: f64,  // pure area coefficient after subtracting the exact log anomaly (-1/90 ln R)
+    alpha1_logcorr: f64,  // pure area coefficient after subtracting the exact log anomaly (-16/45 ln R)
     eta_em_raw: f64,      // α1_raw / (2 α0_raw)
     eta_em_logcorr: f64,  // α1_logcorr / (2 α0_logcorr)
     all_spheres_deep: bool,
     max_gauge_leak: f64,
     min_nu_em: f64,
     rows: Vec<(f64, f64, f64, f64, f64, f64, usize, usize, usize)>,
-    /// 物理橫向模數隨半徑的相對成長（<0.20 視為「誘導邊稀疏／模式數飽和」的病態區）
+    /// Relative growth of the physical transverse mode count with radius; below 0.20 is treated as pathological, meaning sparse induced edges or mode saturation
     mode_growth: f64,
-    /// 面積律擬合是否可信（模式數必須隨 R 成長，且 α1 必須為正）
+    /// Whether the area-law fit is trustworthy: the mode count must grow with R and alpha_1 must be positive
     fit_valid: bool,
 }
 
@@ -1687,7 +1687,7 @@ fn run_3d_dec_multispin_area_audit(
         for &obs in observers {
             let smp = measure_3d_sphere_entropies(dec, gs, obs, r);
             if std::env::var_os("E8_3CDBG").is_some() {
-                println!("    [3CDBG] r={:.2} obs=({:.2},{:.2},{:.2}) | V_A={} E_A={} 物理模={} 內規範={} 邊界E⊥={} | S0={:.4} S1={:.4}",
+                println!("    [3CDBG] r={:.2} obs=({:.2},{:.2},{:.2}) | V_A={} E_A={} phys={} interior gauge={} boundary E_perp={} | S0={:.4} S1={:.4}",
                     r, obs.x, obs.y, obs.z, smp.n_v_a, smp.n_e_a, smp.n_phys_a, smp.n_gauge_int_a, smp.n_edge_flux_a, smp.s_scalar, smp.s_em_bulk);
             }
             if !smp.all_deep { all_spheres_deep = false; }
@@ -1723,14 +1723,14 @@ fn run_3d_dec_multispin_area_audit(
         ));
     }
 
-    // 1) 標準二維面積律擬合：S(R) = 4π α R² + c_0
+    // 1) standard two-dimensional area-law fit: S(R) = 4 pi alpha R^2 + c_0
     let fit_area = |rs: &[f64], ss: &[f64], gamma_sub: f64| -> f64 {
         let des: Vec<Vec<f64>> = rs.iter().map(|&r| vec![4.0 * PI * r * r, 1.0]).collect();
         let y_corr: Vec<f64> = rs.iter().zip(ss.iter()).map(|(&r, &s)| s - gamma_sub * r.ln()).collect();
         fit_ols(&des, &y_corr)[0]
     };
 
-    // 退化偵測：若物理模數不隨半徑成長（誘導子複形的邊稀疏），S1 會被釘住 → α1 擬合無意義
+    // Degeneracy detection: if the physical mode count does not grow with radius because the induced subcomplex has sparse edges, S1 is pinned and the alpha_1 fit is meaningless
     let n_phys_first = rows.first().map(|r| r.6).unwrap_or(0);
     let n_phys_last = rows.last().map(|r| r.6).unwrap_or(0);
     let mode_growth = if n_phys_last > 0 {
@@ -1740,7 +1740,7 @@ fn run_3d_dec_multispin_area_audit(
     };
     let alpha0_raw = fit_area(&r_list, &s0_list, 0.0);
     let alpha1_raw = fit_area(&r_list, &s1_list, 0.0);
-    // 2) 零自由參數扣除 Audit 3A 精確對數異常 (-1/90 ln R 與 -16/45 ln R) 後之純面積斜率
+    // 2) pure area slope after subtracting the exact Audit 3A log anomalies (-1/90 ln R and -16/45 ln R) with no free parameters
     let alpha0_logcorr = fit_area(&r_list, &s0_list, -1.0 / 90.0);
     let alpha1_logcorr = fit_area(&r_list, &s1_list, -16.0 / 45.0);
 
@@ -1760,13 +1760,13 @@ fn run_3d_dec_multispin_area_audit(
     }
 }
 
-/// 由給定普朗克格距比例 κ = a_eff / ℓ_P 計算 GW250114 (M_f=62.7 M_☉, a_*=0.68, z=0.090) 視界回音時間 (ms)
+/// Horizon echo time (ms) for GW250114 (M_f = 62.7 Msun, a_* = 0.68, z = 0.090) at a given Planck spacing ratio kappa = a_eff / l_P
 fn gw250114_echo_time_ms(kappa: f64) -> (f64, f64) {
     const T_SUN_MS: f64 = 4.92549095e-3;
     const M_F: f64 = 62.7;
     const A_STAR: f64 = 0.68;
     const Z_RED: f64 = 0.090;
-    const T_ECHO_PLANCK_MS: f64 = 293.0738; // Phase 8.1 模組 4 κ=1.000 普朗克基準 (289.17 + 3.9038 ms)
+    const T_ECHO_PLANCK_MS: f64 = 293.0738; // Phase 8.1 module 4 Planck baseline at kappa = 1.000 (289.17 + 3.9038 ms)
 
     let m_ms = M_F * T_SUN_MS;
     let sq = (1.0 - A_STAR * A_STAR).sqrt();
@@ -1776,31 +1776,31 @@ fn gw250114_echo_time_ms(kappa: f64) -> (f64, f64) {
 }
 
 // =============================================================================
-// 第 7 節：主控流程與完全動態數據驅動裁決
+// Section 7: driver and fully data-driven verdict
 // =============================================================================
 
 fn main() {
     let t_start = Instant::now();
     println!("=================================================================================================");
-    println!("  E8 普朗克晶格湧現宇宙：Phase 8.2 [模組 3] — 多自旋顯式微觀態對數異常與 κ_SM = 3.41 ℓ_P 複核");
-    println!("  防自嗨邊界：本模組驗證平直因果菱形 (-1/90, -16/45, -31/45, -61/45)；+106/45 留待模組 4 彎曲史瓦西！");
+    println!("  E8 Planck lattice emergent universe: Phase 8.2 [module 3] -- multi-spin explicit-microstate logarithmic anomalies and the kappa_SM = 3.41 l_P cross-check");
+    println!("  Scope: this module verifies the flat causal diamond (-1/90, -16/45, -31/45, -61/45); the +106/45 case belongs to module 4 on curved Schwarzschild");
     println!("=================================================================================================\n");
 
     let eig_err = self_check_eigensolver();
     let e1_err = verify_hk_kernel_e1();
     println!(
-        "[底座把關] Householder-QL 殘差 = {:.2e} (< 1e-12) | 廣義熱核 E_1(x) 級數殘差 = {:.2e} (< 1e-14)\n",
+        "[base gate] Householder-QL residual = {:.2e} (< 1e-12) | generalised heat-kernel E_1(x) series residual = {:.2e} (< 1e-14)\n",
         eig_err, e1_err
     );
-    assert!(eig_err < 1e-12, "特徵求解器殘差超標！");
-    assert!(e1_err < 1e-13, "廣義熱核積分 E_1(x) 誤差超標！");
+    assert!(eig_err < 1e-12, "eigensolver residual exceeds tolerance");
+    assert!(e1_err < 1e-13, "generalised heat-kernel integral E_1(x) error exceeds tolerance");
 
     // -------------------------------------------------------------------------
-    // [Audit 3A] 多自旋徑向球諧顯式微觀態對角化與 E8 紫外軟化免疫實證
+    // [Audit 3A] multi-spin radial spherical-harmonic explicit-microstate diagonalisation and the E8 UV-immunity evidence
     // -------------------------------------------------------------------------
     let t_3a = Instant::now();
     println!("=================================================================================================");
-    println!("[Audit 3A] 平直因果菱形多自旋顯式微觀態對數異常 (N_r=180, ℓ_max=1800 + 精確解析尾項至 200,000)");
+    println!("[Audit 3A] Multi-spin explicit-microstate logarithmic anomalies on the flat causal diamond (N_r = 180, l_max = 1800 plus the analytic tail to 200,000)");
     println!("=================================================================================================");
 
     let n_r = 180usize;
@@ -1817,11 +1817,11 @@ fn main() {
     let g_s2_th = -61.0 / 45.0;
 
     println!(
-        "  [微擾尾項精度] ℓ={} 處精確矩陣 / 解析微擾比 = {:.6} | 面積係數 E8 相對標準變化 = {:+.1}%",
+        "  [perturbative tail accuracy] exact matrix over analytic perturbation at l = {} is {:.6} | E8 area coefficient change against standard {:+.1}%",
         ell_max, r_std.tail_match_ratio, 100.0 * (r_e8.c2_s0 - r_std.c2_s0) / r_std.c2_s0
     );
     println!("  -------------------------------------------------------------------------------------------------------------");
-    println!("  自旋通道 (平直 S² 球面)        | 理論值       | 標準晶格實測 |  E8 軟化實測 | 標準誤差% |  E8 誤差% | 雙模型差%");
+    println!("  spin channel (flat S^2)   | theory     | standard lattice | E8 softened | std error % | E8 error % | model difference %");
     println!("  -------------------------------------------------------------------------------------------------------------");
     let print_3a_row = |name: &str, th: f64, v_std: f64, v_e8: f64| {
         let e_std = 100.0 * (v_std - th) / th.abs();
@@ -1832,11 +1832,11 @@ fn main() {
             name, th, v_std, v_e8, e_std, e_e8, diff
         );
     };
-    print_3a_row("單模 ℓ=0 (對標 +1/6)", g_l_th, r_std.gamma_l0, r_e8.gamma_l0);
-    print_3a_row("單模 ℓ=1 每 m 態 (+1/6)", g_l_th, r_std.gamma_l1_per_m, r_e8.gamma_l1_per_m);
-    print_3a_row("自旋-0 實標量 (-1/90)", g_s0_th, r_std.gamma_s0, r_e8.gamma_s0);
-    print_3a_row("自旋-1 麥克斯韋體積 (-16/45)", g_s1_th, r_std.gamma_s1_bulk, r_e8.gamma_s1_bulk);
-    print_3a_row("自旋-2 線性重力子體積 (-61/45)", g_s2_th, r_std.gamma_s2_bulk, r_e8.gamma_s2_bulk);
+    print_3a_row("single mode l=0 (+1/6)", g_l_th, r_std.gamma_l0, r_e8.gamma_l0);
+    print_3a_row("single mode l=1 per m (+1/6)", g_l_th, r_std.gamma_l1_per_m, r_e8.gamma_l1_per_m);
+    print_3a_row("spin-0 real scalar (-1/90)", g_s0_th, r_std.gamma_s0, r_e8.gamma_s0);
+    print_3a_row("spin-1 Maxwell bulk (-16/45)", g_s1_th, r_std.gamma_s1_bulk, r_e8.gamma_s1_bulk);
+    print_3a_row("spin-2 linear graviton bulk (-61/45)", g_s2_th, r_std.gamma_s2_bulk, r_e8.gamma_s2_bulk);
 
     let rad_ratio_em = r_e8.c2_s1_bulk / (2.0 * r_e8.c2_s0);
     let rad_ratio_gw = r_e8.c2_s2_bulk / (2.0 * r_e8.c2_s0);
@@ -1844,16 +1844,16 @@ fn main() {
     let diff_s2_pct = 100.0 * (r_e8.gamma_s2_bulk - r_std.gamma_s2_bulk).abs() / g_s2_th.abs();
     println!("  -------------------------------------------------------------------------------------------------------------");
     println!(
-        "  [Audit 3A 耗時] {:.2} s | 連續徑向單偏振面積比：EM/S = {:.6}, GW/S = {:.6} | 紫外免疫雙模型差：S1={:.3}%, S2={:.3}%！\n",
+        "  [Audit 3A time] {:.2} s | continuum radial single-polarisation area ratios: EM/S = {:.6}, GW/S = {:.6} | UV-immunity model differences: S1 = {:.3}%, S2 = {:.3}%\n",
         t_3a.elapsed().as_secs_f64(), rad_ratio_em, rad_ratio_gw, diff_s1_pct, diff_s2_pct
     );
 
     // -------------------------------------------------------------------------
-    // [Audit 3B] Donnelly-Wall S² 電通量邊界模式 (-1/3) 與 -31/45 跡異常閉環
+    // [Audit 3B] Donnelly-Wall S^2 electric-flux edge modes (-1/3) and the -31/45 trace-anomaly closure
     // -------------------------------------------------------------------------
     let t_3b = Instant::now();
     println!("=================================================================================================");
-    println!("[Audit 3B] Donnelly-Wall 球面 S² 電通量 Edge Modes (-1/3) 與 4D 麥克斯韋跡異常 (-31/45) 閉環");
+    println!("[Audit 3B] Donnelly-Wall sphere S^2 electric-flux edge modes (-1/3) and the 4D Maxwell trace anomaly (-31/45) closure");
     println!("=================================================================================================");
 
     let edge_std = compute_s2_edge_mode_anomaly(&radii_rad, 0.0);
@@ -1864,31 +1864,31 @@ fn main() {
     let g_tot_e8 = r_e8.gamma_s1_bulk + edge_e8.gamma_edge;
 
     println!(
-        "  [紫外核面積變動] 標準熱核 c2_edge = {:+.5} (S_max={:+.3}) -> E8 軟化核 c2_edge = {:+.5} (變化 {:+.1}%)",
+        "  [UV kernel area shift] standard heat kernel c2_edge = {:+.5} (S_max={:+.3}) -> E8 softened c2_edge = {:+.5} (change {:+.1}%)",
         edge_std.c2_area, edge_std.s_at_r_max, edge_e8.c2_area,
         100.0 * (edge_e8.c2_area - edge_std.c2_area) / edge_std.c2_area.abs()
     );
     println!("  -------------------------------------------------------------------------------------------------------------");
-    println!("  麥克斯韋糾纏熵分量             | 理論值       | 標準晶格實測 |  E8 軟化實測 | 標準誤差% |  E8 誤差% | 雙模型差%");
+    println!("  Maxwell entropy component | theory     | standard lattice | E8 softened | std error % | E8 error % | model difference %");
     println!("  -------------------------------------------------------------------------------------------------------------");
-    print_3a_row("體積可萃取橫向光子 (-16/45)", g_s1_th, r_std.gamma_s1_bulk, r_e8.gamma_s1_bulk);
-    print_3a_row("S² 電通量邊界模式 (-1/3)", g_edge_th, edge_std.gamma_edge, edge_e8.gamma_edge);
-    print_3a_row("總 4D 麥克斯韋異常 (-31/45)", g_tot_th, g_tot_std, g_tot_e8);
+    print_3a_row("bulk extractable transverse photon (-16/45)", g_s1_th, r_std.gamma_s1_bulk, r_e8.gamma_s1_bulk);
+    print_3a_row("S^2 electric-flux edge mode (-1/3)", g_edge_th, edge_std.gamma_edge, edge_e8.gamma_edge);
+    print_3a_row("total 4D Maxwell anomaly (-31/45)", g_tot_th, g_tot_std, g_tot_e8);
     println!("  -------------------------------------------------------------------------------------------------------------");
     println!(
-        "  [Audit 3B 耗時] {:.2} s | 體積 + 邊界模式總異常 E8 = {:+.6} (對標 -31/45 = {:+.6}, 誤差 {:+.3}%)！\n",
+        "  [Audit 3B time] {:.2} s | total bulk plus edge-mode anomaly on E8 = {:+.6} (against -31/45 = {:+.6}, error {:+.3}%)\n",
         t_3b.elapsed().as_secs_f64(), g_tot_e8, g_tot_th, 100.0 * (g_tot_e8 - g_tot_th) / g_tot_th.abs()
     );
 
     // -------------------------------------------------------------------------
-    // [Audit 3C] 真實 3D E8 / Z^3 Primal-Dual DEC 麥克斯韋 1-form 面積係數與 κ 複核
+    // [Audit 3C] real 3D E8 / Z^3 primal-dual DEC Maxwell 1-form area coefficient and the kappa cross-check
     // -------------------------------------------------------------------------
     let t_3c = Instant::now();
     println!("=================================================================================================");
-    println!("[Audit 3C] 真實 3D Primal-Dual DEC 麥克斯韋 1-form vs. 標量 0-form 面積係數與 κ_SM 複核");
+    println!("[Audit 3C] Real 3D primal-dual DEC Maxwell 1-form against scalar 0-form area coefficient, and the kappa_SM cross-check");
     println!("=================================================================================================");
 
-    // 雙執行緒平行建構並對角化更大深度安全域之 E8 與 Z^3 3D DEC 基態 (R_box = 7.0, R_int = 4.65)
+    // two threads build and diagonalise the ground states of the E8 and Z^3 3D DEC complexes over a larger deep region (R_box = 7.0, R_int = 4.65)
     let r_box_3d: f64 = std::env::var("E8_3CRBOX").ok().and_then(|v| v.parse().ok()).unwrap_or(7.0_f64);
     let r_int_3d: f64 = std::env::var("E8_3CRINT").ok().and_then(|v| v.parse().ok()).unwrap_or(4.65_f64);
     let h_e8 = thread::spawn(move || {
@@ -1904,7 +1904,7 @@ fn main() {
     let (e8_dec, e8_gs) = h_e8.join().unwrap();
     let (z3_dec, z3_gs) = h_z3.join().unwrap();
 
-    for (name, dec, gs) in [("E8 -> H3 (I_h)", &e8_dec, &e8_gs), ("Z^3 立方 (O_h)", &z3_dec, &z3_gs)] {
+    for (name, dec, gs) in [("E8 -> H3 (I_h)", &e8_dec, &e8_gs), ("Z^3 cubic (O_h)", &z3_dec, &z3_gs)] {
         let r_deep_max = dec
             .int_v
             .iter()
@@ -1915,20 +1915,20 @@ fn main() {
             let nf = dec.face_is_complete.len();
             let nc = dec.face_is_complete.iter().filter(|&&b| b).count();
             let deg_avg = dec.int_v.iter().map(|&v| dec.v_all_adj[v].len()).sum::<usize>() as f64 / dec.int_v.len() as f64;
-            println!("  [面結構] {}: 面總數={} 完整面={} ({:.1}%) | E_int={} V_int={} | 平均度={:.2}",
+            println!("  [face structure] {}: faces={} complete={} ({:.1}%) | E_int={} V_int={} | mean degree={:.2}",
                 name, nf, nc, 100.0 * nc as f64 / nf.max(1) as f64, dec.n_e_int, dec.int_v.len(), deg_avg);
         }
         println!(
-            "  [{}] V_int={:>3} (深度 {:>3}, R_deep={:.2}) | E_int={:>4} | 規範零模={:>3}/{:<3} | 幽靈={:>1} | 物理光子={:>4} | d1d0={:.1e} | 散度={:.1e} | 封閉={:.1e}",
+            "  [{}] V_int={:>3} (deep {:>3}, R_deep={:.2}) | E_int={:>4} | gauge zero modes={:>3}/{:<3} | ghosts={:>1} | physical photons={:>4} | d1d0={:.1e} | div={:.1e} | closure={:.1e}",
             name, gs.n_v_int, gs.n_deep_v, r_deep_max, gs.n_e_int, gs.n_zero_m1, gs.n_deep_v, gs.n_neg_m1, gs.n_phys_m1,
             dec.max_d1d0_err, dec.max_div_err, dec.max_dual_closure_err
         );
         assert!(dec.max_d1d0_err < 1e-13 && dec.max_div_err < 1e-13 && dec.max_dual_closure_err < 1e-12);
-        assert_eq!(gs.n_zero_m1, gs.n_deep_v, "3D DEC 麥克斯韋零模必須精確等於深度頂點數！");
-        assert_eq!(gs.n_neg_m1, 0, "3D DEC 麥克斯韋全譜不得含負模鬼魂！");
+        assert_eq!(gs.n_zero_m1, gs.n_deep_v, "the 3D DEC Maxwell zero-mode count must equal the deep vertex count exactly");
+        assert_eq!(gs.n_neg_m1, 0, "the full 3D DEC Maxwell spectrum must contain no negative-mode ghosts");
     }
 
-    // 4 位哥白尼觀察者 (最大偏心 0.22，確保全部球域 R <= 2.55 嚴格落在深度內域、零接觸 PEC 外殼！)
+    // four Copernican observers (maximum eccentricity 0.22, so every ball has R <= 2.55, lies strictly in the deep interior and never touches the PEC shell)
     let observers = [
         Vec3::new(0.00, 0.00, 0.00),
         Vec3::new(0.16, 0.12, 0.09),
@@ -1943,9 +1943,9 @@ fn main() {
     let sum_e8 = run_3d_dec_multispin_area_audit(&e8_dec, &e8_gs, &radii_3d, &observers);
     let sum_z3 = run_3d_dec_multispin_area_audit(&z3_dec, &z3_gs, &radii_3d, &observers);
 
-    println!("\n  [3C-1] 真實 3D DEC 嚴格頂點誘導實心球糾纏熵與希爾伯特空間拆解 (4 位哥白尼觀察者均值)：");
+    println!("\n  [3C-1] Entanglement entropy of a strictly vertex-induced solid ball in the real 3D DEC, with the Hilbert-space decomposition (mean over four Copernican observers):");
     println!("  -----------------------------------------------------------------------------------------------------------------------");
-    println!("  複形與設定 R | 有效 R_v |  S_scalar | S_EM(體積) |  α0 = S0/A | α1 = S1/A | α1/(2α0) | 物理模 | 內規範 | 邊界E⊥模");
+    println!("  complex and R | R_v eff | S_scalar | S_EM (bulk) | alpha0 = S0/A | alpha1 = S1/A | alpha1/(2 alpha0) | phys. modes | interior gauge | boundary E_perp");
     println!("  -----------------------------------------------------------------------------------------------------------------------");
     for (re, rz) in sum_e8.rows.iter().zip(sum_z3.rows.iter()) {
         println!(
@@ -1959,31 +1959,31 @@ fn main() {
     }
     println!("  -----------------------------------------------------------------------------------------------------------------------");
     println!(
-        "  [規範/深度/海森堡把關] E8: 全深度={}, 規範洩漏={:.2e}, ν_min={:.6} | Z^3: 全深度={}, 規範洩漏={:.2e}, ν_min={:.6}",
+        "  [gauge / depth / Heisenberg gate] E8: all deep={}, gauge leakage={:.2e}, nu_min={:.6} | Z^3: all deep={}, gauge leakage={:.2e}, nu_min={:.6}",
         sum_e8.all_spheres_deep, sum_e8.max_gauge_leak, sum_e8.min_nu_em,
         sum_z3.all_spheres_deep, sum_z3.max_gauge_leak, sum_z3.min_nu_em
     );
-    assert!(sum_e8.all_spheres_deep && sum_z3.all_spheres_deep, "全部測試球域必須 100% 位於深度內域、零接觸 PEC 外殼！");
-    assert!(sum_e8.max_gauge_leak < 1e-12 && sum_z3.max_gauge_leak < 1e-12, "物理光子子空間不得存在任何規範洩漏！");
-    assert!(sum_e8.min_nu_em >= 0.5 - 1e-8 && sum_z3.min_nu_em >= 0.5 - 1e-8, "辛本徵值必須嚴格滿足海森堡不確定原理 ν >= 1/2！");
+    assert!(sum_e8.all_spheres_deep && sum_z3.all_spheres_deep, "every test ball must lie 100% in the deep interior and never touch the PEC shell");
+    assert!(sum_e8.max_gauge_leak < 1e-12 && sum_z3.max_gauge_leak < 1e-12, "the physical photon subspace must carry no gauge leakage");
+    assert!(sum_e8.min_nu_em >= 0.5 - 1e-8 && sum_z3.min_nu_em >= 0.5 - 1e-8, "the symplectic eigenvalues must satisfy the Heisenberg uncertainty bound nu >= 1/2 strictly");
 
     println!(
-        "  [模式數成長把關] E8: 物理模隨 R 成長 {:.1}% ({}→{}) | Z^3: {:.1}% → {}",
+        "  [mode-growth gate] E8: physical modes grow {:.1}% with R ({} -> {}) | Z^3: {:.1}% -> {}",
         sum_e8.mode_growth * 100.0,
         sum_e8.rows.first().map(|r| r.6).unwrap_or(0),
         sum_e8.rows.last().map(|r| r.6).unwrap_or(0),
         sum_z3.mode_growth * 100.0,
-        if sum_z3.fit_valid { "可信" } else { "退化" }
+        if sum_z3.fit_valid { "trustworthy" } else { "degenerate" }
     );
     if !sum_e8.fit_valid {
         println!(
-            "  [警告] E8 的 3D 麥克斯韋面積律擬合退化（模式數成長僅 {:.1}%、α1={:+.5}）：\n         半徑區間落在「誘導子複形邊稀疏」的病態區，η_EM(E8) 不可信；\n         以下 3C-2 數值僅供診斷，3C-3 將不採用 η_EM(E8) 方案（B/C/D）。",
+            "  [warning] the E8 3D Maxwell area-law fit is degenerate (mode growth only {:.1}%, alpha1 = {:+.5}): the radius range falls in the pathological region where the induced subcomplex has sparse edges, so eta_EM(E8) is not trustworthy; the 3C-2 numbers below are diagnostic only and 3C-3 will not use the eta_EM(E8) schemes (B/C/D).",
             sum_e8.mode_growth * 100.0, sum_e8.alpha1_raw
         );
     }
-    println!("\n  [3C-2] 3D 標量 vs. 麥克斯韋 1-form 單偏振面積權重比 η_EM = α_(1,1pol) / α_0 (E8 vs. Z^3 對照)：");
+    println!("\n  [3C-2] 3D scalar against Maxwell 1-form single-polarisation area weight eta_EM = alpha_(1,1pol) / alpha_0, with E8 against Z^3:");
     println!("  ----------------------------------------------------------------------------------------------------------");
-    println!("  3D 離散時空複形  | α0(純面積) | α1(純面積) | η_EM(純面積) | α0(扣對數項) | α1(扣對數項) | η_EM(扣對數項)");
+    println!("  3D discrete complex | alpha0 (area) | alpha1 (area) | eta_EM (area) | alpha0 (log-sub) | alpha1 (log-sub) | eta_EM (log-sub)");
     println!("  ----------------------------------------------------------------------------------------------------------");
     if sum_e8.fit_valid {
         println!(
@@ -1993,42 +1993,42 @@ fn main() {
         );
     } else {
         println!("  E8 -> H3 (I_h)   | {:>10.5} | {:>10.5} | {:>12} | {:>12.5} | {:>12.5} | {:>14}",
-            sum_e8.alpha0_raw, sum_e8.alpha1_raw, "N/A(退化)", sum_e8.alpha0_logcorr, sum_e8.alpha1_logcorr, "N/A(退化)");
+            sum_e8.alpha0_raw, sum_e8.alpha1_raw, "N/A (degenerate)", sum_e8.alpha0_logcorr, sum_e8.alpha1_logcorr, "N/A (degenerate)");
     }
     println!(
-        "  Z^3 立方 (O_h)   | {:>10.5} | {:>10.5} | {:>12.5} | {:>12.5} | {:>12.5} | {:>14.5}",
+        "  Z^3 cubic (O_h)  | {:>10.5} | {:>10.5} | {:>12.5} | {:>12.5} | {:>12.5} | {:>14.5}",
         sum_z3.alpha0_raw, sum_z3.alpha1_raw, sum_z3.eta_em_raw,
         sum_z3.alpha0_logcorr, sum_z3.alpha1_logcorr, sum_z3.eta_em_logcorr
     );
 
-    // --- 3C-3：標準模型多自旋普朗克格距 κ_SM 與 GW250114 視界回音全面複核 ---
+    // --- 3C-3: full cross-check of the Standard-Model multi-spin Planck spacing kappa_SM and the GW250114 horizon echo ---
     let alpha_p21 = 0.02462_f64;
     let kappa_p21 = 2.0 * (118.0 * alpha_p21).sqrt();
     let (echo_p21, _) = gw250114_echo_time_ms(kappa_p21);
 
-    // 方案 A：連續紅外普適多自旋 (SM 118 + 2 重力子 = 120, Audit 3A 實測 η_EM=1.000, η_GW=1.000)
+    // Scheme A: continuum infrared universal multi-spin (SM 118 plus 2 gravitons = 120, with Audit 3A giving eta_EM = 1.000 and eta_GW = 1.000)
     let n_eff_cont_gw = 4.0 + 90.0 + 24.0 * rad_ratio_em + 2.0 * rad_ratio_gw;
     let kappa_cont_gw = 2.0 * (n_eff_cont_gw * alpha_p21).sqrt();
     let (echo_cont_gw, _) = gw250114_echo_time_ms(kappa_cont_gw);
 
-    // 方案 B：引入真實 3D E8 DEC 扣對數異常麥克斯韋比 η_EM_logcorr (+2 重力子)
+    // Scheme B: bring in the real 3D E8 DEC log-subtracted Maxwell ratio eta_EM_logcorr, plus 2 gravitons
     let n_eff_3d_corr = 4.0 + 90.0 + 24.0 * sum_e8.eta_em_logcorr + 2.0 * rad_ratio_gw;
     let kappa_3d_corr = 2.0 * (n_eff_3d_corr * alpha_p21).sqrt();
     let (echo_3d_corr, _) = gw250114_echo_time_ms(kappa_3d_corr);
 
-    // 方案 C：同時考量費米子熱權重 7/8 邊界 (90 × 7/8 = 78.75) + 3D E8 η_EM_logcorr + 2 重力子
+    // Scheme C: include the fermionic thermal weight boundary 7/8 (90 x 7/8 = 78.75) plus the 3D E8 eta_EM_logcorr, plus 2 gravitons
     let n_eff_fermi78 = 4.0 + 90.0 * 0.875 + 24.0 * sum_e8.eta_em_logcorr + 2.0 * rad_ratio_gw;
     let kappa_fermi78 = 2.0 * (n_eff_fermi78 * alpha_p21).sqrt();
     let (echo_fermi78, _) = gw250114_echo_time_ms(kappa_fermi78);
 
-    // 方案 D：3D E8 原始純面積 η_EM_raw + 2 重力子
+    // Scheme D: the raw 3D E8 pure-area eta_EM_raw, plus 2 gravitons
     let n_eff_3d_raw = 4.0 + 90.0 + 24.0 * sum_e8.eta_em_raw + 2.0 * rad_ratio_gw;
     let kappa_3d_raw = 2.0 * (n_eff_3d_raw * alpha_p21).sqrt();
     let (echo_3d_raw, _) = gw250114_echo_time_ms(kappa_3d_raw);
 
-    println!("\n  [3C-3] 標準模型普朗克格距 κ_SM = a_eff/ℓ_P 與 GW250114 視界回音時間多自旋敏感度複核：");
+    println!("\n  [3C-3] Standard-Model Planck spacing kappa_SM = a_eff/l_P and the multi-spin sensitivity of the GW250114 horizon echo time:");
     println!("  ------------------------------------------------------------------------------------------------------------");
-    println!("  定標模型 (基準 α_0 = 0.02462)              | 有效 N_eff | κ = a_eff/ℓ_P | Δκ/κ(%) | GW250114 回音 | 回音平移");
+    println!("  scaling model (baseline alpha_0 = 0.02462) | effective N_eff | kappa = a_eff/l_P | dkappa/kappa % | GW250114 echo | echo shift");
     println!("  ------------------------------------------------------------------------------------------------------------");
     let print_k_row = |label: &str, neff: f64, kap: f64, echo: f64| {
         println!(
@@ -2036,20 +2036,20 @@ fn main() {
             label, neff, kap, 100.0 * (kap - kappa_p21) / kappa_p21, echo, echo - echo_p21
         );
     };
-    print_k_row("Phase 2.1 基準 (SM 118, 全標量權重)", 118.0, kappa_p21, echo_p21);
-    print_k_row("A. SM + 2 重力子 (Audit 3A 連續紅外權重)", n_eff_cont_gw, kappa_cont_gw, echo_cont_gw);
-    let tag = if sum_e8.fit_valid { "" } else { " [退化, 不採用]" };
-    print_k_row(&format!("B. SM + 2 重力子 + 3D E8 扣對數 η_EM{}", tag), n_eff_3d_corr, kappa_3d_corr, echo_3d_corr);
-    print_k_row(&format!("C. SM + 2 重力子 + 3D E8 η_EM + 費米 7/8{}", tag), n_eff_fermi78, kappa_fermi78, echo_fermi78);
-    print_k_row("D. SM + 2 重力子 + 3D E8 原始 η_EM", n_eff_3d_raw, kappa_3d_raw, echo_3d_raw);
+    print_k_row("Phase 2.1 baseline (SM 118, all-scalar weight)", 118.0, kappa_p21, echo_p21);
+    print_k_row("A. SM + 2 gravitons (Audit 3A continuum IR weight)", n_eff_cont_gw, kappa_cont_gw, echo_cont_gw);
+    let tag = if sum_e8.fit_valid { "" } else { " [degenerate, excluded]" };
+    print_k_row(&format!("B. SM + 2 gravitons + 3D E8 log-subtracted eta_EM{}", tag), n_eff_3d_corr, kappa_3d_corr, echo_3d_corr);
+    print_k_row(&format!("C. SM + 2 gravitons + 3D E8 eta_EM + fermion 7/8{}", tag), n_eff_fermi78, kappa_fermi78, echo_fermi78);
+    print_k_row("D. SM + 2 gravitons + 3D E8 raw eta_EM", n_eff_3d_raw, kappa_3d_raw, echo_3d_raw);
     println!("  ------------------------------------------------------------------------------------------------------------");
     println!(
-        "  [Audit 3C 耗時] {:.2} s | 總耗時 {:.2} s",
+        "  [Audit 3C time] {:.2} s | total time {:.2} s",
         t_3c.elapsed().as_secs_f64(), t_start.elapsed().as_secs_f64()
     );
 
     // -------------------------------------------------------------------------
-    // 完全由實測數據動態驅動之模組 3 科學裁決
+    // Module 3 verdict, driven entirely by the measured data
     // -------------------------------------------------------------------------
     let err_l0 = 100.0 * (r_e8.gamma_l0 - g_l_th).abs() / g_l_th;
     let err_s0 = 100.0 * (r_e8.gamma_s0 - g_s0_th).abs() / g_s0_th.abs();
@@ -2059,7 +2059,7 @@ fn main() {
     let err_tot = 100.0 * (g_tot_e8 - g_tot_th).abs() / g_tot_th.abs();
     let a3a_ok = err_l0 < 1.5 && err_s0 < 7.0 && err_s1 < 1.0 && err_s2 < 1.0 && diff_s1_pct < 0.2 && diff_s2_pct < 0.2;
     let a3b_ok = err_edge < 0.2 && err_tot < 0.5;
-    // η_EM(E8) 退化時，κ 穩健區間退回到「不依賴 3D E8 η_EM」的方案 A（Audit 3A 連續紅外權重）
+    // When eta_EM(E8) is degenerate the robust kappa interval falls back to Scheme A (the Audit 3A continuum IR weight), which does not depend on it
     let k_lo = if sum_e8.fit_valid { kappa_fermi78.min(kappa_3d_corr) } else { kappa_cont_gw };
     let k_hi = if sum_e8.fit_valid { kappa_cont_gw.max(kappa_3d_corr) } else { kappa_cont_gw };
     let echo_ref = if sum_e8.fit_valid { echo_3d_corr } else { echo_cont_gw };
@@ -2071,27 +2071,27 @@ fn main() {
         };
 
     println!("\n=================================================================================================");
-    println!("[Phase 8.2 — 模組 3 動態數據裁決]");
-    println!("  1) [Audit 3A] 平直多自旋微觀態 (E8 軟化)：ℓ=0 {:+.5} (誤 {:.2}%) | S0 {:+.6} (-1/90, 誤 {:.2}%) | S1體積 {:+.6} (-16/45, 誤 {:.2}%) | S2體積 {:+.6} (-61/45, 誤 {:.2}%)",
+    println!("[Phase 8.2 -- module 3 data-driven verdict]");
+    println!("  1) [Audit 3A] flat multi-spin microstates (E8 softened): l=0 {:+.5} (error {:.2}%) | S0 {:+.6} (-1/90, error {:.2}%) | S1 bulk {:+.6} (-16/45, error {:.2}%) | S2 bulk {:+.6} (-61/45, error {:.2}%)",
              r_e8.gamma_l0, err_l0, r_e8.gamma_s0, err_s0, r_e8.gamma_s1_bulk, err_s1, r_e8.gamma_s2_bulk, err_s2);
-    println!("                E8 紫外色散免疫性：面積係數暴跌 {:+.1}%，對數異常雙模型差僅 S1={:.3}%, S2={:.3}%！",
+    println!("                E8 UV-dispersion immunity: the area coefficient drops {:+.1}% while the log anomalies differ between models by only S1 = {:.3}%, S2 = {:.3}%",
              100.0 * (r_e8.c2_s0 - r_std.c2_s0) / r_std.c2_s0, diff_s1_pct, diff_s2_pct);
-    println!("  2) [Audit 3B] Donnelly-Wall 球面邊界模式：γ_edge = {:+.6} (-1/3, 誤 {:.3}%) => 總麥克斯韋異常 = {:+.6} (-31/45, 誤 {:.3}%)！",
+    println!("  2) [Audit 3B] Donnelly-Wall sphere edge mode: gamma_edge = {:+.6} (-1/3, error {:.3}%), giving a total Maxwell anomaly of {:+.6} (-31/45, error {:.3}%)",
              edge_e8.gamma_edge, err_edge, g_tot_e8, err_tot);
-    let eta_e8_str = if sum_e8.fit_valid { format!("{:.4}", sum_e8.eta_em_logcorr) } else { format!("N/A(退化, α1={:+.5})", sum_e8.alpha1_raw) };
-    println!("  3) [Audit 3C] 真實 3D E8 DEC 麥克斯韋 1-form：全深度={}, 規範洩漏 {:.2e}, ν_min={:.6} | η_EM(扣對數) = {} (Z3 {:.4}) | κ_SM 穩健鎖定 {:.3}–{:.3} ℓ_P (GW250114 平移 {:+.2} ms)",
+    let eta_e8_str = if sum_e8.fit_valid { format!("{:.4}", sum_e8.eta_em_logcorr) } else { format!("N/A (degenerate, alpha1={:+.5})", sum_e8.alpha1_raw) };
+    println!("  3) [Audit 3C] real 3D E8 DEC Maxwell 1-form: all deep={}, gauge leakage {:.2e}, nu_min={:.6} | eta_EM (log-subtracted) = {} (Z3 {:.4}) | kappa_SM robustly pinned in [{:.3}, {:.3}] l_P (GW250114 shift {:+.2} ms)",
              sum_e8.all_spheres_deep, sum_e8.max_gauge_leak, sum_e8.min_nu_em, eta_e8_str, sum_z3.eta_em_logcorr,
              k_lo, k_hi, echo_ref - echo_p21);
-    println!("  => 模組 3 裁決：{}", if a3a_ok && a3b_ok && a3c_ok {
+    println!("  => Module 3 verdict: {}", if a3a_ok && a3b_ok && a3c_ok {
         if sum_e8.fit_valid {
-            "PASS — 平直多自旋對數異常 (-1/90, -16/45, -31/45, -61/45)、E8 紫外免疫與 3D DEC κ_SM 定標複核全面過關！"
+            "PASS -- the flat multi-spin log anomalies (-1/90, -16/45, -31/45, -61/45), the E8 UV immunity and the 3D DEC kappa_SM scaling cross-check all clear"
         } else {
-            "PASS（附註）— 3A/3B 多自旋對數異常全面過關；3C 的 E8 麥克斯韋面積律在此腔體解析度下退化，κ_SM 改以不依賴 η_EM(E8) 的連續紅外權重方案鎖定 3.438 ℓ_P（+0.84%），與 3.41 ℓ_P 一致。"
+            "PASS (with a note) -- the 3A and 3B multi-spin log anomalies all clear; the 3C E8 Maxwell area law is degenerate at this cavity resolution, so kappa_SM is pinned instead by the continuum IR weight, which does not depend on eta_EM(E8), giving 3.438 l_P (+0.84%), consistent with 3.41 l_P."
         }
     } else if a3a_ok && a3b_ok {
-        "PARTIAL PASS — Audit 3A/3B 多自旋對數異常全過，請檢視 Audit 3C 3D DEC 面積係數細節！"
+        "PARTIAL PASS -- the Audit 3A and 3B multi-spin log anomalies all clear; inspect the Audit 3C 3D DEC area-coefficient details"
     } else {
-        "CHECK — 發現未預期偏差，需深入診斷！"
+        "CHECK -- unexpected deviations found; deeper diagnosis needed"
     });
     println!("=================================================================================================");
 }

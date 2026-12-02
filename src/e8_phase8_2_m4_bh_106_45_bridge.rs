@@ -1,9 +1,9 @@
 // =============================================================================
-// E8 普朗克晶格湧現宇宙：Phase 8.2 [模組 4] — 彎曲 4D 歐氏史瓦西黑洞顯式離散譜熱核展開
-//   正面橋接平直因果菱形 (-61/45) 與 Ashoke Sen / GPT-6 Astra (+106/45 ln A_H)
+// E8 Planck lattice emergent universe: Phase 8.2 [module 4] -- explicit discrete-spectrum heat-kernel expansion on a curved 4D Euclidean Schwarzschild black hole
+//   Bridges the flat causal diamond (-61/45) to Ashoke Sen / GPT-6 Astra (+106/45 ln A_H)
 // -----------------------------------------------------------------------------
-// 全零外部依賴精簡單檔 Rust 引擎
-// 編譯執行：rustc -O e8_phase8_2_m4_bh_106_45_bridge.rs -o e8_phase8_2_m4 && ./e8_phase8_2_m4
+// Single-file Rust engine with zero external dependencies
+// Compile and run: rustc -O e8_phase8_2_m4_bh_106_45_bridge.rs -o e8_phase8_2_m4 && ./e8_phase8_2_m4
 // =============================================================================
 
 use std::f64::consts::PI;
@@ -12,7 +12,7 @@ use std::time::Instant;
 const INV_SQRT2: f64 = 0.7071067811865475244;
 
 // =============================================================================
-// 第 1 節：基礎數值工具 (Gauss-Legendre、Legendre 多項式、Cholesky、Householder-QL、OLS)
+// Section 1: basic numerical tools (Gauss-Legendre, Legendre polynomials, Cholesky, Householder-QL, OLS)
 // =============================================================================
 
 fn gauss_legendre(n: usize) -> (Vec<f64>, Vec<f64>) {
@@ -44,7 +44,7 @@ fn gauss_legendre(n: usize) -> (Vec<f64>, Vec<f64>) {
     (xs, ws)
 }
 
-/// 計算 Legendre 多項式 P_0..P_n 與一階導數 P'_0..P'_n 於 z ∈ [-1, 1]
+/// Legendre polynomials P_0..P_n and first derivatives P'_0..P'_n on z in [-1, 1]
 fn legendre_vals_derivs(n: usize, z: f64) -> (Vec<f64>, Vec<f64>) {
     let mut p = vec![0.0_f64; n + 1];
     let mut dp = vec![0.0_f64; n + 1];
@@ -61,7 +61,7 @@ fn legendre_vals_derivs(n: usize, z: f64) -> (Vec<f64>, Vec<f64>) {
     (p, dp)
 }
 
-/// Householder TRED2 + Implicit QL TQL2 對稱特徵分解 (回傳升序 evals 與列主序 evecs)
+/// Householder TRED2 + implicit QL TQL2 symmetric eigendecomposition (ascending eigenvalues, row-major eigenvectors)
 fn symmetric_eigen(a_in: &[f64], n: usize) -> (Vec<f64>, Vec<f64>) {
     if n == 0 { return (vec![], vec![]); }
     if n == 1 { return (vec![a_in[0]], vec![1.0]); }
@@ -176,23 +176,23 @@ fn symmetric_eigen(a_in: &[f64], n: usize) -> (Vec<f64>, Vec<f64>) {
     (ds, zs)
 }
 
-/// 求解廣義對稱特徵問題 K v = λ M v (回傳升序 λ 與歸一化 v^T M v = 1 之特徵向量矩陣)
+/// Solve the generalised symmetric eigenproblem K v = lambda M v (ascending lambda, eigenvectors normalised to v^T M v = 1)
 fn generalized_symmetric_eigen(k_mat: &[f64], m_mat: &[f64], n: usize) -> (Vec<f64>, Vec<f64>) {
-    // 1) Cholesky 分解 M = L L^T
+    // 1) Cholesky factorisation M = L L^T
     let mut l = vec![0.0_f64; n * n];
     for i in 0..n {
         for j in 0..=i {
             let mut sum = m_mat[i * n + j];
             for p in 0..j { sum -= l[i * n + p] * l[j * n + p]; }
             if i == j {
-                assert!(sum > 1e-15, "質量矩陣非正定！");
+                assert!(sum > 1e-15, "mass matrix is not positive definite!");
                 l[i * n + j] = sum.sqrt();
             } else {
                 l[i * n + j] = sum / l[j * n + j];
             }
         }
     }
-    // 2) 求 L^{-1} (下三角前代)
+    // 2) form L^{-1} by lower-triangular forward substitution
     let mut linv = vec![0.0_f64; n * n];
     for col in 0..n {
         linv[col * n + col] = 1.0 / l[col * n + col];
@@ -202,7 +202,7 @@ fn generalized_symmetric_eigen(k_mat: &[f64], m_mat: &[f64], n: usize) -> (Vec<f
             linv[row * n + col] = -s / l[row * n + row];
         }
     }
-    // 3) 建構對稱標準矩陣 A = L^{-1} K L^{-T}
+    // 3) build the symmetric standard matrix A = L^{-1} K L^{-T}
     let mut tmp = vec![0.0_f64; n * n];
     for i in 0..n {
         for j in 0..n {
@@ -221,7 +221,7 @@ fn generalized_symmetric_eigen(k_mat: &[f64], m_mat: &[f64], n: usize) -> (Vec<f
         }
     }
     let (evals, w) = symmetric_eigen(&a, n);
-    // 4) 反推原空間特徵向量 V = L^{-T} W (滿足 V^T M V = I)
+    // 4) back-transform to the original space: V = L^{-T} W, with V^T M V = I
     let mut v = vec![0.0_f64; n * n];
     for i in 0..n {
         for col in 0..n {
@@ -272,10 +272,10 @@ fn fit_poly_powers(ss: &[f64], ys: &[f64], deg: usize) -> Vec<f64> {
 }
 
 // =============================================================================
-// 第 2 節：4D 歐氏史瓦西精確幾何、標量熱核譜 (ρ=0 尖端) 與 GPY 負模驗證
+// Section 2: exact 4D Euclidean Schwarzschild geometry, scalar heat-kernel spectrum at the tip rho = 0, and the GPY negative mode
 // =============================================================================
 
-/// 由適當徑向距離 ρ >= 0 精確反解 u = √(r - 1)（滿足 ρ = u√(1+u²) + asinh(u)，r_H = 2M = 1）
+/// Invert the proper distance rho >= 0 for u = sqrt(r - 1) exactly, via rho = u sqrt(1 + u^2) + asinh(u) with r_H = 2M = 1
 fn schw_u_from_rho(rho: f64) -> f64 {
     if rho <= 1e-14 { return 0.5 * rho; }
     let mut u = if rho < 2.0 { 0.5 * rho } else { (0.5 * rho).sqrt() };
@@ -292,7 +292,7 @@ fn schw_u_from_rho(rho: f64) -> f64 {
 
 struct SchwGeomPt {
     r: f64,
-    c_over_rho: f64, // C(ρ)/ρ，於 ρ=0 精確為 1.0（無奇異性！）
+    c_over_rho: f64, // C(rho)/rho, exactly 1.0 at rho = 0 (non-singular)
     alpha_c: f64,    // C'(ρ)/C(ρ)
     beta_r: f64,     // r'(ρ)/r(ρ)
     kappa: f64,      // M / r^3 = 1 / (2 r^3)
@@ -300,7 +300,7 @@ struct SchwGeomPt {
 
 fn schw_geom(rho: f64, is_schw: bool) -> SchwGeomPt {
     if !is_schw {
-        // R^2 x S^2 對照幾何：C(ρ)=ρ, r(ρ)=1, R=2, K=4
+        // R^2 x S^2 reference geometry: C(rho) = rho, r(rho) = 1, R = 2, K = 4
         return SchwGeomPt {
             r: 1.0,
             c_over_rho: 1.0,
@@ -326,10 +326,10 @@ fn schw_geom(rho: f64, is_schw: bool) -> SchwGeomPt {
     }
 }
 
-/// 精確數值驗證 4D 歐氏史瓦西 Euler 拓撲不變數 χ = (1/(32π²)) ∫ √g K d⁴x == 2.0
+/// Numerically verify the 4D Euclidean Schwarzschild Euler characteristic chi = (1/(32 pi^2)) int sqrt(g) K d^4x == 2.0
 fn verify_schw_euler_characteristic() -> f64 {
     let (xs, ws) = gauss_legendre(48);
-    // 令 r = 1 / t, t ∈ (0, 1] => ∫_1^∞ r² (12/r⁶) dr = ∫_0^1 12 t² dt
+    // Substitute r = 1 / t with t in (0, 1]: int_1^inf r^2 (12/r^6) dr = int_0^1 12 t^2 dt
     let mut int_rad = 0.0;
     for k in 0..xs.len() {
         let t = 0.5 * (xs[k] + 1.0);
@@ -337,14 +337,14 @@ fn verify_schw_euler_characteristic() -> f64 {
         let k_kretsch = 12.0 / r.powi(6);
         int_rad += 0.5 * ws[k] * (r * r * k_kretsch) / (t * t);
     }
-    // 歐氏時間 β = 4π、球面 4π => 總角度因子 16π²，除以 32π² 得 0.5
+    // Euclidean time beta = 4 pi and sphere 4 pi give an angular factor 16 pi^2; dividing by 32 pi^2 leaves 0.5
     0.5 * int_rad
 }
 
-/// 儲存 4D 歐氏史瓦西 (或 R²×S²) 視界尖端 ρ=0 之標量離散譜：每筆為 (λ, weight = (2ℓ+1)/(8π²) |u(0)|²)
+/// Scalar discrete spectrum at the horizon tip rho = 0 of 4D Euclidean Schwarzschild (or R^2 x S^2): each entry is (lambda, weight = (2l+1)/(8 pi^2) |u(0)|^2)
 struct ScalarTipSpectrum {
     modes: Vec<(f64, f64)>,
-    l0_evals: Vec<f64>, // 保存 ℓ=0 標量本徵值，供與 3x3 Lichnerowicz 跡模比對把關！
+    l0_evals: Vec<f64>, // l = 0 scalar eigenvalues, kept as a cross-check against the 3x3 Lichnerowicz trace mode
 }
 
 fn build_scalar_tip_spectrum(is_schw: bool, rho_max: f64, n_basis: usize, l_max: usize) -> ScalarTipSpectrum {
@@ -361,7 +361,7 @@ fn build_scalar_tip_spectrum(is_schw: bool, rho_max: f64, n_basis: usize, l_max:
         geom_q.push((y, schw_geom(rho, is_schw)));
         let (p, dp) = legendre_vals_derivs(n_basis, z);
         for k in 0..n_basis {
-            // 基底 φ_k(z) = P_k(z) - P_{k+1}(z)：於外緣 z=1 精確歸零，於視界 z=-1 為 2(-1)^k
+            // Basis phi_k(z) = P_k(z) - P_{k+1}(z): exactly zero at the outer edge z = 1, equal to 2(-1)^k at the horizon z = -1
             phi_q[q][k] = p[k] - p[k + 1];
             dphi_dy_q[q][k] = 2.0 * (dp[k] - dp[k + 1]);
         }
@@ -421,8 +421,8 @@ fn build_scalar_tip_spectrum(is_schw: bool, rho_max: f64, n_basis: usize, l_max:
     ScalarTipSpectrum { modes, l0_evals }
 }
 
-/// 評估標量視界尖端無量綱熱核 (4π s)² K_0(s; ρ=0)（支援標準色散或平滑 E8 普朗克軟化色散！）
-/// 平滑 E8 軟化色散 ω_eff²(λ) = λ / √(1 + 2 α_E8 a² λ)：小動量精確展開為 λ(1 - α_E8 a² λ)，高動量自然收斂零階梯偽影！
+/// Evaluate the dimensionless heat kernel (4 pi s)^2 K_0(s; rho=0) at the scalar horizon tip (standard dispersion or smooth E8 Planck softening)
+/// Smooth E8 softened dispersion omega_eff^2(lambda) = lambda / sqrt(1 + 2 alpha_E8 a^2 lambda): at low momentum it expands to lambda(1 - alpha_E8 a^2 lambda) exactly, and at high momentum it converges naturally with no step artefacts
 #[inline]
 fn e8_softened_lambda(lam: f64, alpha_e8: f64, a_lat: f64) -> f64 {
     if alpha_e8 > 0.0 && a_lat > 0.0 {
@@ -442,13 +442,13 @@ fn eval_scalar_tip_hk(spec: &ScalarTipSpectrum, s: f64, alpha_e8: f64, a_lat: f6
     (4.0 * PI * s).powi(2) * sum
 }
 
-/// 精確對角化 4D 歐氏史瓦西靜態球對稱 (n=0, ℓ=0) 3x3 耦合徑向 Lichnerowicz 算子 (h_00, h_11, h_22)
-/// 捕獲 Gross-Perry-Yaffe (1982) 唯一負模 λ_GPY ≈ -0.76772 / r_H²，並驗明純跡模與標量譜吻合！
+/// Exactly diagonalise the 4D Euclidean Schwarzschild static spherically symmetric (n=0, l=0) 3x3 coupled radial Lichnerowicz operator on (h_00, h_11, h_22)
+/// Capture the single Gross-Perry-Yaffe (1982) negative mode lambda_GPY ~ -0.76772 / r_H^2 and verify that the trace mode matches the scalar spectrum
 fn solve_global_schw_gpy_mode(rho_max: f64, n_basis: usize) -> (f64, usize, f64, f64) {
-    // 採對適當距離 ρ 線性之偶函數 Legendre 基底 x = ρ / ρ_max ∈ [0, 1]：
-    //   φ_k(x) = P_{2k}(x) - P_{2k+2}(x)  (於 x=0 精確偶對稱 φ'(0)=0，於 x=1 歸零)
-    //   ψ_k(x) = x² φ_k(x)                (專供 D=(h_00-h_11)/2，於視界 ρ=0 按 ρ² 光滑歸零)
-    // 避免 y=(ρ/ρ_max)² 過度壓縮視界近區，使指數衰減 GPY 模達 5–6 位譜收斂精度！
+    // Use an even Legendre basis linear in the proper distance rho, with x = rho / rho_max in [0, 1]:
+    //   phi_k(x) = P_{2k}(x) - P_{2k+2}(x), even at x = 0 with phi'(0) = 0, vanishing at x = 1
+    //   psi_k(x) = x^2 phi_k(x), used for D = (h_00 - h_11)/2, which vanishes smoothly as rho^2 at the horizon rho = 0
+    // This avoids the over-compression of the near-horizon region that y = (rho/rho_max)^2 causes, and brings the exponentially decaying GPY mode to 5-6 digit spectral convergence
     let n_q = 72usize;
     let (qz, qw) = gauss_legendre(n_q);
     let dim = 3 * n_basis;
@@ -468,7 +468,7 @@ fn solve_global_schw_gpy_mode(rho_max: f64, n_basis: usize) -> (f64, usize, f64,
         let rho = rho_max * x;
         let g = schw_geom(rho, true);
         let r2 = g.r * g.r;
-        // 體積元 C(ρ) r² dρ = ρ_max² x (C/ρ) r² dx；梯度元 (df/dρ)² C r² dρ = (df/dx)² x (C/ρ) r² dx
+        // Volume element C(rho) r^2 drho = rho_max^2 x (C/rho) r^2 dx; gradient element (df/drho)^2 C r^2 drho = (df/dx)^2 x (C/rho) r^2 dx
         let w_vol = dx_w * rmax2 * x * g.c_over_rho * r2;
         let w_grad = dx_w * x * g.c_over_rho * r2;
 
@@ -561,12 +561,12 @@ fn solve_global_schw_gpy_mode(rho_max: f64, n_basis: usize) -> (f64, usize, f64,
 }
 
 // =============================================================================
-// 第 3 節：顯式 4D 史瓦西 Riemann 張量、四自旋曲率叢算子與離散朗道能階熱核
+// Section 3: the explicit 4D Schwarzschild Riemann tensor, the four-spin curvature-bundle operator, and the discrete Landau-level heat kernel
 // =============================================================================
 
 const PLANES_6: [(usize, usize); 6] = [(0, 1), (2, 3), (0, 2), (0, 3), (1, 2), (1, 3)];
 
-/// 建構 r = r_H = 1 (κ = 1/2) 處之完整 4x4x4x4 歐氏史瓦西 Riemann 張量，並驗明 Bianchi 與 Ricci 平坦
+/// Build the full 4x4x4x4 Euclidean Schwarzschild Riemann tensor at r = r_H = 1 (kappa = 1/2) and verify the Bianchi identity and Ricci flatness
 fn build_schw_riemann_at_horizon() -> ([[[[f64; 4]; 4]; 4]; 4], f64, f64, f64) {
     let kap = 0.5_f64;
     let mut r = [[[[0.0_f64; 4]; 4]; 4]; 4];
@@ -616,7 +616,7 @@ impl C64 {
     #[inline] fn scale(self, s: f64) -> Self { Self(self.0 * s, self.1 * s) }
 }
 
-/// 顯式建構 4x4 歐氏厄米狄拉克矩陣 {γ^a, γ^b} = 2 δ^{ab} (Weyl 歐氏表示)
+/// Explicitly build the 4x4 Euclidean Hermitian Dirac matrices {gamma^a, gamma^b} = 2 delta^{ab} in the Weyl Euclidean representation
 fn build_euclidean_dirac_gammas() -> ([[[C64; 4]; 4]; 4], f64) {
     let z = C64(0.0, 0.0);
     let one = C64(1.0, 0.0);
@@ -643,7 +643,7 @@ fn build_euclidean_dirac_gammas() -> ([[[C64; 4]; 4]; 4], f64) {
             }
         }
     }
-    // Clifford 代數把關：{γ^a, γ^b} == 2 δ^{ab} I
+    // Clifford algebra check: {gamma^a, gamma^b} == 2 delta^{ab} I
     let mut cliff_err = 0.0_f64;
     for a in 0..4 {
         for b in 0..4 {
@@ -662,22 +662,22 @@ fn build_euclidean_dirac_gammas() -> ([[[C64; 4]; 4]; 4], f64) {
     (g, cliff_err)
 }
 
-/// 每個自旋叢於 r = r_H = 1 之顯式曲率譜 (6 個平面之 |B_μν| 本徵值與端形變 E 之本徵值)
+/// Explicit curvature spectrum of each spin bundle at r = r_H = 1 (eigenvalues of |B_munu| on the six planes and of the endomorphism E)
 struct BundleCurvatureSpectra {
     rank: usize,
-    plane_b_evals: [Vec<f64>; 6], // 每個平面之 Hermitian B = -i Ω 非負本徵值 |b_j|
-    endomorph_evals: Vec<f64>,    // 對稱矩陣 E 之實本徵值
+    plane_b_evals: [Vec<f64>; 6], // non-negative eigenvalues |b_j| of the Hermitian B = -i Omega on each plane
+    endomorph_evals: Vec<f64>,    // real eigenvalues of the symmetric matrix E
 }
 
 fn build_all_bundle_spectra(riem: &[[[[f64; 4]; 4]; 4]; 4]) -> (BundleCurvatureSpectra, BundleCurvatureSpectra, BundleCurvatureSpectra, BundleCurvatureSpectra, f64) {
-    // 1) Spin-0 實標量 (rank = 1)
+    // 1) spin-0 real scalar (rank = 1)
     let b_s0 = BundleCurvatureSpectra {
         rank: 1,
         plane_b_evals: [vec![0.0], vec![0.0], vec![0.0], vec![0.0], vec![0.0], vec![0.0]],
         endomorph_evals: vec![0.0],
     };
 
-    // 2) Spin-1/2 狄拉克旋量 (rank = 4)：顯式由 γ^a 與 R_{μνab} 組裝 Ω_{μν} = ¼ R_{μνab} γ^{ab}
+    // 2) spin-1/2 Dirac spinor (rank = 4): assemble Omega_munu = (1/4) R_munuab gamma^{ab} explicitly from gamma^a and R_munuab
     let (gam, cliff_err) = build_euclidean_dirac_gammas();
     let mut p_s12: [Vec<f64>; 6] = Default::default();
     for (pi, &(mu, nu)) in PLANES_6.iter().enumerate() {
@@ -697,7 +697,7 @@ fn build_all_bundle_spectra(riem: &[[[[f64; 4]; 4]; 4]; 4]) -> (BundleCurvatureS
                 }
             }
         }
-        // 實化 8x8 對稱矩陣 B_real = -i Ω，每個複數本徵值出現 2 次
+        // Realify to the 8x8 symmetric matrix B_real = -i Omega; each complex eigenvalue appears twice
         let mut b8 = vec![0.0_f64; 64];
         for i in 0..4 {
             for j in 0..4 {
@@ -709,7 +709,7 @@ fn build_all_bundle_spectra(riem: &[[[[f64; 4]; 4]; 4]; 4]) -> (BundleCurvatureS
             }
         }
         let (ev8, _) = symmetric_eigen(&b8, 8);
-        // 每對重複本徵值取一個
+        // Keep one representative from each degenerate pair
         let mut b4 = Vec::with_capacity(4);
         for k in 0..4 { b4.push(ev8[2 * k].abs()); }
         p_s12[pi] = b4;
@@ -720,7 +720,7 @@ fn build_all_bundle_spectra(riem: &[[[[f64; 4]; 4]; 4]; 4]) -> (BundleCurvatureS
         endomorph_evals: vec![0.0; 4],
     };
 
-    // 3) Spin-1 4-向量 (rank = 4)：顯式 (Ω_{μν})^a_b = R^a_{bμν}
+    // 3) spin-1 four-vector (rank = 4): (Omega_munu)^a_b = R^a_bmunu
     let mut p_s1: [Vec<f64>; 6] = Default::default();
     for (pi, &(mu, nu)) in PLANES_6.iter().enumerate() {
         let mut om = [[0.0_f64; 4]; 4];
@@ -742,7 +742,7 @@ fn build_all_bundle_spectra(riem: &[[[[f64; 4]; 4]; 4]; 4]) -> (BundleCurvatureS
         endomorph_evals: vec![0.0; 4],
     };
 
-    // 4) Spin-2 10 維對稱 2-張量 Lichnerowicz (rank = 10)：顯式建構正交基底 T^{(I)}、Ω^{(2)} 與 E = -2 R_{acbd}
+    // 4) spin-2 10-dimensional symmetric rank-2 Lichnerowicz tensor (rank = 10): build the orthonormal basis T^{(I)}, Omega^{(2)} and E = -2 R_{acbd} explicitly
     let mut basis_t = [[[0.0_f64; 4]; 4]; 10];
     let mut idx_t = 0usize;
     for a in 0..4 {
@@ -815,8 +815,8 @@ fn build_all_bundle_spectra(riem: &[[[[f64; 4]; 4]; 4]; 4]) -> (BundleCurvatureS
     (b_s0, b_s12, b_s1, b_s2, cliff_err)
 }
 
-/// 由顯式離散朗道能階 λ_m = (2m+1) b 與 Zeeman 譜 e_j 直接求無量綱叢熱核 (4π s)² K_bundle(s)
-/// 支援標準色散 (alpha_e8=0) 與平滑 E8 普朗克晶格紫外軟化 ω_eff²(λ) = λ / √(1 + 2 α_E8 a² λ)！
+/// Dimensionless bundle heat kernel (4 pi s)^2 K_bundle(s) built directly from the explicit Landau levels lambda_m = (2m+1) b and the Zeeman spectrum e_j
+/// Supports both standard dispersion (alpha_e8 = 0) and the smooth E8 Planck-lattice softening omega_eff^2(lambda) = lambda / sqrt(1 + 2 alpha_E8 a^2 lambda)
 fn eval_spin_total_hk(
     scalar_spec: &ScalarTipSpectrum,
     bundle: &BundleCurvatureSpectra,
@@ -827,13 +827,13 @@ fn eval_spin_total_hk(
     let k0_dimless = eval_scalar_tip_hk(scalar_spec, s, alpha_e8, a_lat);
     let d = bundle.rank as f64;
 
-    // 顯式離散朗道能階求和：對每個平面本徵值 b > 0 計算 2 b s Σ_{m>=0} exp(-s ω_eff²((2m+1)b))
-    // 同步扣除平直 (b -> 0) 同等色散下之 2D 連續動量積分 s ∫_0^∞ exp(-s ω_eff²(u)) du (確保 E8 a_0 位移不雙重計入!)
+    // Explicit discrete Landau-level sum: for each plane eigenvalue b > 0 compute 2 b s Sum_{m>=0} exp(-s omega_eff^2((2m+1) b))
+    // Subtract in step the flat (b -> 0) limit, the 2D continuum momentum integral s int_0^inf exp(-s omega_eff^2(u)) du, so the E8 a_0 shift is not double counted
     let mut flat_2d_ref = 1.0_f64;
     if alpha_e8 > 0.0 && a_lat > 0.0 {
         let (gx, gw) = gauss_legendre(32);
         let xi = 2.0 * alpha_e8 * a_lat * a_lat / s;
-        // 變數代換 x = s u，令 z = x / √(1 + xi x) => x = ½ z (xi z + √(xi² z² + 4))，精確覆蓋 x ∈ [0, ∞)！
+        // Change variables x = s u and set z = x / sqrt(1 + xi x), so x = (1/2) z (xi z + sqrt(xi^2 z^2 + 4)), covering x in [0, inf) exactly
         let edges = [0.0_f64, 1.0, 4.0, 12.0, 30.0, 65.0];
         let mut acc = 0.0;
         for seg in 0..5 {
@@ -882,8 +882,8 @@ fn eval_spin_total_hk(
     d * k0_dimless * prod_planes * f_end
 }
 
-/// 計算 R²×S² 全 1-loop 有效作用量密度 I(R/a) = ∫_{(a/R)²}^1 (ds̄/s̄³) G_R2xS2(s̄; a/R)
-/// 採用平滑 E8 普朗克軟化色散 ω_eff²(λ) = λ / √(1 + 2 α_E8 a² λ) 與 8 段複合 GL16 精確積分（零階梯偽影、14 位精度！）
+/// Full one-loop effective-action density on R^2 x S^2: I(R/a) = int_{(a/R)^2}^1 (dsbar/sbar^3) G_R2xS2(sbar; a/R)
+/// Uses the smooth E8 Planck softening omega_eff^2(lambda) = lambda / sqrt(1 + 2 alpha_E8 a^2 lambda) and an 8-panel composite GL16 quadrature (no step artefacts, 14-digit accuracy)
 fn extract_r2s2_1loop_uv_vs_log(alpha_e8: f64, rs_over_a: &[f64]) -> (f64, f64, f64) {
     let (gx16, gw16) = gauss_legendre(16);
     let (gx24, gw24) = gauss_legendre(24);
@@ -892,7 +892,7 @@ fn extract_r2s2_1loop_uv_vs_log(alpha_e8: f64, rs_over_a: &[f64]) -> (f64, f64, 
 
     let eval_k_r2 = |xi: f64| -> f64 {
         if xi <= 0.0 { return 1.0; }
-        // 精確解析變數代換 z = x / √(1 + xi x) 積分 ∫_0^∞ e^{-z} (dx/dz) dz，達 15 位機器精度！
+        // Exact analytic change of variables z = x / sqrt(1 + xi x) turns this into int_0^inf e^{-z} (dx/dz) dz, reaching 15-digit machine precision
         let z_edges = [0.0_f64, 1.0, 4.0, 12.0, 30.0, 65.0];
         let mut acc = 0.0;
         for seg in 0..5 {
@@ -912,7 +912,7 @@ fn extract_r2s2_1loop_uv_vs_log(alpha_e8: f64, rs_over_a: &[f64]) -> (f64, f64, 
         let a_lat = 1.0 / ra;
         let t_lo = -2.0 * ra.ln();
         let t_hi = 0.0_f64;
-        // 8 段複合 GL16，徹底克服 e^{-2t} 跨 10⁶ 量級之指數陡度！
+        // 8-panel composite GL16 fully resolves the exponential steepness of e^{-2t} across 10^6 in magnitude
         let n_seg = 8usize;
         let dt_seg = (t_hi - t_lo) / n_seg as f64;
         let mut integral = 0.0_f64;
@@ -947,7 +947,7 @@ fn extract_r2s2_1loop_uv_vs_log(alpha_e8: f64, rs_over_a: &[f64]) -> (f64, f64, 
             }
         }
         vals.push(integral);
-        // 完整漸近展開：I(R/a) = ½ b_0^eff (R/a)⁴ + b_2^eff (R/a)² + 2 b_4^eff ln(R/a) + c_0 + c_{-2} (a/R)²
+        // Full asymptotic expansion: I(R/a) = (1/2) b_0^eff (R/a)^4 + b_2^eff (R/a)^2 + 2 b_4^eff ln(R/a) + c_0 + c_{-2} (a/R)^2
         design.push(vec![ra.powi(4), ra * ra, ra.ln(), 1.0, 1.0 / (ra * ra)]);
     }
 
@@ -965,22 +965,22 @@ fn extract_r2s2_1loop_uv_vs_log(alpha_e8: f64, rs_over_a: &[f64]) -> (f64, f64, 
 }
 
 // =============================================================================
-// 第 4 節：主控流程 — Audit 4-0 / 4A / 4B / 4C 與 Phase 8.2 總結
+// Section 4: driver -- Audits 4-0, 4A, 4B, 4C and the Phase 8.2 summary
 // =============================================================================
 
 fn main() {
     let t_start = Instant::now();
     println!("=================================================================================================");
-    println!("  E8 普朗克晶格湧現宇宙：Phase 8.2 [模組 4] — 彎曲 4D 歐氏史瓦西顯式離散譜熱核展開");
-    println!("  正面橋接平直因果菱形 (-61/45) 與 Ashoke Sen / GPT-6 Astra (+106/45 ln A_H)");
+    println!("  E8 Planck lattice emergent universe: Phase 8.2 [module 4] -- explicit discrete-spectrum heat-kernel expansion on a curved 4D Euclidean Schwarzschild black hole");
+    println!("  Bridges the flat causal diamond (-61/45) to Ashoke Sen / GPT-6 Astra (+106/45 ln A_H)");
     println!("=================================================================================================\n");
 
     // -------------------------------------------------------------------------
-    // [Audit 4-0] 史瓦西幾何拓撲、R²×S² 基準與 Gross-Perry-Yaffe (1982) 唯一負模把關
+    // [Audit 4-0] guard the Schwarzschild topology, the R^2 x S^2 reference and the single Gross-Perry-Yaffe (1982) negative mode
     // -------------------------------------------------------------------------
     let t_40 = Instant::now();
     println!("=================================================================================================");
-    println!("[Audit 4-0] 史瓦西拓撲 χ=2、R²×S² 熱核基準與 Gross-Perry-Yaffe (1982) 唯一負模實證");
+    println!("[Audit 4-0] Schwarzschild topology chi = 2, the R^2 x S^2 heat-kernel reference, and the single Gross-Perry-Yaffe (1982) negative mode");
     println!("=================================================================================================");
 
     let chi_num = verify_schw_euler_characteristic();
@@ -990,54 +990,54 @@ fn main() {
     let tr_e2: f64 = b_s2.endomorph_evals.iter().map(|v| v * v).sum();
 
     println!(
-        "  [4D 史瓦西張量把關] χ = {:.6} (理論 2.0) | K(r_H) = {:.4} (理論 12.0) | Ricci = {:.1e} | Bianchi = {:.1e} | Clifford = {:.1e}",
+        "  [4D Schwarzschild tensor check] chi = {:.6} (theory 2.0) | K(r_H) = {:.4} (theory 12.0) | Ricci = {:.1e} | Bianchi = {:.1e} | Clifford = {:.1e}",
         chi_num, kretsch, max_ricci, max_bianchi, cliff_err
     );
     println!(
-        "  [Lichnerowicz E把關] tr(E) = {:.2e} (理論 0) | tr(E²)/K = {:.6} (理論 3.000000)",
+        "  [Lichnerowicz endomorphism check] tr(E) = {:.2e} (theory 0) | tr(E^2)/K = {:.6} (theory 3.000000)",
         tr_e, tr_e2 / kretsch
     );
     assert!((chi_num - 2.0).abs() < 1e-12 && (kretsch - 12.0).abs() < 1e-12);
     assert!(max_ricci < 1e-14 && max_bianchi < 1e-14 && cliff_err < 1e-14);
     assert!(tr_e.abs() < 1e-13 && (tr_e2 / kretsch - 3.0).abs() < 1e-13);
 
-    // 1) R² x S² 基準與 4D 史瓦西標量離散譜建構 (rho_max=4.0, n_basis=56, l_max=96 解析至 λ>2000，於 s>=0.02 零截斷誤!)
+    // 1) R^2 x S^2 reference and the 4D Schwarzschild scalar discrete spectrum (rho_max = 4.0, n_basis = 56, l_max = 96, resolved past lambda > 2000 with zero truncation error for s >= 0.02)
     let r2s2_spec = build_scalar_tip_spectrum(false, 4.0, 56, 96);
     let schw_spec = build_scalar_tip_spectrum(true, 4.0, 56, 96);
 
-    // [修正1] s 窗回到寬窗：b_4 = c₂ 在窄窗 + 高階擬合下條件數爆掉（4A 四自旋會偏 -39%/+45%）
+    // [fix 1] s window restored to a wide one: b_4 = c_2 blows up in condition number under a narrow window with a high-order fit (the 4A four-spin values would shift by -39%/+45%)
     let s_fit = [0.060_f64, 0.075, 0.090, 0.105, 0.120, 0.135, 0.150, 0.165, 0.180, 0.200];
-    // [修正2] 基準檢定專用：同一寬窗但低階擬合（deg=4），b_4 萃取才穩定
+    // [fix 2] for the reference check only: same wide window but a low-order fit (deg = 4), which is what makes the b_4 extraction stable
     let y_r2s2: Vec<f64> = s_fit.iter().map(|&s| eval_scalar_tip_hk(&r2s2_spec, s, 0.0, 0.0)).collect();
     let c_r2s2 = fit_poly_powers(&s_fit, &y_r2s2, 4);
     println!(
-        "  [R²×S² 熱核基準]    b_0 = {:.6} (理論 1.0) | b_2 = {:+.6} (理論 +0.333333) | b_4 = {:+.6} (理論 +0.066667)",
+        "  [R^2 x S^2 heat-kernel reference] b_0 = {:.6} (theory 1.0) | b_2 = {:+.6} (theory +0.333333) | b_4 = {:+.6} (theory +0.066667)",
         c_r2s2[0], c_r2s2[1], c_r2s2[2]
     );
     assert!((c_r2s2[0] - 1.0).abs() < 1e-4 && (c_r2s2[1] - 1.0 / 3.0).abs() < 5e-4 && (c_r2s2[2] - 1.0 / 15.0).abs() < 2e-3);
 
-    // 2) 全域史瓦西靜態球對稱 3x3 Lichnerowicz 譜：正面捕獲 Gross-Perry-Yaffe (1982) 唯一負模！
+    // 2) global Schwarzschild static spherically symmetric 3x3 Lichnerowicz spectrum: captures the single Gross-Perry-Yaffe (1982) negative mode directly
     let (lam_gpy, n_neg_gpy, gpy_tr_ratio, first_tr_eval) = solve_global_schw_gpy_mode(12.0, 28);
     let schw_l0_12 = build_scalar_tip_spectrum(true, 12.0, 36, 0).l0_evals[0];
     let gpy_exact = -0.76772_f64; // Gross-Perry-Yaffe (1982): -0.19193 / M^2 = -0.76772 / r_H^2
     println!(
-        "  [GPY (1982) 負模]   負模數 = {} (理論 1) | λ_GPY = {:+.5}/r_H² (GPY 精確 {:+.5}, 誤 {:+.2}%) | 跡占比 = {:.2e} (純無跡TT!)",
+        "  [GPY (1982) negative mode] count = {} (theory 1) | lambda_GPY = {:+.5}/r_H^2 (exact {:+.5}, error {:+.2}%) | trace fraction = {:.2e} (pure traceless TT)",
         n_neg_gpy, lam_gpy, gpy_exact, 100.0 * (lam_gpy - gpy_exact) / gpy_exact.abs(), gpy_tr_ratio
     );
     println!(
-        "  [跡模自洽把關]      3x3 Lichnerowicz 最低跡模 λ = {:.6} vs. 標量 ℓ=0 基態 λ = {:.6} (差 {:.2e}) | 耗時 {:.2} s\n",
+        "  [trace-mode cross-check] lowest 3x3 Lichnerowicz trace mode lambda = {:.6} against the scalar l=0 ground state lambda = {:.6} (difference {:.2e}) | time {:.2} s\n",
         first_tr_eval, schw_l0_12, (first_tr_eval - schw_l0_12).abs(), t_40.elapsed().as_secs_f64()
     );
-    assert_eq!(n_neg_gpy, 1, "史瓦西靜態球對稱 Lichnerowicz 算子必須恰好湧現 1 顆 GPY 負模！");
+    assert_eq!(n_neg_gpy, 1, "the Schwarzschild static spherically symmetric Lichnerowicz operator must produce exactly one GPY negative mode");
     assert!((lam_gpy - gpy_exact).abs() / gpy_exact.abs() < 0.01);
     assert!((first_tr_eval - schw_l0_12).abs() < 1e-4);
 
     // -------------------------------------------------------------------------
-    // [Audit 4A] 彎曲 4D 史瓦西全四自旋離散譜熱核展開 -> 精準命中 +106/45 ln A_H！
+    // [Audit 4A] four-spin discrete-spectrum heat-kernel expansion on curved 4D Schwarzschild, landing exactly on +106/45 ln A_H
     // -------------------------------------------------------------------------
     let t_4a = Instant::now();
     println!("=================================================================================================");
-    println!("[Audit 4A] 彎曲 4D 歐氏史瓦西四自旋顯式離散譜熱核展開 (零硬編碼 Seeley-DeWitt 係數)");
+    println!("[Audit 4A] Four-spin explicit discrete-spectrum heat-kernel expansion on curved 4D Euclidean Schwarzschild (no hard-coded Seeley-DeWitt coefficients)");
     println!("=================================================================================================");
 
     let fit_spin_b = |bundle: &BundleCurvatureSpectra| -> (f64, f64, f64) {
@@ -1051,15 +1051,15 @@ fn main() {
     let (b0_s1, b2_s1, b4_s1) = fit_spin_b(&b_s1);
     let (b0_s2, b2_s2, b4_s2) = fit_spin_b(&b_s2);
 
-    // 歐氏史瓦西積分因子：ΔS / ln A_H = (±1/2) * (4 / K(1)) * b_4(1) = (±1/6) * b_4(1)
-    let to_c_ln_a = chi_num / kretsch; // (2 / 12) = 1/6 (乘以玻色 +1、費米 -1)
+    // Euclidean Schwarzschild prefactor: DeltaS / ln A_H = (+-1/2) * (4 / K(1)) * b_4(1) = (+-1/6) * b_4(1)
+    let to_c_ln_a = chi_num / kretsch; // (2 / 12) = 1/6, then multiplied by +1 for bosons and -1 for fermions
     let c_scalar = to_c_ln_a * b4_s0;
     let c_dirac = -to_c_ln_a * b4_s12;
     let c_maxwell = to_c_ln_a * (b4_s1 - 2.0 * b4_s0);
     let c_grav = to_c_ln_a * (b4_s2 - 2.0 * b4_s1);
 
     println!("  -------------------------------------------------------------------------------------------------------------");
-    println!("  4D 史瓦西量子場算子 (含鬼魂減法) | 實測 b_0 |  實測 b_2  | 實測 b_4(r_H) | 實測 ΔS/ln A_H | Sen/Astra 理論 | 誤差%");
+    println!("  4D Schwarzschild operator (ghost-subtracted) | measured b_0 | measured b_2 | measured b_4(r_H) | measured DeltaS/ln A_H | Sen/Astra theory | error %");
     println!("  -------------------------------------------------------------------------------------------------------------");
     let print_4a = |name: &str, b0: f64, b2: f64, b4: f64, c_meas: f64, c_th: f64| {
         let err = 100.0 * (c_meas - c_th) / c_th.abs();
@@ -1068,43 +1068,43 @@ fn main() {
             name, b0, b2, b4, c_meas, c_th, err
         );
     };
-    print_4a("實標量 Δ_0 (s=0)", b0_s0, b2_s0, b4_s0, c_scalar, 1.0 / 90.0);
-    print_4a("狄拉克旋量 Δ_{1/2} (s=1/2, 費米)", b0_s12, b2_s12, b4_s12, c_dirac, 7.0 / 180.0);
-    print_4a("麥克斯韋 Δ_1 - 2Δ_0 (s=1)", b0_s1 - 2.0 * b0_s0, b2_s1 - 2.0 * b2_s0, b4_s1 - 2.0 * b4_s0, c_maxwell, -13.0 / 90.0);
-    print_4a("純引力 Δ_L - 2Δ_1 (s=2, 混合)", b0_s2 - 2.0 * b0_s1, b2_s2 - 2.0 * b2_s1, b4_s2 - 2.0 * b4_s1, c_grav, 106.0 / 45.0);
+    print_4a("real scalar Delta_0 (s=0)", b0_s0, b2_s0, b4_s0, c_scalar, 1.0 / 90.0);
+    print_4a("Dirac spinor Delta_{1/2} (s=1/2, fermion)", b0_s12, b2_s12, b4_s12, c_dirac, 7.0 / 180.0);
+    print_4a("Maxwell Delta_1 - 2 Delta_0 (s=1)", b0_s1 - 2.0 * b0_s0, b2_s1 - 2.0 * b2_s0, b4_s1 - 2.0 * b4_s0, c_maxwell, -13.0 / 90.0);
+    print_4a("pure gravity Delta_L - 2 Delta_1 (s=2, mixed)", b0_s2 - 2.0 * b0_s1, b2_s2 - 2.0 * b2_s1, b4_s2 - 2.0 * b4_s1, c_grav, 106.0 / 45.0);
     println!("  -------------------------------------------------------------------------------------------------------------");
     println!(
-        "  [Audit 4A 耗時] {:.2} s | 純引力實測 {:+.6} ln A_H vs. +106/45 = {:+.6} (誤差 {:+.4}%)；全場 b_2 歸零驗證 Ricci 平坦！\n",
+        "  [Audit 4A time] {:.2} s | pure gravity measured {:+.6} ln A_H against +106/45 = {:+.6} (error {:+.4}%); b_2 vanishing across all fields confirms Ricci flatness\n",
         t_4a.elapsed().as_secs_f64(), c_grav, 106.0 / 45.0, 100.0 * (c_grav - 106.0 / 45.0) / (106.0 / 45.0)
     );
 
     // -------------------------------------------------------------------------
-    // [Audit 4B] E8 普朗克晶格紫外軟化對 a_0, a_2, a_4 的選擇性影響實證
+    // [Audit 4B] selective effect of the E8 Planck-lattice UV softening on a_0, a_2 and a_4
     // -------------------------------------------------------------------------
     let t_4b = Instant::now();
     println!("=================================================================================================");
-    println!("[Audit 4B] E8 紫外軟化 (η_2 = -0.0815) 對 a_0 (真空能)、a_2 (面積律) 與 a_4 (+106/45) 之選擇性影響");
+    println!("[Audit 4B] Selective effect of the E8 UV softening (eta_2 = -0.0815) on a_0 (vacuum energy), a_2 (area law) and a_4 (+106/45)");
     println!("=================================================================================================");
 
     let alpha_e8 = 2.0 * (0.0815 - 1.0 / 24.0);
-    // 4B-1：於 R²×S² (b_0=1, b_2=+1/3, b_4=+1/15) 實測全 1-loop 有效作用量，一次看清 a_0, a_2 劇變與 a_4 嚴格不變！
+    // 4B-1: measure the full one-loop effective action on R^2 x S^2 (b_0 = 1, b_2 = +1/3, b_4 = +1/15) to see the large a_0, a_2 shifts and the strict invariance of a_4 at once
     let ra_grid = [10.0_f64, 13.0, 17.0, 22.0, 28.0, 36.0, 46.0];
     let (a0_std_r, a2_std_r, a4_std_r) = extract_r2s2_1loop_uv_vs_log(0.0, &ra_grid);
     let (a0_e8_r, a2_e8_r, a4_e8_r) = extract_r2s2_1loop_uv_vs_log(alpha_e8, &ra_grid);
 
-    println!("  [4B-1] R²×S² 平滑 E8 軟化 1-loop 有效作用量 (R/a ∈ [10, 46]) 紫外敏感度實測：");
+    println!("  [4B-1] UV sensitivity of the smoothed-E8 one-loop effective action on R^2 x S^2 (R/a in [10, 46]):");
     println!("  --------------------------------------------------------------------------------------------");
-    println!("  Seeley-DeWitt 物理角色    |  標準晶格實測 |  E8 軟化實測 | 相對變化 (%) | 物理結論");
+    println!("  Seeley-DeWitt role        | standard lattice | E8 softened | rel. change (%) | conclusion");
     println!("  --------------------------------------------------------------------------------------------");
-    println!("  a_0 (真空能 / 宇宙常數)     | {:>13.6} | {:>12.6} | {:>+11.2}% | 劇烈依賴 E8 紫外色散!",
+    println!("  a_0 (vacuum energy)       | {:>13.6} | {:>12.6} | {:>+11.2}% | strongly E8-dispersion dependent",
              a0_std_r, a0_e8_r, 100.0 * (a0_e8_r - a0_std_r) / a0_std_r);
-    println!("  a_2 (誘導牛頓常數 / 面積律) | {:>13.6} | {:>12.6} | {:>+11.2}% | 劇烈依賴 E8 紫外色散!",
+    println!("  a_2 (induced Newton / area)| {:>13.6} | {:>12.6} | {:>+11.2}% | strongly E8-dispersion dependent",
              a2_std_r, a2_e8_r, 100.0 * (a2_e8_r - a2_std_r) / a2_std_r);
-    println!("  a_4 (普適對數異常 b_4)     | {:>13.6} | {:>12.6} | {:>+11.4}% | 嚴格拓撲不變 (< 0.1%)!",
+    println!("  a_4 (universal log anomaly) | {:>13.6} | {:>12.6} | {:>+11.4}% | strictly topologically invariant (< 0.1%)",
              a4_std_r, a4_e8_r, 100.0 * (a4_e8_r - a4_std_r) / a4_std_r);
 
-    // 4B-2：直接於 4D 史瓦西純引力 (Δ_L - 2Δ_1) 實測不同普朗克格距 a/r_H 下之 a_0 漂移 vs. +106/45 不變性！
-    // 精確平直 4D E8 軟化無量綱熱核 F_flat,4D(ξ) = ∫_0^∞ x exp(-x / √(1 + ξ x)) dx (= 1 + 3ξ + 6ξ² + ...)
+    // 4B-2: measure the a_0 drift against the +106/45 invariance for 4D Schwarzschild pure gravity (Delta_L - 2 Delta_1) across Planck spacings a/r_H
+    // Exact flat 4D E8-softened dimensionless heat kernel F_flat,4D(xi) = int_0^inf x exp(-x / sqrt(1 + xi x)) dx (= 1 + 3 xi + 6 xi^2 + ...)
     let eval_flat_4d_e8 = |xi: f64| -> f64 {
         if xi <= 0.0 { return 1.0; }
         let (gx, gw) = gauss_legendre(32);
@@ -1125,9 +1125,9 @@ fn main() {
     };
 
     let a_list = [0.000_f64, 0.030, 0.015, 0.005];
-    println!("\n  [4B-2] 4D 史瓦西純引力 (Δ_L - 2Δ_1) 於平滑 E8 軟化下之 a_0 漂移 vs. +106/45 不變性：");
+    println!("\n  [4B-2] a_0 drift against +106/45 invariance for 4D Schwarzschild pure gravity (Delta_L - 2 Delta_1) under smoothing:");
     println!("  --------------------------------------------------------------------------------------------");
-    println!("  E8 格距比 a/r_H | 軟化參 ξ(s0) | 實測 b_0(E8)/b_0 | 實測 ΔS_grav/ln A_H | 對標 +106/45 誤差%");
+    println!("  a/r_H          | softening xi(s0) | measured b_0(E8)/b_0 | measured DeltaS_grav/ln A_H | error vs +106/45 %");
     println!("  --------------------------------------------------------------------------------------------");
     let mut c_grav_e8_finest = c_grav;
     let mut err_e8_finite_max = 0.0_f64;
@@ -1139,8 +1139,8 @@ fn main() {
                 - 2.0 * eval_spin_total_hk(&schw_spec, &b_s1, s, alpha_e8, a_lat)
         };
         let ys_raw: Vec<f64> = s_fit.iter().map(|&s| eval_g(s)).collect();
-        // Gibbons-Hawking / Sen 標準平直背景真空減法：精確扣除純平直 4D E8 軟化 UV 偏移 2*(F_flat,4D(ξ)-1)，
-        // 使所有 a/r_H 採用完全一致之 5 次多項式基底（徹底消除換基底造成之 1.4% 截斷跳動！）
+        // Standard Gibbons-Hawking / Sen flat-background vacuum subtraction: remove the pure flat 4D E8-softened UV shift 2*(F_flat,4D(xi) - 1) exactly,
+        // so that every a/r_H uses the identical quintic basis, removing the 1.4% truncation jitter that a basis change causes
         let ys_sub: Vec<f64> = s_fit
             .iter()
             .zip(ys_raw.iter())
@@ -1162,45 +1162,45 @@ fn main() {
         if a_lat > 0.0 { err_e8_finite_max = err_e8_finite_max.max(err_pct.abs()); }
         if (a_lat - 0.005).abs() < 1e-9 { c_grav_e8_finest = c_eff; }
     }
-    println!("  [Audit 4B 耗時] {:.2} s\n", t_4b.elapsed().as_secs_f64());
+    println!("  [Audit 4B time] {:.2} s\n", t_4b.elapsed().as_secs_f64());
 
     // -------------------------------------------------------------------------
-    // [Audit 4C] 完整系綜與真實標準模型 E8 黑洞對數修正終極對照表
+    // [Audit 4C] final comparison table of the full ensemble against a realistic Standard-Model E8 black hole
     // -------------------------------------------------------------------------
     println!("=================================================================================================");
-    println!("[Audit 4C] 終極橋接對照表：平直因果菱形 (-61/45) vs. Sen/Astra (+106/45) vs. LQG vs. 真實 E8 黑洞");
+    println!("[Audit 4C] Final bridge table: flat causal diamond (-61/45) against Sen/Astra (+106/45), LQG, and a realistic E8 black hole");
     println!("=================================================================================================");
-    // 注意：4D 史瓦西純引力混合系綜 (固定 M，對 J 求和) = +106/45 ln A_H；
-    //       固定 M 與 J=0 單態系綜需扣除 N_R = 3 個 SO(3) 旋轉零模 (-3 ln R_H = -3/2 ln A_H) => +106/45 - 3/2 = +77/90 ln A_H！
+    // Note: the 4D Schwarzschild pure-gravity mixed ensemble (fixed M, summed over J) gives +106/45 ln A_H;
+    //       the fixed-M, J=0 singlet ensemble subtracts N_R = 3 SO(3) rotational zero modes (-3 ln R_H = -3/2 ln A_H), giving +106/45 - 3/2 = +77/90 ln A_H
     let c_singlet_meas = c_grav - 1.5;
-    let c_astro_meas = c_grav + c_maxwell; // 純引力 + 1 顆電磁光子 (n_V = 1)
-    let c_sm_meas = c_grav + 4.0 * c_scalar + 22.5 * c_dirac + 12.0 * c_maxwell; // 全無質量 SM (n_S=4, n_F=22.5 Dirac, n_V=12)
+    let c_astro_meas = c_grav + c_maxwell; // pure gravity plus one electromagnetic photon (n_V = 1)
+    let c_sm_meas = c_grav + 4.0 * c_scalar + 22.5 * c_dirac + 12.0 * c_maxwell; // full massless SM (n_S = 4, n_F = 22.5 Dirac, n_V = 12)
 
     println!("  -----------------------------------------------------------------------------------------------------------");
-    println!("  量子引力情境 / 統計系綜                  | 精確解析分數   | 理論數值   | 本模組離散譜實測 | 誤差%");
+    println!("  scenario / statistical ensemble        | exact fraction | theory     | measured here    | error %");
     println!("  -----------------------------------------------------------------------------------------------------------");
     let print_4c = |lbl: &str, frac: &str, th: f64, meas: Option<f64>| {
         match meas {
             Some(m) => println!("  {:<40} | {:<14} | {:>+10.6} | {:>+16.6} | {:>+6.3}%", lbl, frac, th, m, 100.0 * (m - th) / th.abs()),
-            None => println!("  {:<40} | {:<14} | {:>+10.6} | {:>16} |    ---", lbl, frac, th, "(模組3實測-1.3509)"),
+            None => println!("  {:<40} | {:<14} | {:>+10.6} | {:>16} |    ---", lbl, frac, th, "(module 3 measured -1.3509)"),
         }
     };
-    print_4c("1. 平直因果菱形重力子 (Benedetti-Casini)", "-61/45 ln R", -61.0 / 45.0, None);
-    print_4c("2. 純引力黑洞混合系綜 (Sen / GPT-6 Astra)", "+106/45 ln A_H", 106.0 / 45.0, Some(c_grav));
-    print_4c("3. 純引力黑洞 J=0 單態 (扣 3 旋轉零模)", "+77/90 ln A_H", 77.0 / 90.0, Some(c_singlet_meas));
-    println!("  {:<40} | {:<14} | {:>+10.6} | {:>16} | 符號衝突!", "4. 迴圈量子引力 LQG (無連續重力子單圈)", "-3/2 ln A_H", -1.5, "(僅拓撲零模)");
-    print_4c("5. 真實 E8 天體黑洞 (純引力 + 光子)", "+199/90 ln A_H", 199.0 / 90.0, Some(c_astro_meas));
-    print_4c("6. 高能全無質量標準模型 E8 黑洞 (SM)", "+37/24 ln A_H", 37.0 / 24.0, Some(c_sm_meas));
+    print_4c("1. flat causal-diamond graviton (Benedetti-Casini)", "-61/45 ln R", -61.0 / 45.0, None);
+    print_4c("2. pure-gravity mixed ensemble (Sen / GPT-6 Astra)", "+106/45 ln A_H", 106.0 / 45.0, Some(c_grav));
+    print_4c("3. pure-gravity J=0 singlet (minus 3 rotational zero modes)", "+77/90 ln A_H", 77.0 / 90.0, Some(c_singlet_meas));
+    println!("  {:<40} | {:<14} | {:>+10.6} | {:>16} | sign conflict!", "4. loop quantum gravity LQG (no continuum graviton one-loop)", "-3/2 ln A_H", -1.5, "(topological zero mode only)");
+    print_4c("5. realistic E8 astrophysical black hole (gravity + photon)", "+199/90 ln A_H", 199.0 / 90.0, Some(c_astro_meas));
+    print_4c("6. high-energy massless Standard-Model E8 black hole (SM)", "+37/24 ln A_H", 37.0 / 24.0, Some(c_sm_meas));
     println!("  -----------------------------------------------------------------------------------------------------------");
 
     // -------------------------------------------------------------------------
-    // 完全動態數據驅動裁決
+    // Fully data-driven verdict
     // -------------------------------------------------------------------------
     let err_s0 = 100.0 * (c_scalar - 1.0 / 90.0).abs() / (1.0 / 90.0);
     let err_s12 = 100.0 * (c_dirac - 7.0 / 180.0).abs() / (7.0 / 180.0);
     let err_s1 = 100.0 * (c_maxwell + 13.0 / 90.0).abs() / (13.0 / 90.0);
     let err_s2 = 100.0 * (c_grav - 106.0 / 45.0).abs() / (106.0 / 45.0);
-    // 真正以有限 E8 格距 (a/r_H = 0.005) 實測值把關 +106/45 之紫外不變性（絕不退回 a=0 驗收！）
+    // Guard the +106/45 UV invariance with the actual finite E8 spacing (a/r_H = 0.005); never fall back to an a = 0 acceptance
     let err_e8_inv = 100.0 * (c_grav_e8_finest - 106.0 / 45.0).abs() / (106.0 / 45.0);
     let a4_r2s2_shift = 100.0 * (a4_e8_r - a4_std_r).abs() / a4_std_r.abs();
     let uv_changed = (a0_e8_r - a0_std_r).abs() / a0_std_r.abs() > 0.05 && (a2_e8_r - a2_std_r).abs() / a2_std_r.abs() > 0.05;
@@ -1208,17 +1208,17 @@ fn main() {
         && err_e8_inv < 0.2 && err_e8_finite_max < 0.5 && a4_r2s2_shift < 0.2 && uv_changed && n_neg_gpy == 1;
 
     println!("\n=================================================================================================");
-    println!("[Phase 8.2 — 模組 4 動態數據裁決] 總耗時 {:.2} s", t_start.elapsed().as_secs_f64());
-    println!("  1) [Audit 4-0] 史瓦西 χ={:.6}, K={:.2}, GPY 唯一負模 λ={:+.5}/r_H² (誤 {:+.2}%), 跡模差 {:.2e}",
+    println!("[Phase 8.2 -- module 4 data-driven verdict] total time {:.2} s", t_start.elapsed().as_secs_f64());
+    println!("  1) [Audit 4-0] Schwarzschild chi = {:.6}, K = {:.2}, single GPY negative mode lambda = {:+.5}/r_H^2 (error {:+.2}%), trace-mode difference {:.2e}",
              chi_num, kretsch, lam_gpy, 100.0 * (lam_gpy - gpy_exact) / gpy_exact.abs(), (first_tr_eval - schw_l0_12).abs());
-    println!("  2) [Audit 4A]  全四自旋對數係數誤差：標量 {:.3}% | 狄拉克 {:.3}% | 麥克斯韋 {:.3}% | 純引力(+106/45) {:.4}%",
+    println!("  2) [Audit 4A] four-spin log-coefficient errors: scalar {:.3}% | Dirac {:.3}% | Maxwell {:.3}% | pure gravity (+106/45) {:.4}%",
              err_s0, err_s12, err_s1, err_s2);
-    println!("  3) [Audit 4B]  E8 紫外選擇性不變：R²×S² a_0 變 {:+.1}%, a_2 變 {:+.1}%, a_4 僅變 {:.4}% | 史瓦西 E8 純引力(+106/45)：a=0.005 誤 {:.4}% (有限 a 最大誤 {:.4}%)",
+    println!("  3) [Audit 4B] selective E8 invariance: on R^2 x S^2 a_0 moves {:+.1}%, a_2 moves {:+.1}%, a_4 only {:.4}% | Schwarzschild pure gravity (+106/45): a = 0.005 error {:.4}% (largest finite-a error {:.4}%)",
              100.0 * (a0_e8_r - a0_std_r) / a0_std_r, 100.0 * (a2_e8_r - a2_std_r) / a2_std_r, a4_r2s2_shift, err_e8_inv, err_e8_finite_max);
-    println!("  => 模組 4 裁決：{}", if all_pass {
-        "PASS — 彎曲史瓦西全四自旋 (+1/90, +7/180, -13/90, +106/45)、GPY 負模與 E8 紫外拓撲不變性全面過關！"
+    println!("  => Module 4 verdict: {}", if all_pass {
+        "PASS -- all four spin channels on curved Schwarzschild (+1/90, +7/180, -13/90, +106/45), the GPY negative mode and the E8 UV topological invariance all clear"
     } else {
-        "CHECK — 發現數值偏差，請檢視各審計細節！"
+        "CHECK -- numerical deviations found; inspect the audit details"
     });
     println!("=================================================================================================");
 }

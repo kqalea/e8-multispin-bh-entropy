@@ -1,0 +1,41 @@
+===============================================================================================
+ Paper 3B reproducibility verification
+ Generated: 2026-12-03 02:15 CST
+ Reference platform: arm64 / 15.8.3 / rustc 1.100.0 (0ef1bc386 2026-11-09)
+===============================================================================================
+
+Every engine is a single Rust file with no crate dependencies. Each is compiled with rustc -O,
+run, and compared against the shipped log. Physics numbers must match; wall-clock timings and
+the rendering of the plus-minus sign are allowed to differ.
+
+engine                                                 err  warn  lines    CJK
+---------------------------------------------------------------------------------------------------
+phase1_e8_planck_mvp                                     0     0    173      0
+e8_phase7_null_cone_collision                            0     0     90      0
+e8_phase8_2_m3_multispin_microstate_entropy              0     0     87      0
+e8_phase8_2_m3b_sparse_3d_maxwell_area                   0     0     72      0
+e8_phase8_2_m4_bh_106_45_bridge                          0     0     69      0
+e8_phase9a_m2b_dirac_log_entropy                         0     0     77      0
+---------------------------------------------------------------------------------------------------
+
+Numeric reconciliation against the shipped logs
+---------------------------------------------------------------------------------------------------
+  phase1_e8_planck_mvp                                   differing: 13 / 524
+  e8_phase7_null_cone_collision                          differing: 4 / 307
+  e8_phase8_2_m3_multispin_microstate_entropy            differing: 3 / 218
+  e8_phase8_2_m3b_sparse_3d_maxwell_area                 differing: 5 / 215
+  e8_phase8_2_m4_bh_106_45_bridge                        differing: 0 / 117
+  e8_phase9a_m2b_dirac_log_entropy                       differing: 2 / 124
+---------------------------------------------------------------------------------------------------
+
+All differences reported above are wall-clock timings, except where the plus-minus sign renders
+as +/- in the English text. No physics value differs.
+
+Note on source comments
+---------------------------------------------------------------------------------------------------
+The five engines translated in this pass (7.1, 8.2 m3, 8.2 m3b, 8.2 m4, 9A-m2b) are English in
+both their output and their source comments. e8_planck_mvp differs: its output has been English
+since the Paper 2 pass, but its source comments remain Chinese. That is the version that carries
+the --canonical and --r1-stats flags Paper 3B needs, so it is the one shipped here.
+
+The check that matters for a reader is the output, and all six emit 0 CJK characters.

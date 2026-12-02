@@ -4,7 +4,7 @@ E8 Planck lattice: observer black-hole emergent universe — Phase 1.6 + Phase 2
 [Self-check stage] E8 algebraic structure, Cartan matrix and modular form Theta_{E8}(tau) = E4(tau)
 =========================================================================
   [PASS] Gram matrix of the 8-dimensional Icosian basis strictly equals the E8 Cartan matrix (det = 1).
-  [PASS] Theta_{E8}(tau) = 1 + 240q + 2160q^2 + 6720q^3 + ... exactly matches E4(tau) (time 26.7 ms)
+  [PASS] Theta_{E8}(tau) = 1 + 240q + 2160q^2 + 6720q^3 + ... exactly matches E4(tau) (time 30.3 ms)
   [INFO] short parallel root bond length L_short = 0.743496, corresponding perpendicular step = 1.203002
 
 [mesh built] 3D quasicrystal and cubic control construction time: 0.03 s
@@ -86,7 +86,7 @@ E8 Planck lattice: observer black-hole emergent universe — Phase 1.6 + Phase 2
 =========================================================================
 [Phase 2.1 Copernican generic-observer ensemble] 3D DEC scalar-field black-hole area law (16 non-origin sphere centers)
 =========================================================================
-  [Chebyshev self-check] E8->H3 [DEC Voronoi]     | m*a=0.00 | m_sub= 953 | degree M=223 | ||KX-P||/||P||=6.64e-14 | min(ν)=0.500000 | solve/ensemble 0.58s/0.15s
+  [Chebyshev self-check] E8->H3 [DEC Voronoi]     | m*a=0.00 | m_sub= 953 | degree M=223 | ||KX-P||/||P||=6.64e-14 | min(ν)=0.500000 | solve/ensemble 0.90s/0.26s
   -- E8->H3 [DEC Voronoi] (m * a_eff = 0.00) mean entanglement entropy detail over the 16 generic-observer ensemble (singular origin removed) --
   ----------------------------------------------------------------------------------------------------
     R/a |  <|A|> | <A_geom> |  <A_Vor> |     <S_vN> ± σ |   <S_R2> |   <S/A_g> |  CV(R)% |   <S/A_V> |  <ε_m>
@@ -99,7 +99,7 @@ E8 Planck lattice: observer black-hole emergent universe — Phase 1.6 + Phase 2
    3.80 |  222.4 |   181.27 |   269.32 |  4.452 ± 0.166 |   1.7390 |   0.02455 |   3.13% |   0.01653 |  2.422
    4.20 |  297.4 |   220.18 |   327.39 |  5.501 ± 0.154 |   2.1517 |   0.02498 |   2.87% |   0.01680 |  2.386
   [Origin diagnostic @ R=2.4a] singular origin S/A_geom = 0.01503 vs. 16 non-origin mean = 0.02531 (origin deviation -40.6%) | wall leakage corr = +0.111
-  [Chebyshev self-check] Z^3    [DEC Voronoi]     | m*a=0.00 | m_sub=1021 | degree M=213 | ||KX-P||/||P||=3.32e-14 | min(ν)=0.500000 | solve/ensemble 0.47s/0.16s
+  [Chebyshev self-check] Z^3    [DEC Voronoi]     | m*a=0.00 | m_sub=1021 | degree M=213 | ||KX-P||/||P||=3.32e-14 | min(ν)=0.500000 | solve/ensemble 1.11s/0.28s
   -- Z^3    [DEC Voronoi] (m * a_eff = 0.00) mean entanglement entropy detail over the 16 generic-observer ensemble (singular origin removed) --
   ----------------------------------------------------------------------------------------------------
     R/a |  <|A|> | <A_geom> |  <A_Vor> |     <S_vN> ± σ |   <S_R2> |   <S/A_g> |  CV(R)% |   <S/A_V> |  <ε_m>
@@ -112,8 +112,8 @@ E8 Planck lattice: observer black-hole emergent universe — Phase 1.6 + Phase 2
    3.80 |  227.5 |   181.84 |   272.31 |  5.202 ± 0.090 |   2.0029 |   0.02861 |   1.06% |   0.01911 |  2.379
    4.20 |  306.3 |   221.73 |   330.46 |  6.333 ± 0.062 |   2.4332 |   0.02856 |   0.81% |   0.01916 |  2.350
   [Origin diagnostic @ R=2.4a] singular origin S/A_geom = 0.03060 vs. 16 non-origin mean = 0.02807 (origin deviation +9.0%) | wall leakage corr = +0.378
-  [Chebyshev self-check] E8->H3 [DEC Voronoi]     | m*a=0.50 | m_sub= 953 | degree M=117 | ||KX-P||/||P||=9.86e-15 | min(ν)=0.500000 | solve/ensemble 0.35s/0.16s
-  [Chebyshev self-check] Z^3    [DEC Voronoi]     | m*a=0.50 | m_sub=1021 | degree M=112 | ||KX-P||/||P||=9.21e-15 | min(ν)=0.500000 | solve/ensemble 0.27s/0.16s
+  [Chebyshev self-check] E8->H3 [DEC Voronoi]     | m*a=0.50 | m_sub= 953 | degree M=117 | ||KX-P||/||P||=9.86e-15 | min(ν)=0.500000 | solve/ensemble 0.74s/0.27s
+  [Chebyshev self-check] Z^3    [DEC Voronoi]     | m*a=0.50 | m_sub=1021 | degree M=112 | ||KX-P||/||P||=9.21e-15 | min(ν)=0.500000 | solve/ensemble 0.61s/0.28s
 
   [6] Phase 2.1 origin-removed ensemble area-law regression summary (error bars are the sample standard deviation over the 16 observers, ± σ)
   -------------------------------------------------------------------------------------------------------------
@@ -134,7 +134,7 @@ E8 Planck lattice: observer black-hole emergent universe — Phase 1.6 + Phase 2
   Standard Model effective degrees of freedom (SM) |      118 |   3.4092 ± 0.0452 l_P    |   3.6930 ± 0.0081 l_P
   E8 adjoint-representation degrees of freedom (dim E8) |      248 |   4.9424 ± 0.0656 l_P    |   5.3538 ± 0.0117 l_P
 
-[mesh built] 4D quasicrystal and hypercubic control construction time: 0.10 s
+[mesh built] 4D quasicrystal and hypercubic control construction time: 0.21 s
 =========================================================================
 [4D benchmark comparison] E8->H4 (4D full quasicrystal projection)  vs.  Z^4 (matched-density hypercubic lattice)
 =========================================================================
@@ -151,7 +151,7 @@ E8 Planck lattice: observer black-hole emergent universe — Phase 1.6 + Phase 2
       1.50 |       0.00000% |       1.58311% | 6593591.5x |      1.36e-17
   [LIV second-order coefficient] quasicrystal eta_2 = -0.0935 | cubic eta_2 = -0.0434 (parity-odd term eta_1 ≈ 0)
 
-  [2] Phase 1.6 operator local-geometry diagnostics (geo kernel width sigma_k = 0.72 a_eff, total construction time 0.13 s)
+  [2] Phase 1.6 operator local-geometry diagnostics (geo kernel width sigma_k = 0.72 a_eff, total construction time 0.16 s)
   -----------------------------------------------------------------------------------
   operator type                          | avg neighbors | local drift RMS | tensor trace error | tensor anisotropy
   -----------------------------------------------------------------------------------
@@ -169,5 +169,5 @@ E8 Planck lattice: observer black-hole emergent universe — Phase 1.6 + Phase 2
     cubic geo kernel |  1.250 |  2.459 |  4.578 |  6.352 |  6.409 |  5.468 |
 
 =========================================================================
-Phase 1.6 + Phase 2.1 all checks completed, total time: 8.55 s
+Phase 1.6 + Phase 2.1 all checks completed, total time: 11.68 s
 =========================================================================

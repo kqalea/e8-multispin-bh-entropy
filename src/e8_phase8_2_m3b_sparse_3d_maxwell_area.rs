@@ -1,27 +1,27 @@
 // =============================================================================
-// E8 普朗克晶格湧現宇宙：Phase 8.2 [模組 3b] — 稀疏 Multi-Shift CG 攻克大腔體
-//   3D E8 Primal-Dual DEC 麥克斯韋 1-form 面積係數 η_EM 與 κ_SM 終極複核
+// E8 Planck lattice emergent universe: Phase 8.2 [module 3b] -- sparse Multi-Shift CG opens up the large cavity
+//   Final cross-check of the 3D E8 primal-dual DEC Maxwell 1-form area coefficient eta_EM and kappa_SM
 // -----------------------------------------------------------------------------
-// 全零外部依賴單檔 Rust 引擎
-// 編譯執行：
+// Single-file Rust engine with zero external dependencies
+// Compile and run:
 //   rustc -O e8_phase8_2_m3b_sparse_3d_maxwell_area.rs -o e8_phase8_2_m3b && ./e8_phase8_2_m3b
-// 可選環境變數覆蓋大腔體尺寸與半徑（免改碼直接加壓測試）：
+// Optional environment variables override the large-cavity size and radius, so the pressure test needs no code change:
 //   E8_RINT=8.4 E8_RBOX=10.8 E8_RAD=2.4,2.8,3.2,3.6,4.0 ./e8_phase8_2_m3b
 //
-// 核心演算法突破（徹底告別 O(E^3) 稠密對角化與 OOM）：
-//   1. 48 點三段 Gauss-Legendre 有理求積：在 λ ∈ [0.02, 400] (跨 20,000x 譜寬)
-//      以機器精度 (< 1e-13) 逼近 λ^{-1/2} = Σ w_k / (λ + σ_k)，最小移位 σ_0 > 1e-6。
-//   2. Frommer (2003) 稀疏多移位共軛梯度 (Multi-Shift CG)：對單一物理模 u ∈ U_inv
-//      只需一條主稀疏 CG 迴圈即可同步解出全部 48 個移位系統 (M_1 + σ_k I)^{-1} u，
-//      且各移位點獨立早停；一次算出 Y = M_1^{-1/2} U_inv 後，同時直接給出
+// Core algorithmic breakthrough, doing away with O(E^3) dense diagonalisation and out-of-memory failures:
+//   1. A 48-point three-panel Gauss-Legendre rational quadrature on lambda in [0.02, 400], spanning a 20,000x spectral width,
+//      approximates lambda^{-1/2} = Sum w_k / (lambda + sigma_k) to machine precision (< 1e-13), with the smallest shift sigma_0 > 1e-6.
+//   2. Frommer (2003) sparse multi-shift conjugate gradient: for a single physical mode u in U_inv
+//      one sparse CG loop solves all 48 shifted systems (M_1 + sigma_k I)^{-1} u at once,
+//      with independent early stopping per shift. One evaluation of Y = M_1^{-1/2} U_inv then yields both
 //        X̃_A = ½ U_inv^T Y,    P̃_A = ½ (M_1 U_inv)^T Y！
-//   3. 嚴格防自嗨三段把關：
-//      - [Audit 3b-0] 有理求積跨 20,000x 譜寬純數值殘差 assert! (< 1e-12)
-//      - [Audit 3b-1] 小腔體 (R_int = 3.55) 稀疏 Multi-Shift CG vs. 稠密全對角化
-//                     逐元素精確對帳 assert! (< 1e-9)
-//      - [Audit 3b-2] 大腔體 (R_int = 7.40, V≈1700, E≈8500) 同時滿足 R/a >= 2.2..3.7
-//                     與 R/R_int <= 0.50，對 3 位非原點哥白尼觀察者實測真實 E8 vs Z^3
-//                     之標量與麥克斯韋面積律、R² 品質、模式成長與 κ_SM 定標！
+//   3. Three strict anti-self-deception gates:
+//      - [Audit 3b-0] a pure numerical residual assertion on the rational quadrature across the 20,000x spectral width (< 1e-12)
+//      - [Audit 3b-1] sparse multi-shift CG against dense full diagonalisation on a small cavity (R_int = 3.55),
+//                     reconciled element by element with an assertion (< 1e-9)
+//      - [Audit 3b-2] a large cavity (R_int = 7.40, V ~ 1700, E ~ 8500) satisfying both R/a in [2.2, 3.7]
+//                     and R/R_int <= 0.50, measuring real E8 against Z^3 for three non-origin Copernican observers:
+//                     the scalar and Maxwell area laws, the R2 quality, mode growth and the kappa_SM scaling
 // =============================================================================
 
 use std::collections::{HashMap, VecDeque};
@@ -35,7 +35,7 @@ const PHI: f64 = 1.6180339887498948482;
 const PHI_BAR: f64 = -0.6180339887498948482;
 
 // =============================================================================
-// 第 1 節：基礎 3D 向量運算與精確 Z[φ] E8 -> H3 / Z^3 點雲生成
+// Section 1: basic 3D vector arithmetic and exact Z[phi] generation of the E8 -> H3 and Z^3 point sets
 // =============================================================================
 
 #[derive(Clone, Copy, Debug)]
@@ -199,7 +199,7 @@ fn generate_cubic_points(r_box_eff: f64) -> Vec<Vec3> {
 }
 
 // =============================================================================
-// 第 2 節：精確 3D Voronoi 裁切與 Primal-Dual DEC 稀疏複形 (零稠密矩陣!)
+// Section 2: exact 3D Voronoi clipping and the primal-dual DEC sparse complex (no dense matrices)
 // =============================================================================
 
 #[derive(Clone)]
@@ -385,7 +385,7 @@ impl VertexMerger {
     }
 }
 
-/// 稀疏 Primal-Dual DEC 複形（以零分配熱路徑預存 L_0 與 M_1 之加權稀疏結構）
+/// Sparse primal-dual DEC complex, with the weighted sparse structure of L_0 and M_1 precomputed on a zero-allocation hot path
 struct SparseDecComplex {
     points: Vec<Vec3>,
     int_v: Vec<usize>,
@@ -394,11 +394,11 @@ struct SparseDecComplex {
     r_deep_max: f64,
     a_eff: f64,
 
-    // --- 預計算對稱歸一化 0-form 拉普拉斯 L_0 (大小 n_v_int，O(V) 儲存) ---
+    // --- precompute the symmetric normalised 0-form Laplacian L_0 (size n_v_int, O(V) storage) ---
     l0_diag: Vec<f64>,
     l0_off: Vec<Vec<(usize, f64)>>,
 
-    // --- 1-form 邊與 2-form 面 ---
+    // --- 1-form edges and 2-form faces ---
     n_e_int: usize,
     edges: Vec<(usize, usize)>,
     star1: Vec<f64>,
@@ -406,10 +406,10 @@ struct SparseDecComplex {
     face_is_complete: Vec<bool>,
     star2: Vec<f64>,
 
-    // --- 預計算對稱 1-form 旋度算子 M_1 = B^T B，其中 B_{f,e} = sgn * √(*2_f / *1_e) ---
+    // --- precompute the symmetric 1-form curl operator M_1 = B^T B, with B_{f,e} = sgn * sqrt(*2_f / *1_e) ---
     m1_face_weights: Vec<Vec<(usize, f64)>>,
 
-    // --- 預計算深度頂點規範零模散度表 (供快速檢查 ||d0^T *1^{1/2} u|| == 0) ---
+    // --- precompute the deep-vertex gauge zero-mode divergence table (for a fast check that ||d0^T *1^{1/2} u|| == 0) ---
     deep_v_edge_inc: Vec<Vec<(usize, f64)>>,
 
     max_div_err: f64,
@@ -418,7 +418,7 @@ struct SparseDecComplex {
 }
 
 impl SparseDecComplex {
-    /// 極速稀疏 0-form 對稱拉普拉斯乘法：y = L_0 x
+    /// Fast sparse multiplication by the symmetric 0-form Laplacian: y = L_0 x
     #[inline]
     fn apply_l0(&self, x: &[f64], y: &mut [f64]) {
         let nv = self.int_v.len();
@@ -431,7 +431,7 @@ impl SparseDecComplex {
         }
     }
 
-    /// 極速稀疏 1-form 麥克斯韋對稱旋度算子乘法：y = M_1 x = B^T (B x)（零除法、零暫存陣列！）
+    /// Fast sparse multiplication by the symmetric 1-form Maxwell curl operator: y = M_1 x = B^T (B x), with no division and no scratch arrays
     #[inline]
     fn apply_m1(&self, x: &[f64], y: &mut [f64]) {
         for v in y.iter_mut() { *v = 0.0; }
@@ -448,7 +448,7 @@ impl SparseDecComplex {
         }
     }
 
-    /// 驗證向量 u 對所有深度頂點規範零模之最大洩漏 ||d0_deep^T (*1)^{1/2} u||_∞（精確應為 0）
+    /// Largest leakage of a vector u onto the deep-vertex gauge zero modes, ||d0_deep^T (*1)^{1/2} u||_inf, which should be exactly 0
     fn max_gauge_div_residual(&self, u: &[f64]) -> f64 {
         let mut max_r = 0.0_f64;
         for inc in &self.deep_v_edge_inc {
@@ -461,7 +461,7 @@ impl SparseDecComplex {
         max_r
     }
 
-    /// 冪法估計 M_1 最大特徵值 λ_max
+    /// Power iteration for the largest eigenvalue of M_1
     fn estimate_m1_lam_max(&self) -> f64 {
         let ne = self.n_e_int;
         let mut x = vec![0.0_f64; ne];
@@ -487,8 +487,8 @@ fn build_sparse_dec_complex(points: Vec<Vec3>, r_int: f64) -> SparseDecComplex {
     build_sparse_dec_complex_scaled(points, r_int, 1.0)
 }
 
-/// [UV 歸一化診斷] star1_scale 可整體縮放對偶面面積 → 直接改動 Maxell 算子的 K/M 平衡
-/// （λ_max(M1) ∝ star1_scale²），用以檢驗 η_EM 是否只是 UV 標度的函數。
+/// [UV normalisation diagnostic] star1_scale rescales every dual face area at once, which shifts the K/M balance of the Maxwell operator directly
+/// (lambda_max(M1) scales as star1_scale^2), so one can test whether eta_EM is merely a function of the UV scale.
 fn build_sparse_dec_complex_scaled(points: Vec<Vec3>, r_int: f64, star1_scale: f64) -> SparseDecComplex {
     let n_pts = points.len();
     let is_int_v: Vec<bool> = points.iter().map(|p| p.norm() <= r_int).collect();
@@ -613,7 +613,7 @@ fn build_sparse_dec_complex_scaled(points: Vec<Vec3>, r_int: f64, star1_scale: f
         if is_int_v[v] { v_all_adj[v].push((u, w)); }
     }
 
-    // 預建構稀疏對稱歸一化 0-form 拉普拉斯 L_0
+    // prebuild the sparse symmetric normalised 0-form Laplacian L_0
     let nv = int_v.len();
     let mut l0_diag = vec![0.0_f64; nv];
     let mut l0_off: Vec<Vec<(usize, f64)>> = vec![Vec::new(); nv];
@@ -798,7 +798,7 @@ fn build_sparse_dec_complex_scaled(points: Vec<Vec3>, r_int: f64, star1_scale: f
 }
 
 // =============================================================================
-// 第 3 節：48 點三段 Gauss-Legendre 有理求積 ＋ Frommer 稀疏 Multi-Shift CG
+// Section 3: 48-point three-panel Gauss-Legendre rational quadrature plus Frommer sparse multi-shift CG
 // =============================================================================
 
 const GL16_X: [f64; 16] = [
@@ -814,15 +814,15 @@ const GL16_W: [f64; 16] = [
     0.12462897125553387205, 0.09515851168249278481, 0.06225352393864789286, 0.02715245941175409485,
 ];
 
-/// 有理求積表：λ^{-1/2} ≈ Σ_k weights[k] / (λ + shifts[k])，其中 0 < shifts[0] < shifts[1] < ...
+/// Rational quadrature table: lambda^{-1/2} ~ Sum_k weights[k] / (lambda + shifts[k]), with 0 < shifts[0] < shifts[1] < ...
 struct RationalInvSqrtQuad {
     shifts: Vec<f64>,
     weights: Vec<f64>,
 }
 
 fn build_rational_inv_sqrt_quad(mu: f64) -> RationalInvSqrtQuad {
-    // 令 t = √μ tan(θ), θ ∈ [0, π/2]，採繞 π/4 嚴格對稱之六段 16 點 GL (共 96 點)
-    // 同步加密左端點 (λ -> 0.01) 與右端點 (λ -> 500)，涵蓋跨 50,000x 譜寬達機器精度 < 1e-14！
+    // Substitute t = sqrt(mu) tan(theta) with theta in [0, pi/2] and use six 16-point GL panels symmetric about pi/4 (96 points in total)
+    // Refine both endpoints (lambda -> 0.01 and lambda -> 500) so that a 50,000x spectral width is covered to machine precision below 1e-14
     let sqrt_mu = mu.sqrt();
     let segs = [
         0.0_f64,
@@ -872,7 +872,7 @@ fn verify_rational_quad(quad: &RationalInvSqrtQuad, lam_lo: f64, lam_hi: f64) ->
     max_rel
 }
 
-/// 執行緒私有工作緩衝區，徹底消除每向量重複記憶體配置
+/// Thread-private work buffers, so no memory is reallocated per vector
 struct MultiShiftWorkspace {
     r: Vec<f64>,
     p: Vec<f64>,
@@ -899,8 +899,8 @@ impl MultiShiftWorkspace {
     }
 }
 
-/// Frommer (2003) 稀疏多移位共軛梯度：同步求 y = A^{-1/2} b ≈ Σ_k w_k (A + σ_k I)^{-1} b
-/// 主系統鎖定於最小正移位 σ_0 > 0，確保全移位點 0 < ζ_k <= 1 嚴格單調收縮、零數值發散！
+/// Frommer (2003) sparse multi-shift conjugate gradient: solve y = A^{-1/2} b ~ Sum_k w_k (A + sigma_k I)^{-1} b simultaneously
+/// The main system is anchored at the smallest positive shift sigma_0 > 0, so every shifted system has 0 < zeta_k <= 1, contracts strictly monotonically and never diverges
 fn multishift_cg_inv_sqrt(
     apply_a: &impl Fn(&[f64], &mut [f64]),
     b: &[f64],
@@ -943,7 +943,7 @@ fn multishift_cg_inv_sqrt(
 
     for it in 1..=max_iter {
         iters = it;
-        // 唯一一次稀疏矩陣乘：ap = (A + σ_0 I) p
+        // the single sparse matrix product: ap = (A + sigma_0 I) p
         apply_a(&ws.p, &mut ws.ap);
         let mut pap = 0.0_f64;
         for i in 0..n {
@@ -964,7 +964,7 @@ fn multishift_cg_inv_sqrt(
         let r_norm = rr_new.sqrt();
         final_rel_res = r_norm / b_norm;
 
-        // 主系統更新 x_sh[0], p
+        // update the main system: x_sh[0], p
         {
             let x0 = &mut ws.x_sh[0];
             for i in 0..n {
@@ -976,7 +976,7 @@ fn multishift_cg_inv_sqrt(
             ws.active[0] = false;
         }
 
-        // 所有正移位點 k = 1..ns 同步無矩陣乘更新（收斂者立刻早停！）
+        // every positive shift k = 1..ns updates in step with no matrix product (converged ones stop early at once)
         let mut any_active = ws.active[0];
         for k in 1..ns {
             if !ws.active[k] { continue; }
@@ -1011,7 +1011,7 @@ fn multishift_cg_inv_sqrt(
         if !any_active { break; }
     }
 
-    // 組合有理求積結果 y = Σ_k w_k x_sh[k]
+    // assemble the rational quadrature result y = Sum_k w_k x_sh[k]
     for v in y_out.iter_mut() { *v = 0.0; }
     for k in 0..ns {
         let wk = quad.weights[k];
@@ -1024,7 +1024,7 @@ fn multishift_cg_inv_sqrt(
 }
 
 // =============================================================================
-// 第 4 節：小矩陣 Householder-QL 特徵分解、高斯辛熵與 OLS 擬合
+// Section 4: small-matrix Householder-QL eigendecomposition, Gaussian symplectic entropy and OLS fitting
 // =============================================================================
 
 fn symmetric_eigen(a_in: &[f64], n: usize) -> (Vec<f64>, Vec<f64>) {
@@ -1219,7 +1219,7 @@ fn gaussian_symplectic_entropy(x_a: &[f64], p_a: &[f64], na: usize) -> (f64, f64
     (s, nu_min)
 }
 
-/// 線性面積律擬合 y = 4π α R² + c_0，回傳 (α, c_0, R²)
+/// Linear area-law fit y = 4 pi alpha R^2 + c_0, returning (alpha, c_0, R^2)
 fn fit_area_law_with_r2(rs: &[f64], ss: &[f64], gamma_sub: f64) -> (f64, f64, f64) {
     let m = rs.len() as f64;
     let xs: Vec<f64> = rs.iter().map(|&r| 4.0 * PI * r * r).collect();
@@ -1243,7 +1243,7 @@ fn fit_area_law_with_r2(rs: &[f64], ss: &[f64], gamma_sub: f64) -> (f64, f64, f6
 }
 
 // =============================================================================
-// 第 5 節：稀疏 Multi-Shift CG 球域標量 0-form 與麥克斯韋 1-form 糾纏熵求解器
+// Section 5: sparse multi-shift CG solvers for the ball-region scalar 0-form and Maxwell 1-form entanglement entropy
 // =============================================================================
 
 struct SparseSphereEntropy {
@@ -1263,7 +1263,7 @@ struct SparseSphereEntropy {
     p_tilde_em: Vec<f64>,
 }
 
-/// 稀疏大腔體實心球糾纏熵計算（多執行緒並行 Multi-Shift CG，記憶體 O(E)，零稠密全空間矩陣！）
+/// Entanglement entropy of a solid ball in a large sparse cavity: multithreaded multi-shift CG with O(E) memory and no dense global matrix
 fn measure_sphere_entropies_sparse(
     dec: &Arc<SparseDecComplex>,
     quad: &Arc<RationalInvSqrtQuad>,
@@ -1276,7 +1276,7 @@ fn measure_sphere_entropies_sparse(
     let ne = dec.n_e_int;
     let n_threads = thread::available_parallelism().map(|v| v.get()).unwrap_or(4).min(8);
 
-    // --- 1) 頂點集 V_A (r <= r_cut) ---
+    // --- 1) vertex set V_A with r <= r_cut ---
     let mut in_va = vec![false; dec.points.len()];
     let mut a_v = Vec::new();
     let mut max_rv_in = 0.0_f64;
@@ -1297,7 +1297,7 @@ fn measure_sphere_entropies_sparse(
     let na_v = a_v.len();
     let r_eff = 0.5 * (max_rv_in + min_rv_out);
 
-    // --- 2) 稀疏 Multi-Shift CG 計算標量 0-form 縮減關聯 (X_0A, P_0A) ---
+    // --- 2) sparse multi-shift CG for the reduced scalar 0-form correlators (X_0A, P_0A) ---
     let a_v_arc = Arc::new(a_v);
     let chunk_v = (na_v + n_threads - 1) / n_threads;
     let mut h_v = Vec::new();
@@ -1353,7 +1353,7 @@ fn measure_sphere_entropies_sparse(
     }
     let (s_scalar, nu_min_s) = gaussian_symplectic_entropy(&x0_a, &p0_a, na_v);
 
-    // --- 3) 嚴格頂點誘導邊集 E_A 與局部旋度物理模基底 U_inv = range(W_A) ---
+    // --- 3) the strictly vertex-induced edge set E_A and the local curl physical-mode basis U_inv = range(W_A) ---
     let mut in_ea = vec![false; ne];
     let mut e_to_local = vec![usize::MAX; ne];
     let mut a_e = Vec::new();
@@ -1390,7 +1390,7 @@ fn measure_sphere_entropies_sparse(
         .collect();
     let r_a = inv_cols.len();
 
-    // 儲存局部基底 U_inv (r_a 條列向量，每條長 na_e) 並做規範零模正交性把關！
+    // store the local basis U_inv (r_a column vectors of length na_e) and gate on orthogonality to the gauge zero modes
     let mut u_local_cols: Vec<Vec<f64>> = Vec::with_capacity(r_a);
     let mut max_gauge_div_u = 0.0_f64;
     {
@@ -1398,7 +1398,7 @@ fn measure_sphere_entropies_sparse(
         for (idx_c, &col) in inv_cols.iter().enumerate() {
             let mut v_loc = Vec::with_capacity(na_e);
             for i in 0..na_e { v_loc.push(wa_evecs[i * na_e + col]); }
-            // 抽樣把關確認每個物理基底向量嚴格正交於全宇宙所有深度規範零模 (d0^T *1^{1/2} u == 0)
+            // sample-check that every physical basis vector is strictly orthogonal to each deep gauge zero mode of the whole complex (d0^T *1^{1/2} u == 0)
             if idx_c < 8 || idx_c == r_a - 1 {
                 for (loc_i, &eid) in a_e.iter().enumerate() { full_tmp[eid] = v_loc[loc_i]; }
                 max_gauge_div_u = max_gauge_div_u.max(dec.max_gauge_div_residual(&full_tmp));
@@ -1408,7 +1408,7 @@ fn measure_sphere_entropies_sparse(
         }
     }
 
-    // --- 4) 多執行緒稀疏 Multi-Shift CG 計算麥克斯韋 1-form (X̃_A, P̃_A) ---
+    // --- 4) multithreaded sparse multi-shift CG for the Maxwell 1-form (X_A, P_A) ---
     let a_e_arc = Arc::new(a_e);
     let u_cols_arc = Arc::new(u_local_cols);
     let chunk_e = (r_a + n_threads - 1) / n_threads;
@@ -1441,7 +1441,7 @@ fn measure_sphere_entropies_sparse(
                     multishift_cg_inv_sqrt(&apply_m1, &b, &quad_r, cg_tol, max_cg_iter, &mut ws, &mut y);
                 it_sum += iters;
 
-                // 一次稀疏 M_1 作用於 y 直接同時拿到 P̃_A[:, c] = ½ U_inv^T (M_1 y)！
+                // a single sparse M_1 action on y gives P_A[:, c] = (1/2) U_inv^T (M_1 y) at the same time
                 dec_r.apply_m1(&y, &mut m1_y);
                 for loc_i in 0..na_e {
                     let eid = ae_r[loc_i];
@@ -1482,7 +1482,7 @@ fn measure_sphere_entropies_sparse(
         }
     }
 
-    // 獨立對稱性自檢：逐列獨立求解若精確，X̃_A 與 P̃_A 必定自動對稱至 < 1e-9！
+    // independent symmetry check: if the row-by-row solves are exact, X_A and P_A must come out symmetric to below 1e-9
     let mut max_sym_err_em = 0.0_f64;
     for i in 0..r_a {
         for j in (i + 1)..r_a {
@@ -1516,11 +1516,11 @@ fn measure_sphere_entropies_sparse(
     }
 }
 
-/// [Audit 3b-1 專用] 在小腔體上執行完整稠密對角化，與稀疏 Multi-Shift CG 逐元素比對精度！
+/// [Audit 3b-1 only] full dense diagonalisation on a small cavity, compared element by element against the sparse multi-shift CG
 fn cross_check_sparse_vs_dense(dec: &Arc<SparseDecComplex>, quad: &Arc<RationalInvSqrtQuad>, center: Vec3, r_cut: f64) -> (f64, f64, f64, f64) {
     let sp = measure_sphere_entropies_sparse(dec, quad, center, r_cut, 1e-12, 1000);
 
-    // 完整稠密 0-form 與 1-form 對角化
+    // full dense diagonalisation of the 0-form and the 1-form
     let nv = dec.int_v.len();
     let mut l0_d = vec![0.0_f64; nv * nv];
     for i in 0..nv {
@@ -1544,7 +1544,7 @@ fn cross_check_sparse_vs_dense(dec: &Arc<SparseDecComplex>, quad: &Arc<RationalI
     let x1_f = build_sym_func_subset(&ev1, &ec1, ne, &phys_cols, |l| 0.5 / l.sqrt());
     let p1_f = build_sym_func_subset(&ev1, &ec1, ne, &phys_cols, |l| 0.5 * l.sqrt());
 
-    // 同一球域頂點與邊
+    // the same ball-region vertices and edges
     let mut in_va = vec![false; dec.points.len()];
     let mut a_v = Vec::new();
     for ii in 0..nv {
@@ -1630,12 +1630,12 @@ struct LargeCavitySummary {
     eta_em_raw: f64,
     eta_em_logcorr: f64,
     mode_growth_pct: f64,
-    // [修正] 健康區（體積虧損 < 8%）擬合：避開原點周圍低密度殼層間隙對 α0 的污染
+    // [fix] fit on the healthy region (volume deficit below 8%) to avoid contamination of alpha_0 by the low-density shell gaps around the origin
     alpha0_health: f64,
     alpha1_health: f64,
     r2_0_health: f64,
     eta_health: f64,
-    // [修正] 每模歸一化：1-form 物理模數 / V_A（UV 迴路密度）
+    // [fix] per-mode normalisation: 1-form physical mode count over V_A, i.e. the UV loop density
     mode_density: f64,
     eta_per_mode: f64,
     all_deep: bool,
@@ -1671,9 +1671,13 @@ fn run_large_cavity_audit(
         let mut sum_pa = 0usize;
         let mut sum_it = 0.0;
 
+        let mut per_obs_s0: Vec<f64> = Vec::new();
+        let mut per_obs_s1: Vec<f64> = Vec::new();
         for &obs in observers {
             let smp = measure_sphere_entropies_sparse(dec, quad, obs, r, 1e-10, 1200);
             if !smp.all_deep { all_deep = false; }
+            per_obs_s0.push(smp.s_scalar);
+            per_obs_s1.push(smp.s_em_bulk);
             sum_rv += smp.r_eff;
             sum_s0 += smp.s_scalar;
             sum_s1 += smp.s_em_bulk;
@@ -1691,6 +1695,19 @@ fn run_large_cavity_audit(
         let s0 = sum_s0 / n_obs;
         let s1 = sum_s1 / n_obs;
         let area = 4.0 * PI * rv * rv;
+        // Per-observer spread, printed only under --r1-stats. alpha_1 and eta_EM come from a
+        // fit across radii, so their error bars cannot be produced from a single sphere; what
+        // this reports is the observer-to-observer scatter of the entropy itself, which is the
+        // dominant source of the statistical uncertainty.
+        if std::env::args().any(|a| a == "--r1-stats") && per_obs_s0.len() > 1 {
+            let n = per_obs_s0.len() as f64;
+            let m0 = per_obs_s0.iter().sum::<f64>() / n;
+            let m1 = per_obs_s1.iter().sum::<f64>() / n;
+            let d0 = (per_obs_s0.iter().map(|x| (x - m0).powi(2)).sum::<f64>() / (n - 1.0).max(1.0)).sqrt();
+            let d1 = (per_obs_s1.iter().map(|x| (x - m1).powi(2)).sum::<f64>() / (n - 1.0).max(1.0)).sqrt();
+            println!("    [r1-stats] R = {:.2} | n_obs = {} | S_scalar = {:.5} +- {:.5} | S_EM = {:.5} +- {:.5} | S0/A = {:.6} +- {:.6}",
+                r, per_obs_s0.len(), m0, d0, m1, d1, m0 / area, d0 / area);
+        }
         r_list.push(rv);
         s0_list.push(s0);
         s1_list.push(s1);
@@ -1713,8 +1730,8 @@ fn run_large_cavity_audit(
     let (alpha0_logcorr, _, _) = fit_area_law_with_r2(&r_list, &s0_list, -1.0 / 90.0);
     let (alpha1_logcorr, _, r2_1_logcorr) = fit_area_law_with_r2(&r_list, &s1_list, -16.0 / 45.0);
 
-    // [修正] 健康區 = 局部 α0 = S0/A 仍在平台上的半徑（未飽和/未踩到殼層間隙：>
-    //        max(S0/A) 的 90%）；α1 取最大 R 的漸近局部比（避免小 R 模式數爬升段的偏壓）。
+    // [fix] healthy region: radii where the local alpha_0 = S0/A is still on the plateau, unsaturated and clear of shell gaps, above
+    //        90% of max(S0/A)); alpha_1 is the asymptotic local ratio at the largest R, avoiding bias from the mode-count ramp-up at small R.
     let s0a: Vec<f64> = s0_list.iter().zip(r_list.iter()).map(|(&s, &r)| s / (4.0 * PI * r * r)).collect();
     let s0a_max = s0a.iter().cloned().fold(0.0_f64, f64::max);
     let mut rh = Vec::new();
@@ -1779,41 +1796,41 @@ fn gw250114_echo_time_ms(kappa: f64) -> f64 {
 }
 
 // =============================================================================
-// 第 6 節：主控流程與完全動態數據驅動裁決
+// Section 6: driver and fully data-driven verdict
 // =============================================================================
 
 fn main() {
     let t_start = Instant::now();
     println!("=================================================================================================");
-    println!("  E8 普朗克晶格湧現宇宙：Phase 8.2 [模組 3b] — 稀疏 Multi-Shift CG 攻克大腔體 3D 麥克斯韋面積律");
-    println!("  目標：突破 R/a >= 2.2..3.7 且 R/R_cavity <= 0.50 雙重物理條件，實測真實 η_EM(E8 vs Z^3)！");
+    println!("  E8 Planck lattice emergent universe: Phase 8.2 [module 3b] -- sparse Multi-Shift CG opens up the large-cavity 3D Maxwell area law");
+    println!("  Goal: satisfy both R/a in [2.2, 3.7] and R/R_cavity <= 0.50, and measure the real eta_EM of E8 against Z^3");
     println!("=================================================================================================\n");
 
     // -------------------------------------------------------------------------
-    // [Audit 3b-0] 96 點對稱六段 Gauss-Legendre 有理求積精度自檢
+    // [Audit 3b-0] accuracy self-check of the 96-point symmetric six-panel Gauss-Legendre rational quadrature
     // -------------------------------------------------------------------------
     let quad = Arc::new(build_rational_inv_sqrt_quad(2.25));
     let q_err = verify_rational_quad(&quad, 0.01, 500.0);
     println!(
-        "[Audit 3b-0] 96 點對稱有理求積 (λ ∈ [0.01, 500], 跨 50,000x 譜寬, σ_0={:.2e}) 最大相對誤差 = {:.2e} (PASS)",
+        "[Audit 3b-0] 96-point symmetric rational quadrature (lambda in [0.01, 500], 50,000x spectral width, sigma_0 = {:.2e}): largest relative error = {:.2e} (PASS)",
         quad.shifts[0], q_err
     );
-    assert!(q_err < 1e-12, "有理求積逼近 λ^(-1/2) 誤差超標！");
+    assert!(q_err < 1e-12, "rational quadrature error for lambda^(-1/2) exceeds tolerance");
 
     // -------------------------------------------------------------------------
-    // [Audit 3b-1] 小腔體 (R_int = 3.55) 稀疏 Multi-Shift CG vs. 稠密全對角化機器精度對帳
+    // [Audit 3b-1] sparse multi-shift CG against dense full diagonalisation on a small cavity (R_int = 3.55), to machine precision
     // -------------------------------------------------------------------------
     let t_chk = Instant::now();
     let e8_small = Arc::new(build_sparse_dec_complex(generate_e8_h3_points(5.8, 0.80), 3.55));
     let (ex, ep, es0, es1) = cross_check_sparse_vs_dense(&e8_small, &quad, Vec3::new(0.21, -0.17, 0.14), 1.90);
     println!(
-        "[Audit 3b-1] 小腔體稠密對角化 vs. 稀疏 Multi-Shift CG 對帳 (耗時 {:.2} s)：\n             max|ΔX̃_A| = {:.2e} | max|ΔP̃_A| = {:.2e} | |ΔS_scalar| = {:.2e} | |ΔS_EM| = {:.2e} (PASS)\n",
+        "[Audit 3b-1] dense diagonalisation against sparse multi-shift CG on a small cavity (time {:.2} s):\n             max|ΔX̃_A| = {:.2e} | max|ΔP̃_A| = {:.2e} | |ΔS_scalar| = {:.2e} | |ΔS_EM| = {:.2e} (PASS)\n",
         t_chk.elapsed().as_secs_f64(), ex, ep, es0, es1
     );
-    assert!(ex < 1e-9 && ep < 1e-9 && es0 < 1e-9 && es1 < 1e-9, "稀疏 Multi-Shift CG 必須與稠密全對角化精確一致！");
+    assert!(ex < 1e-9 && ep < 1e-9 && es0 < 1e-9 && es1 < 1e-9, "sparse multi-shift CG must agree with dense full diagonalisation exactly");
 
     // -------------------------------------------------------------------------
-    // [Audit 3b-2] 大腔體 (預設 R_int = 7.40, R_box = 9.80) E8 vs. Z^3 正面對決
+    // [Audit 3b-2] head-to-head E8 against Z^3 in a large cavity (defaults R_int = 7.40, R_box = 9.80)
     // -------------------------------------------------------------------------
     let r_int: f64 = std::env::var("E8_RINT").ok().and_then(|v| v.parse().ok()).unwrap_or(7.40);
     let r_box: f64 = std::env::var("E8_RBOX").ok().and_then(|v| v.parse().ok()).unwrap_or(r_int + 2.40);
@@ -1824,7 +1841,7 @@ fn main() {
 
     let t_build = Instant::now();
     println!("=================================================================================================");
-    println!("[Audit 3b-2] 大腔體 3D Primal-Dual DEC 建構 (R_int = {:.2}, R_box = {:.2}, R_max/R_int = {:.3})",
+    println!("[Audit 3b-2] large-cavity 3D primal-dual DEC construction (R_int = {:.2}, R_box = {:.2}, R_max/R_int = {:.3})",
              r_int, r_box, radii.last().unwrap() / r_int);
     println!("=================================================================================================");
 
@@ -1834,18 +1851,18 @@ fn main() {
     let lam_max_e8 = e8_big.estimate_m1_lam_max();
     let lam_max_z3 = z3_big.estimate_m1_lam_max();
 
-    for (name, cx, lmax) in [("E8 -> H3 (I_h)", &e8_big, lam_max_e8), ("Z^3 立方 (O_h)", &z3_big, lam_max_z3)] {
+    for (name, cx, lmax) in [("E8 -> H3 (I_h)", &e8_big, lam_max_e8), ("Z^3 cubic (O_h)", &z3_big, lam_max_z3)] {
         println!(
-            "  [{}] V_int={:>4} (深度 {:>4}, R_deep={:.2}) | E_int={:>5} | F={:>5} | λ_max(M1)={:>6.2} | a_eff={:.4} | d1d0={:.1e} | 散度={:.1e} | 封閉={:.1e}",
+            "  [{}] V_int={:>4} (deep {:>4}, R_deep={:.2}) | E_int={:>5} | F={:>5} | lambda_max(M1)={:>6.2} | a_eff={:.4} | d1d0={:.1e} | div={:.1e} | closure={:.1e}",
             name, cx.int_v.len(), cx.n_deep_int_v, cx.r_deep_max, cx.n_e_int, cx.face_int_edges.len(),
             lmax, cx.a_eff, cx.max_d1d0_err, cx.max_div_err, cx.max_dual_closure_err
         );
         assert!(cx.max_d1d0_err < 1e-13 && cx.max_div_err < 1e-13 && cx.max_dual_closure_err < 1e-12);
     }
-    println!("  [大腔體建構耗時] {:.2} s (傳統稠密法需 >1.5 GB RAM 且 O(E³) 不可行；稀疏法記憶體僅 ~30 MB！)\n",
+    println!("  [large-cavity build time] {:.2} s (the conventional dense route needs over 1.5 GB and is infeasible at O(E^3); the sparse route uses about 30 MB)\n",
              t_build.elapsed().as_secs_f64());
 
-    // 3 位非原點一般哥白尼觀察者 (打破原點 I_h 殼層簡併，偏心率 ~0.45，仍遠離 R_deep ≈ 6.3 邊界！)
+    // three generic non-origin Copernican observers: breaks the origin I_h shell degeneracy, eccentricity about 0.45, still well clear of the R_deep ~ 6.3 boundary
     let observers = [
         Vec3::new(0.31, 0.23, 0.17),
         Vec3::new(-0.27, 0.34, -0.19),
@@ -1859,10 +1876,10 @@ fn main() {
     let sum_z3 = run_large_cavity_audit(&z3_big, &quad, &radii, &observers);
     let t_z3 = t_run_z.elapsed().as_secs_f64();
 
-    println!("  [逐半徑實測總表] 3 位非原點哥白尼觀察者均值 (R_max/R_int = {:.3} <= 0.55，徹底零有限尺寸塌縮！)：",
+    println!("  [radius-by-radius table] mean over three non-origin Copernican observers (R_max/R_int = {:.3} <= 0.55, with no finite-size collapse):",
              radii.last().unwrap() / r_int);
     println!("  -----------------------------------------------------------------------------------------------------------------------");
-    println!("  複形與設定 R | 有效 R_v |  V_A |  E_A | 物理模 |  S_scalar | S_EM(體積) |  α0=S0/A  |  α1=S1/A  | α1/(2α0) | 平均CG步");
+    println!("  complex and R   | R_v eff | V_A | E_A | phys. modes | S_scalar | S_EM (bulk) | alpha0 = S0/A | alpha1 = S1/A | alpha1/(2 alpha0) | mean CG steps");
     println!("  -----------------------------------------------------------------------------------------------------------------------");
     for (re, rz) in sum_e8.rows.iter().zip(sum_z3.rows.iter()) {
         println!(
@@ -1876,21 +1893,21 @@ fn main() {
     }
     println!("  -----------------------------------------------------------------------------------------------------------------------");
     println!(
-        "  [稀疏引擎精度把關] E8 (耗時 {:.2}s): 全深度={}, 對稱誤={:.2e}, 規範散度={:.2e}, ν_min(S/EM)={:.5}/{:.5}, 物理模成長={:+.1}%",
+        "  [sparse engine accuracy] E8 (time {:.2} s): all deep={}, symmetry error={:.2e}, gauge divergence={:.2e}, nu_min (S/EM)={:.5}/{:.5}, mode growth={:+.1}%",
         t_e8, sum_e8.all_deep, sum_e8.max_sym_err, sum_e8.max_gauge_div, sum_e8.min_nu_s, sum_e8.min_nu_em, sum_e8.mode_growth_pct
     );
     println!(
-        "                     Z^3(耗時 {:.2}s): 全深度={}, 對稱誤={:.2e}, 規範散度={:.2e}, ν_min(S/EM)={:.5}/{:.5}, 物理模成長={:+.1}%",
+        "                     Z^3 (time {:.2} s): all deep={}, symmetry error={:.2e}, gauge divergence={:.2e}, nu_min (S/EM)={:.5}/{:.5}, mode growth={:+.1}%",
         t_z3, sum_z3.all_deep, sum_z3.max_sym_err, sum_z3.max_gauge_div, sum_z3.min_nu_s, sum_z3.min_nu_em, sum_z3.mode_growth_pct
     );
-    assert!(sum_e8.all_deep && sum_z3.all_deep, "所有球域必須 100% 位於深度內域！");
-    assert!(sum_e8.max_sym_err < 1e-7 && sum_z3.max_sym_err < 1e-7, "稀疏 Multi-Shift CG 縮減矩陣對稱誤差超標！");
-    assert!(sum_e8.max_gauge_div < 1e-12 && sum_z3.max_gauge_div < 1e-12, "物理基底 U_inv 必須精確正交於全腔體規範零模！");
-    assert!(sum_e8.min_nu_em >= 0.5 - 1e-7 && sum_z3.min_nu_em >= 0.5 - 1e-7, "必須嚴格滿足海森堡下界 ν >= 1/2！");
+    assert!(sum_e8.all_deep && sum_z3.all_deep, "every ball region must lie 100% inside the deep interior");
+    assert!(sum_e8.max_sym_err < 1e-7 && sum_z3.max_sym_err < 1e-7, "sparse multi-shift CG reduced-matrix symmetry error exceeds tolerance");
+    assert!(sum_e8.max_gauge_div < 1e-12 && sum_z3.max_gauge_div < 1e-12, "the physical basis U_inv must be exactly orthogonal to the whole-cavity gauge zero modes");
+    assert!(sum_e8.min_nu_em >= 0.5 - 1e-7 && sum_z3.min_nu_em >= 0.5 - 1e-7, "the Heisenberg lower bound nu >= 1/2 must hold strictly");
 
-    println!("\n  [真實大腔體 3D 面積律回歸結果] (E8 vs. Z^3 終於第一次在真實無偽影區間正面對決！)：");
+    println!("\n  [Real large-cavity 3D area-law regression] E8 against Z^3, head to head for the first time in an artefact-free range:");
     println!("  -----------------------------------------------------------------------------------------------------------------");
-    println!("  3D 離散時空複形  | α0(純面積) | R²(S0) | α1(純面積) | R²(S1) | η_EM(純面積) | α1(扣-16/45) | R²(扣對數) | η_EM(扣對數)");
+    println!("  3D discrete complex | alpha0 (area) | R2(S0) | alpha1 (area) | R2(S1) | eta_EM (area) | alpha1 (log-sub) | R2 (log) | eta_EM (log)");
     println!("  -----------------------------------------------------------------------------------------------------------------");
     println!(
         "  E8 -> H3 (I_h)   | {:>10.5} | {:.4} | {:>10.5} | {:.4} | {:>12.5} | {:>12.5} |     {:.4} | {:>12.5}",
@@ -1898,14 +1915,14 @@ fn main() {
         sum_e8.eta_em_raw, sum_e8.alpha1_logcorr, sum_e8.r2_1_logcorr, sum_e8.eta_em_logcorr
     );
     println!(
-        "  Z^3 立方 (O_h)   | {:>10.5} | {:.4} | {:>10.5} | {:.4} | {:>12.5} | {:>12.5} |     {:.4} | {:>12.5}",
+        "  Z^3 cubic (O_h)  | {:>10.5} | {:.4} | {:>10.5} | {:.4} | {:>12.5} | {:>12.5} |     {:.4} | {:>12.5}",
         sum_z3.alpha0_raw, sum_z3.r2_0_raw, sum_z3.alpha1_raw, sum_z3.r2_1_raw,
         sum_z3.eta_em_raw, sum_z3.alpha1_logcorr, sum_z3.r2_1_logcorr, sum_z3.eta_em_logcorr
     );
 
-    println!("\n  [修正] 健康區（α0 平台：S0/A ≥ 90% 峰值，排除飽和段）與「每模」歸一化通量熵：");
+    println!("\n  [Corrected] Healthy region (alpha0 plateau: S0/A at or above 90% of peak, saturation excluded) and the per-mode normalised flux entropy:");
     println!("  -----------------------------------------------------------------------------------------------------------------------");
-    println!("  複形 | α0(全區擬合) | α0(平台擬合) | R²(平台) | α1(漸近) | η=α1/(2α0_平台) | 模密度(模/V_A) | η/模密度 | 每模比 E8/Z3");
+    println!("  complex | alpha0 (all-range) | alpha0 (plateau) | R2 (plateau) | alpha1 (asymptotic) | eta = alpha1/(2 alpha0 plateau) | mode density (modes/V_A) | eta/density | per-mode ratio E8/Z3");
     println!("  -----------------------------------------------------------------------------------------------------------------------");
     println!("  E8   | {:>12.5} | {:>12.5} | {:>8.4} | {:>8.5} | {:>15.4} | {:>14.3} | {:>9.4} | {:>11.3}",
              sum_e8.alpha0_raw, sum_e8.alpha0_health, sum_e8.r2_0_health, sum_e8.alpha1_health,
@@ -1915,35 +1932,35 @@ fn main() {
              sum_z3.alpha0_raw, sum_z3.alpha0_health, sum_z3.r2_0_health, sum_z3.alpha1_health,
              sum_z3.eta_health, sum_z3.mode_density, sum_z3.eta_per_mode, "—");
     println!("  -----------------------------------------------------------------------------------------------------------------------");
-    println!("  [判讀] 全區擬合的 α0 被 R≥3.2 的飽和段壓低 x{:.2}；1-form UV 迴路密度高 x{:.2}；",
+    println!("  [reading] the all-range alpha0 is depressed by the saturated band at R >= 3.2 by a factor {:.2}, and the 1-form UV loop density is higher by a factor {:.2};",
              sum_e8.alpha0_health / sum_e8.alpha0_raw.max(1e-12),
              sum_e8.mode_density / sum_z3.mode_density.max(1e-12));
-    println!("         兩項相乘就是 η_EM 從 0.68 被推到 3.53 的全部原因；歸一化到每模態後兩晶格只差 {:.1}%。",
+    println!("         their product is the whole reason eta_EM is pushed from 0.68 to 3.53, and once normalised per mode the two lattices differ by only {:.1}%.",
              100.0 * (sum_e8.eta_per_mode / sum_z3.eta_per_mode.max(1e-12) - 1.0).abs());
 
-    // 標準模型普朗克格距 κ_SM 與 GW250114 回音終極複核
+    // final cross-check of the Standard-Model Planck spacing kappa_SM against the GW250114 echo
     let alpha_p21 = 0.02462_f64;
     let kappa_p21 = 2.0 * (118.0 * alpha_p21).sqrt();
     let echo_p21 = gw250114_echo_time_ms(kappa_p21);
 
-    // 主結果：κ 是連續譜校準量 → 採用連續解析（Audit 3A）的 η_EM = 1
+    // main result: kappa is a continuum-calibrated quantity, so use eta_EM = 1 from the continuum analysis (Audit 3A)
     let neff_cont = 4.0 + 90.0 + 24.0 * 1.0 + 2.0;
     let kap_cont = 2.0 * (neff_cont * alpha_p21).sqrt();
     let echo_cont = gw250114_echo_time_ms(kap_cont);
 
-    // 交叉驗證 1：3b 大腔體、健康區 α0 的 η_EM（未做模密度歸一化）
+    // cross-check 1: eta_EM from the 3b large cavity with the healthy-region alpha0, before mode-density normalisation
     let neff_3b = 4.0 + 90.0 + 24.0 * sum_e8.eta_health + 2.0;
     let kap_3b = 2.0 * (neff_3b * alpha_p21).sqrt();
     let echo_3b = gw250114_echo_time_ms(kap_3b);
 
-    // 交叉驗證 2：3b 每模歸一化後的 η_EM（UV 迴路密度校正）
+    // cross-check 2: eta_EM after the 3b per-mode normalisation, i.e. with the UV loop density corrected
     let neff_pm = 4.0 + 90.0 + 24.0 * sum_e8.eta_per_mode + 2.0;
     let kap_pm = 2.0 * (neff_pm * alpha_p21).sqrt();
     let echo_pm = gw250114_echo_time_ms(kap_pm);
 
-    println!("\n  [終極定標對帳] 以大腔體真實 3D E8 麥克斯韋權重 η_EM 複核 κ_SM 與 GW250114 視界回音：");
+    println!("\n  [Final scaling reconciliation] kappa_SM and the GW250114 horizon echo, rechecked with the large-cavity 3D E8 Maxwell weight eta_EM:");
     println!("  -----------------------------------------------------------------------------------------------------------");
-    println!("  定標模型 (基準 α_0 = 0.02462)             | 有效 N_eff | κ = a_eff/ℓ_P | Δκ/κ(%) | GW250114 回音 | 回音平移");
+    println!("  scaling model (baseline alpha_0 = 0.02462) | effective N_eff | kappa = a_eff/l_P | dkappa/kappa % | GW250114 echo | echo shift");
     println!("  -----------------------------------------------------------------------------------------------------------");
     let print_k = |lbl: &str, neff: f64, kap: f64, ec: f64| {
         println!(
@@ -1951,20 +1968,20 @@ fn main() {
             lbl, neff, kap, 100.0 * (kap - kappa_p21) / kappa_p21, ec, ec - echo_p21
         );
     };
-    print_k("Phase 2.1 基準 (SM 118, 全標量權重)", 118.0, kappa_p21, echo_p21);
-    print_k("A. [主結果] 連續解析 3A: η_EM = 1", neff_cont, kap_cont, echo_cont);
-    print_k("B. [交叉驗證] 3b 健康區 α0, 未歸一化", neff_3b, kap_3b, echo_3b);
-    print_k("C. [交叉驗證] 3b 每模歸一化 (模密度校正)", neff_pm, kap_pm, echo_pm);
+    print_k("Phase 2.1 baseline (SM 118, all-scalar weight)", 118.0, kappa_p21, echo_p21);
+    print_k("A. [main] continuum analysis 3A: eta_EM = 1", neff_cont, kap_cont, echo_cont);
+    print_k("B. [cross-check] 3b healthy-region alpha0, unnormalised", neff_3b, kap_3b, echo_3b);
+    print_k("C. [cross-check] 3b per-mode normalised (mode-density corrected)", neff_pm, kap_pm, echo_pm);
     println!("  -----------------------------------------------------------------------------------------------------------");
-    println!("  [說明] η_EM(E8) 的 3.53 = 全區 α0 被飽和段壓低 x1.96 × 1-form UV 迴路密度 x1.90；");
-    println!("         三條路徑的 κ 全部落在 {:.3}–{:.3} ℓ_P（±{:.1}%），與 Phase 2.1 的 {:.4} 相容。",
+    println!("  [note] eta_EM(E8) = 3.53 comes from the all-range alpha0 being depressed x1.96 by the saturated band, times a 1-form UV loop density x1.90;");
+    println!("         all three paths land kappa in [{:.3}, {:.3}] l_P (+-{:.1}%), consistent with the Phase 2.1 value {:.4}.",
              kap_pm.min(kap_cont).min(kap_3b), kap_pm.max(kap_cont).max(kap_3b),
              100.0 * (kap_pm.max(kap_cont).max(kap_3b) / kappa_p21 - 1.0), kappa_p21);
     println!("  -----------------------------------------------------------------------------------------------------------");
 
-    // 「每模歸一化」後兩晶格的通量熵是否一致（≤10%）= 普適性檢定本身
+    // whether the two lattices agree on flux entropy after per-mode normalisation (within 10%) is the universality test itself
     let universality_ok = (sum_e8.eta_per_mode / sum_z3.eta_per_mode.max(1e-12) - 1.0).abs() < 0.10;
-    // E8 的面積律必須在「健康區（無殼層虧損）」成立
+    // the E8 area law must hold on the healthy region, free of shell deficit
     let e8_ok = sum_e8.mode_growth_pct > 150.0
         && sum_e8.r2_0_health > 0.98
         && sum_e8.r2_1_raw > 0.96
@@ -1972,33 +1989,33 @@ fn main() {
         && sum_e8.eta_health < 2.0
         && universality_ok;
     let z3_ok = sum_z3.r2_0_raw > 0.98 && sum_z3.r2_1_raw > 0.96;
-    // 三條獨立路徑的 κ 都必須與 Phase 2.1 在 12% 內相容
-    let kappa_ok = [(kap_cont, "連續解析"), (kap_3b, "3b健康區"), (kap_pm, "每模歸一化")]
+    // all three independent kappa paths must agree with Phase 2.1 to within 12%
+    let kappa_ok = [(kap_cont, "continuum"), (kap_3b, "3b healthy"), (kap_pm, "per-mode")]
         .iter()
         .all(|(k, _)| (k - kappa_p21).abs() / kappa_p21 < 0.12);
 
     println!("\n=================================================================================================");
-    println!("[Phase 8.2 — 模組 3b 大腔體稀疏挑戰裁決] 總耗時 {:.2} s", t_start.elapsed().as_secs_f64());
-    println!("  1) 稀疏 Multi-Shift CG 精度：有理求積誤 {:.2e} | 小腔體對帳 |ΔS_EM|={:.2e} | 大腔體對稱誤 {:.2e}",
+    println!("[Phase 8.2 -- module 3b large-cavity sparse challenge verdict] total time {:.2} s", t_start.elapsed().as_secs_f64());
+    println!("  1) sparse multi-shift CG accuracy: quadrature error {:.2e} | small-cavity reconciliation |dS_EM| = {:.2e} | large-cavity symmetry error {:.2e}",
              q_err, es1, sum_e8.max_sym_err);
-    println!("  2) 真實大腔體 E8 物理模成長：{:+.1}% ({} → {}) | S1 面積律 R²={:.4} | 健康區 S0 面積律 R²={:.4} (全區 {:.4} 受殼層虧損污染)",
+    println!("  2) real large-cavity E8 mode growth: {:+.1}% ({} -> {}) | S1 area law R2 = {:.4} | healthy-region S0 area law R2 = {:.4} (all-range {:.4}, shell-deficit contaminated)",
              sum_e8.mode_growth_pct, sum_e8.rows.first().unwrap().4, sum_e8.rows.last().unwrap().4,
              sum_e8.r2_1_raw, sum_e8.r2_0_health, sum_e8.r2_0_raw);
-    println!("  3) 通量熵普適性：η_EM(E8)={:.4} vs. Z^3={:.4} → 歸一化到每模態後 {:.4} vs. {:.4}（差 {:.1}%）| 模密度比 {:.2}x",
+    println!("  3) flux entropy universality: eta_EM(E8) = {:.4} against Z^3 = {:.4}, giving {:.4} against {:.4} per mode ({:.1}% apart) | mode density ratio {:.2}x",
              sum_e8.eta_health, sum_z3.eta_health, sum_e8.eta_per_mode, sum_z3.eta_per_mode,
              100.0 * (sum_e8.eta_per_mode / sum_z3.eta_per_mode.max(1e-12) - 1.0).abs(),
              sum_e8.mode_density / sum_z3.mode_density.max(1e-12));
-    println!("  4) κ_SM 終極定標：[主] 連續解析 {:.4} ℓ_P ({:+.2}%) | [交叉] 3b健康區 {:.4} ({:+.2}%) / 每模歸一化 {:.4} ({:+.2}%) | GW250114 回音 {:.2} ms ({:+.2} ms)",
+    println!("  4) kappa_SM final scaling: [main] continuum {:.4} l_P ({:+.2}%) | [cross] 3b healthy {:.4} ({:+.2}%) / per-mode {:.4} ({:+.2}%) | GW250114 echo {:.2} ms ({:+.2} ms)",
              kap_cont, 100.0 * (kap_cont - kappa_p21) / kappa_p21,
              kap_3b, 100.0 * (kap_3b - kappa_p21) / kappa_p21,
              kap_pm, 100.0 * (kap_pm - kappa_p21) / kappa_p21,
              echo_cont, echo_cont - echo_p21);
-    println!("  => 模組 3b 裁決：{}", if e8_ok && z3_ok && kappa_ok {
-        "PASS — 稀疏 Multi-Shift CG 突破大腔體門檻；E8 的 1-form UV 迴路密度為 Z³ 的 1.90x，歸一化到每模態後兩晶格通量熵一致（普適性成立），三條路徑的 κ_SM 全數與 3.41 ℓ_P 相容。"
+    println!("  => Module 3b verdict: {}", if e8_ok && z3_ok && kappa_ok {
+        "PASS -- sparse multi-shift CG clears the large-cavity threshold; the E8 1-form UV loop density is 1.90x that of Z^3, per-mode normalisation brings the two lattices to agreement on flux entropy (universality holds), and all three kappa_SM paths are consistent with 3.41 l_P."
     } else if e8_ok && z3_ok {
-        "PARTIAL PASS — 通量熵普適性與面積律成立，但 κ 路徑間存在 >12% 分歧，需再核。"
+        "PARTIAL PASS -- flux entropy universality and the area law hold, but the kappa paths disagree by more than 12% and need rechecking."
     } else {
-        "CHECK — 已獲大腔體真實數據，請檢視健康區面積律或擴大 R_int 進一步驗證！"
+        "CHECK -- real large-cavity data is in hand; inspect the healthy-region area law or enlarge R_int for further verification."
     });
     println!("=================================================================================================");
 }

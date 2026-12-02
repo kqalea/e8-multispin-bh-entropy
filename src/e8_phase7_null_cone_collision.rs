@@ -1,19 +1,19 @@
 // =============================================================================
-// E8 普朗克晶格湧現宇宙：Phase 7.1 — 正面對撞 GPT-6 Astra 光錐代數量子引力 (arXiv:2611.34924)
+// E8 Planck lattice emergent universe: Phase 7.1 -- head-on comparison with GPT-6 Astra light-cone algebraic quantum gravity (arXiv:2611.34924)
 // -----------------------------------------------------------------------------
-// 全零外部依賴 Rust 高精度數值物理實驗引擎（經首輪防自嗨審計後全面修補版）
-// 編譯建議：rustc -O e8_phase7_null_cone_collision.rs -o e8_phase7 && ./e8_phase7
+// Single-file zero-dependency Rust numerical-physics engine, fully revised after the first self-deception audit
+// Compile: rustc -O e8_phase7_null_cone_collision.rs -o e8_phase7 && ./e8_phase7
 //
-// Phase 7.1 四大防自嗨修補：
-//   [修補 1 / 模組 1] 改採「哥白尼非原點一般觀察者」打破原點 I_h 同心殼層簡併，
-//                     並以歸一化比值 K_p[i,i] / w_CHM(r_i) 扣除徑向斜率，測得真實 3D 交角推助 CV。
-//   [修補 2 / 模組 2] 增設弱場/中場/強場仿引力 φ(∂φ)^2 (g=0.22, 0.42, 0.55)，
-//                     並讓裁決文字完全依據實際輸出動態產生，絕不預設結論。
-//   [修補 3 / 模組 3] 拉大紅外邊界 N_r = 180、推進至 ℓ_max = 1800，並廢除病態四參數擬合，
-//                     改採精確兩點微擾解析尾項直接求和至 ℓ = 200,000（附 ℓ_max 精確度自檢），
-//                     正面萃取普適共形異常 γ_log = -1/90。
-//   [修補 4 / 模組 4] 為即時 3D 光錐傳播建置更大之連續區間晶格 (R_int = 6.6, σ_0 = 0.95, t = 3.8)，
-//                     消除小樣本殼層走樣，公平比較 E8 vs Z^3 之 3D 光錐圓度與類空洩漏。
+// The four anti-self-deception repairs of Phase 7.1:
+//   [repair 1 / module 1] use Copernican generic non-origin observers to break the origin I_h shell degeneracy,
+//                     and divide out the radial slope with the normalised ratio K_p[i,i] / w_CHM(r_i) to isolate the true 3D angular boost CV.
+//   [repair 2 / module 2] add weak, intermediate and strong mock-gravity phi(partial phi)^2 couplings (g = 0.22, 0.42, 0.55),
+//                     and generate the verdict text dynamically from the actual output, never from a preset conclusion.
+//   [repair 3 / module 3] push the infrared boundary to N_r = 180 and l_max = 1800, and drop the ill-conditioned four-parameter fit
+//                     in favour of summing the exact two-point perturbative tail directly to l = 200,000, with a self-check on l_max,
+//                     extracting the universal conformal anomaly gamma_log = -1/90 directly.
+//   [repair 4 / module 4] build a larger contiguous-interval lattice for real-time 3D light-cone propagation (R_int = 6.6, sigma_0 = 0.95, t = 3.8),
+//                     removing the small-sample shell distortion so that the 3D light-cone roundness and spacelike leakage of E8 and Z^3 compare fairly.
 // =============================================================================
 
 use std::collections::{HashMap, VecDeque};
@@ -27,7 +27,7 @@ const PHI: f64 = 1.6180339887498948482;
 const PHI_BAR: f64 = -0.6180339887498948482;
 
 // =============================================================================
-// 第 1 節：基礎 3D 向量運算與精確 Z[φ] E8 -> H3 (D6 ⊂ E8) 準晶切片建構
+// Section 1: basic 3D vector arithmetic and exact Z[phi] construction of the E8 -> H3 (D6 subset E8) quasicrystal slice
 // =============================================================================
 
 #[derive(Clone, Copy, Debug)]
@@ -245,7 +245,7 @@ fn generate_cubic_points(r_box_eff: f64) -> Vec<Vec3> {
 }
 
 // =============================================================================
-// 第 2 節：精確 3D 凸多面體半空間裁切 Voronoi DEC 引擎
+// Section 2: exact 3D convex-polyhedron half-space-clipped Voronoi DEC engine
 // =============================================================================
 
 #[derive(Clone)]
@@ -562,7 +562,7 @@ fn build_voronoi_dec(points: Vec<Vec3>, r_int: f64) -> DecLattice {
 }
 
 // =============================================================================
-// 第 3 節：高精度對稱特徵分解 (Householder TRED2 + Implicit QL TQL2)
+// Section 3: high-accuracy symmetric eigendecomposition (Householder TRED2 + implicit QL TQL2)
 // =============================================================================
 
 fn symmetric_eigen(a_in: &[f64], n: usize) -> (Vec<f64>, Vec<f64>) {
@@ -826,7 +826,7 @@ fn self_check_eigensolver() -> f64 {
 }
 
 // =============================================================================
-// 第 4 節：[模組 1] 哥白尼一般觀察者因果菱形模哈密頓量、交角推助與邊界模式
+// Section 4: [module 1] Copernican generic-observer causal-diamond modular Hamiltonian, angular boost and boundary modes
 // =============================================================================
 
 struct ModularDiamondResult {
@@ -839,7 +839,7 @@ struct ModularDiamondResult {
     chm_r2: f64,
     chm_scale_ratio: f64,
     unruh_slope_ratio: f64,
-    norm_angular_cv_pct: f64, // 扣除徑向 w_CHM(r) 曲線後的真實 3D 方向殘差 CV (%)
+    norm_angular_cv_pct: f64, // true 3D directional residual CV (%) after removing the radial w_CHM(r) curve
     edge_mode_r_frac: f64,
     bulk_mode_r_frac: f64,
     #[allow(dead_code)]
@@ -968,7 +968,7 @@ fn analyze_causal_diamond(
         let kp_tmp = mat_mul(&x_half, &m_mid, na, na, na);
         let k_p = mat_mul(&kp_tmp, &x_half, na, na, na);
 
-        // 1) 局域度
+        // 1) locality fraction
         let mut near_l2 = 0.0;
         let mut total_l2 = 0.0;
         for i in 0..na {
@@ -983,7 +983,7 @@ fn analyze_causal_diamond(
         }
         let near_locality_frac = (near_l2 / total_l2.max(1e-30)).sqrt();
 
-        // 2) 有效球面半徑與 CHM 交角推助擬合
+        // 2) effective sphere radius and the CHM angular-boost fit
         let max_r_in = a_idx
             .iter()
             .map(|&ii| lat.points[lat.int_ids[ii]].sub(center).norm())
@@ -1031,7 +1031,7 @@ fn analyze_causal_diamond(
             0.0
         };
 
-        // 扣除徑向 CHM 線性擬合曲線後的真實 3D 方向起伏 CV (正規化殘差 RMS / 平均推助)
+        // true 3D directional variation CV after removing the linear radial CHM fit (normalised residual RMS over mean boost)
         let mut resid2_sum = 0.0;
         let mut pred_sum = 0.0;
         let mut cnt_shell = 0usize;
@@ -1052,7 +1052,7 @@ fn analyze_causal_diamond(
             0.0
         };
 
-        // 交角處 Unruh 斜率
+        // Unruh slope at the intersection
         let mut unruh_slope_ratio = 0.0;
         if corner_d.len() >= 4 {
             let mx = corner_d.iter().sum::<f64>() / corner_d.len() as f64;
@@ -1068,7 +1068,7 @@ fn analyze_causal_diamond(
             }
         }
 
-        // 3) 邊界模式徑向定位
+        // 3) radial localisation of the boundary modes
         let mut mode_order: Vec<usize> = (0..na).collect();
         mode_order.sort_by(|&i, &j| eps_vals[i].partial_cmp(&eps_vals[j]).unwrap());
         let t_mat = mat_mul(&x_half, &u_evecs, na, na, na);
@@ -1112,7 +1112,7 @@ fn analyze_causal_diamond(
 }
 
 // =============================================================================
-// 第 5 節：[模組 2] Geoff Penington 匕首實測：光錐波包對撞與連續極限審計
+// Section 5: [module 2] measuring the Geoff Penington dagger -- light-cone wavepacket collisions and the continuum-limit audit
 // =============================================================================
 
 #[derive(Clone, Copy)]
@@ -1315,10 +1315,10 @@ fn compute_3d_one_loop_scaling(a_scale: f64, m_ir: f64) -> (f64, f64, f64) {
 }
 
 // =============================================================================
-// 第 6 節：[模組 3] 高精度顯式微觀態對數熵修正 γ_log (N_r = 180 + 精確解析尾項)
+// Section 6: [module 3] high-accuracy explicit-microstate logarithmic entropy correction gamma_log (N_r = 180 plus the exact analytic tail)
 // =============================================================================
 
-/// 精確大 ℓ 兩點微擾糾纏熵 S_ℓ^pert(n_A)：對 ℓ >> n_A 精確至 O((n_A/ℓ)^6)
+/// Exact large-l two-point perturbative entanglement entropy S_l^pert(n_A), accurate to O((n_A/l)^6) for l >> n_A
 #[inline]
 fn analytic_large_ell_entropy(ell: usize, na: usize) -> f64 {
     let lf = ell as f64;
@@ -1350,7 +1350,7 @@ fn radial_sector_entropies(
     let ang = ell_f * (ell_f + 1.0);
     let max_na = *radii.iter().max().unwrap();
 
-    // 精確全矩陣門檻：覆蓋全部長程模態 ℓ <= 3.5 * R_max + 20
+    // exact full-matrix threshold: covers every long-range mode with l <= 3.5 * R_max + 20
     let use_full = ell <= (3 * max_na + max_na / 2 + 20);
 
     if use_full {
@@ -1566,7 +1566,7 @@ fn compute_srednicki_log_anomaly(
         }
     }
 
-    // 精確解析尾項（直接求和至 ℓ = 200,000 並加上無窮遠解析殘餘，零病態擬合！）
+    // exact analytic tail: sum directly to l = 200,000 and add the analytic remainder at infinity, with no ill-conditioned fit
     let mut max_tail_added = 0.0_f64;
     let mut tail_match_ratio = 1.0_f64;
 
@@ -1581,7 +1581,7 @@ fn compute_srednicki_log_anomaly(
             for ell in (ell_max + 1)..=ell_direct_end {
                 tail += (2 * ell + 1) as f64 * analytic_large_ell_entropy(ell, na);
             }
-            // 加上 ℓ > 200,000 之解析積分尾（~1e-6 量級，仍精確補齊）
+            // add the analytic integral tail beyond l = 200,000 (of order 1e-6, still added exactly)
             let nf = na as f64;
             let c_r = nf * (nf + 1.0) * (nf + 0.5).powi(2) / 16.0;
             let lf = ell_direct_end as f64;
@@ -1594,11 +1594,11 @@ fn compute_srednicki_log_anomaly(
             }
         }
     } else {
-        // E8 軟化色散下，S_ℓ 按 ℓ^{-8} 急速衰減，於 ℓ_max = 1800 處剩餘尾項已 < 1e-10
+        // under the E8 softened dispersion S_l falls off as l^-8, so the remaining tail at l_max = 1800 is already below 1e-10
         tail_match_ratio = 1.0;
     }
 
-    // 4 參數 OLS 擬合：S(R) = c_2 R^2 + γ_log ln(R) + c_0 + c_{-2} / R^2 (R = n_A + 0.5)
+    // four-parameter OLS fit: S(R) = c_2 R^2 + gamma_log ln(R) + c_0 + c_{-2} / R^2 with R = n_A + 0.5
     let mut ata = vec![vec![0.0; 4]; 4];
     let mut atb = vec![0.0; 4];
     for (i, &na) in radii.iter().enumerate() {
@@ -1617,7 +1617,7 @@ fn compute_srednicki_log_anomaly(
 }
 
 // =============================================================================
-// 第 7 節：[模組 4] 湧現洛倫茲推助實戰與大網格即時 3D 因果光錐傳播
+// Section 7: [module 4] emergent Lorentz boosts in practice, and real-time 3D causal light-cone propagation on a large grid
 // =============================================================================
 
 struct BoostPoint {
@@ -1826,25 +1826,25 @@ fn run_3d_causal_light_cone(lat: &DecLattice, center: Vec3, sigma0: f64, t_end: 
 }
 
 // =============================================================================
-// 第 8 節：主控流程與完全動態數據驅動裁決
+// Section 8: driver and fully data-driven verdict
 // =============================================================================
 
 fn main() {
     let t_start = Instant::now();
     println!("=========================================================================================");
-    println!("  E8 普朗克晶格 vs. GPT-6 Astra 光錐代數量子引力 (arXiv:2611.34924) — Phase 7.1 防自嗨精校版");
+    println!("  E8 Planck lattice against GPT-6 Astra light-cone algebraic quantum gravity (arXiv:2611.34924) -- Phase 7.1, audited build");
     println!("=========================================================================================\n");
 
     let eig_err = self_check_eigensolver();
-    println!("[底座自檢] Householder-QL 特徵求解器殘差 ||AV - VΛ|| / ||A|| = {:.3e} (目標 < 1e-13)", eig_err);
+    println!("[base self-check] Householder-QL eigensolver residual ||AV - V Lambda|| / ||A|| = {:.3e} (target < 1e-13)", eig_err);
     assert!(eig_err < 1e-12);
 
-    // 模組 1 用中型晶格 (精確全對角化 O(N^3))
+    // module 1 uses a medium lattice (exact full diagonalisation, O(N^3))
     let t_lat = Instant::now();
     let e8_lat = build_voronoi_dec(generate_e8_h3_points(6.3, 0.80), 5.2);
     let z3_lat = build_voronoi_dec(generate_cubic_points(6.3), 5.2);
     println!(
-        "[底座就緒] 耗時 {:.2} s | 模組 1 內域：E8 = {} (總 {})，Z^3 = {} (總 {})",
+        "[base ready] time {:.2} s | module 1 interior: E8 = {} (total {}), Z^3 = {} (total {})",
         t_lat.elapsed().as_secs_f64(),
         e8_lat.int_ids.len(),
         e8_lat.points.len(),
@@ -1852,21 +1852,21 @@ fn main() {
         z3_lat.points.len()
     );
     println!(
-        "  ├─ E8 DEC 誤差：散度 {:.2e} | 二次拉普拉斯 {:.2e} | 對偶對稱 {:.2e} | a_eff = {:.4}",
+        "  |- E8 DEC error: divergence {:.2e} | quadratic Laplacian {:.2e} | dual symmetry {:.2e} | a_eff = {:.4}",
         e8_lat.max_div_err, e8_lat.max_quad_err, e8_lat.max_sym_err, e8_lat.a_eff
     );
     println!(
-        "  └─ Z3 DEC 誤差：散度 {:.2e} | 二次拉普拉斯 {:.2e} | 對偶對稱 {:.2e} | a_eff = {:.4}\n",
+        "  +- Z3 DEC error: divergence {:.2e} | quadratic Laplacian {:.2e} | dual symmetry {:.2e} | a_eff = {:.4}\n",
         z3_lat.max_div_err, z3_lat.max_quad_err, z3_lat.max_sym_err, z3_lat.a_eff
     );
 
     // -------------------------------------------------------------------------
-    // [模組 1] 哥白尼非原點觀察者因果菱形模哈密頓量
+    // [module 1] Copernican non-origin observer causal-diamond modular Hamiltonian
     // -------------------------------------------------------------------------
     let t_m1 = Instant::now();
     let copernican_center = Vec3::new(0.37, 0.53, 0.29);
     println!("=========================================================================================");
-    println!("[模組 1] 哥白尼非原點因果菱形 D(R) 模哈密頓量、歸一化交角推助與邊界模式 (中心 = (0.37, 0.53, 0.29))");
+    println!("[module 1] Copernican non-origin causal diamond D(R): modular Hamiltonian, normalised angular boost and boundary modes (centre = (0.37, 0.53, 0.29))");
     println!("=========================================================================================");
     let diamond_radii = [2.10, 2.55, 3.00];
     let res_e8 = analyze_causal_diamond(&e8_lat, copernican_center, &diamond_radii);
@@ -1874,7 +1874,7 @@ fn main() {
 
     println!(
         "  {:<18} | {:>5} | {:>5} | {:>7} | {:>6} | {:>7} | {:>8} | {:>7} | {:>9} | {:>11}",
-        "非原點因果菱形", "N_A", "R_eff", "S(R)", "CHM R²", "推助/2π", "角斜率/2π", "局域度%", "歸一角CV%", "邊/體 <r>/R"
+        "non-origin diamond", "N_A", "R_eff", "S(R)", "CHM R2", "boost/2pi", "ang. slope/2pi", "locality %", "norm. ang. CV %", "boundary/bulk <r>/R"
     );
     println!("  {}", "-".repeat(108));
     for (re, rz) in res_e8.iter().zip(res_z3.iter()) {
@@ -1896,35 +1896,35 @@ fn main() {
     let m1_e8 = &res_e8[2];
     let m1_z3 = &res_z3[2];
     println!(
-        "  [模組 1 動態診斷] 耗時 {:.2} s | 拔除原點殼層假象後，最大菱形 (R≈3.0) E8 CHM R² = {:.4} (Z3 {:.4})，",
+        "  [module 1 diagnosis] time {:.2} s | with the origin-shell artefact removed, the largest diamond (R~3.0) gives E8 CHM R2 = {:.4} (Z3 {:.4}),",
         t_m1.elapsed().as_secs_f64(), m1_e8.chm_r2, m1_z3.chm_r2
     );
     println!(
-        "                    歸一化交角方向殘差 CV：E8 = {:.2}% vs Z3 = {:.2}%；邊界模式聚集 <r>/R = {:.3} vs 體內 {:.3}。\n",
+        "                     normalised angular residual CV: E8 = {:.2}% against Z3 = {:.2}%; boundary-mode localisation <r>/R = {:.3} against bulk {:.3}.\n",
         m1_e8.norm_angular_cv_pct, m1_z3.norm_angular_cv_pct, m1_e8.edge_mode_r_frac, m1_e8.bulk_mode_r_frac
     );
 
     // -------------------------------------------------------------------------
-    // [模組 2] Geoff Penington 匕首實測
+    // [module 2] measuring the Geoff Penington dagger
     // -------------------------------------------------------------------------
     let t_m2 = Instant::now();
     println!("=========================================================================================");
-    println!("[模組 2] Geoff Penington 匕首實測：光錐波包對撞連續極限 (a -> a/2 -> a/4) 與單圈紫外審計");
+    println!("[module 2] Geoff Penington dagger: light-cone wavepacket collisions in the continuum limit (a -> a/2 -> a/4) and a one-loop UV audit");
     println!("=========================================================================================");
     let grids = [256usize, 512, 1024];
     let amp = 0.55;
     let cases: [(&str, FieldTheory); 6] = [
-        ("A. 自由無質量場 (基準)", FieldTheory::Free),
-        ("B. 可重整化 λφ^4 (λ=1.5)", FieldTheory::RenormPhi4 { lambda4: 1.5 }),
-        ("C1. 不可重整化 φ^6+(∂φ)^4", FieldTheory::NonRenormPhi6PX { g6: 1.2, c4: 0.08 }),
-        ("C2. 仿引力弱場 φ(∂φ)^2 (g=0.22)", FieldTheory::ToyGravityDeriv { g_grav: 0.22 }),
-        ("C3. 仿引力中場 φ(∂φ)^2 (g=0.42)", FieldTheory::ToyGravityDeriv { g_grav: 0.42 }),
-        ("C4. 仿引力強場 φ(∂φ)^2 (g=0.55)", FieldTheory::ToyGravityDeriv { g_grav: 0.55 }),
+        ("A. free massless field (baseline)", FieldTheory::Free),
+        ("B. renormalisable lambda phi^4 (lambda=1.5)", FieldTheory::RenormPhi4 { lambda4: 1.5 }),
+        ("C1. non-renormalisable phi^6+(dphi)^4", FieldTheory::NonRenormPhi6PX { g6: 1.2, c4: 0.08 }),
+        ("C2. mock gravity, weak phi(dphi)^2 (g=0.22)", FieldTheory::ToyGravityDeriv { g_grav: 0.22 }),
+        ("C3. mock gravity, mid phi(dphi)^2 (g=0.42)", FieldTheory::ToyGravityDeriv { g_grav: 0.42 }),
+        ("C4. mock gravity, strong phi(dphi)^2 (g=0.55)", FieldTheory::ToyGravityDeriv { g_grav: 0.55 }),
     ];
 
     println!(
         "  {:<32} | {:>5} | {:>6} | {:>9} | {:>9} | {:>9} | {:>8} | {:<8}",
-        "場論互動類型", "N_x", "格距 a", "|ΔE/E0|", "散射偏移", "UV級聯%", "峰值梯度", "狀態"
+        "interaction", "N_x", "spacing a", "|dE/E0|", "scatt. shift", "UV cascade %", "peak gradient", "status"
     );
     println!("  {}", "-".repeat(104));
 
@@ -1935,7 +1935,7 @@ fn main() {
             if c_idx == 2 {
                 c1_uvs[g_idx] = m.uv_cascade_pct;
             }
-            let status = if m.blew_up { "UV崩潰!" } else { "么正有限" };
+            let status = if m.blew_up { "UV blow-up!" } else { "energy-conserving, finite" };
             let drift_s = if m.blew_up { "   INF   ".to_string() } else { format!("{:>9.2e}", m.e_drift) };
             let grad_s = if m.blew_up { "  >1e4  ".to_string() } else { format!("{:>8.3}", m.peak_grad) };
             println!(
@@ -1945,9 +1945,9 @@ fn main() {
         }
     }
 
-    println!("\n  [3+1D 單圈輻射修正隨紫外截斷 Λ_cut = π/a 之發散階次審計（m_IR = 0.1）]");
+    println!("\n  [3+1D one-loop radiative corrections: divergence order against the UV cutoff Lambda_cut = pi/a (m_IR = 0.1)]");
     println!("  ---------------------------------------------------------------------------------");
-    println!("  格距比例 a/a0 | 截斷 Λ_cut | 可重整化 φ^4 (對數) | 仿引力/φ^6 (Λ^2) | 四階導數 (Λ^4)");
+    println!("  spacing a/a0 | cutoff Lambda_cut | renorm. phi^4 (log) | mock gravity/phi^6 (Lambda^2) | 4th derivative (Lambda^4)");
     let (l0, q0, f0) = compute_3d_one_loop_scaling(1.0, 0.1);
     let a_scales: [f64; 3] = [1.0, 0.5, 0.25];
     for &a_sc in &a_scales {
@@ -1958,20 +1958,20 @@ fn main() {
         );
     }
     println!(
-        "  [模組 2 動態診斷] 耗時 {:.2} s | 嚴格正定之不可重整化場 C1 雖於每層網格皆呈么正有限，",
+        "  [module 2 diagnosis] time {:.2} s | the strictly positive non-renormalisable field C1 is energy-conserving and finite on every grid,",
         t_m2.elapsed().as_secs_f64()
     );
     println!(
-        "                    但連續極限下 UV 級聯由 {:.1}% -> {:.1}% -> {:.1}% 失控暴衝，正面坐實 Penington 批評！\n",
+        "                     but in the continuum limit its UV cascade runs away from {:.1}% to {:.1}% to {:.1}%, which bears out the Penington criticism.\n",
         c1_uvs[0], c1_uvs[1], c1_uvs[2]
     );
 
     // -------------------------------------------------------------------------
-    // [模組 3] 高精度顯式微觀態對數熵修正 γ_log (N_r = 180 + 精確解析尾項)
+    // [module 3] high-accuracy explicit-microstate logarithmic entropy correction gamma_log (N_r = 180 plus the exact analytic tail)
     // -------------------------------------------------------------------------
     let t_m3 = Instant::now();
     println!("=========================================================================================");
-    println!("[模組 3] 顯式微觀態計數對數修正 γ_log (N_r = 180, ℓ_max = 1800 + 精確解析尾項至 200,000)");
+    println!("[module 3] Explicit-microstate logarithmic correction gamma_log (N_r = 180, l_max = 1800 plus the analytic tail to 200,000)");
     println!("=========================================================================================");
 
     let n_r = 180;
@@ -1987,49 +1987,49 @@ fn main() {
     let err_std_pct = 100.0 * (g_std - g_exact) / g_exact.abs();
     let err_e8_pct = 100.0 * (g_e8 - g_exact) / g_exact.abs();
 
-    println!("  [尾項精度自檢] ℓ = {} 處 精確矩陣 / 兩點微擾解析比值 = {:.6} (目標 1.0000) | 精確尾項 max = {:.5}",
+    println!("  [tail accuracy check] exact matrix over two-point perturbative ratio at l = {} is {:.6} (target 1.0000) | largest exact tail {:.5}",
         ell_max, match_std, tail_std);
     println!("  ---------------------------------------------------------------------------------------");
-    println!("  微觀紫外色散模型          | 非普適面積係數 c_2 | 實測對數 γ_log | QFT 理論 -1/90 | 相對誤差");
+    println!("  microscopic UV dispersion | non-universal c_2 | measured gamma_log | QFT theory -1/90 | rel. error");
     println!("  ---------------------------------------------------------------------------------------");
     println!(
-        "  標準晶格 (η_2 = -0.0417)  | {:>18.6} | {:>+14.6} | {:>+14.6} | {:>+7.2}%",
+        "  standard lattice (eta_2 = -0.0417) | {:>18.6} | {:>+14.6} | {:>+14.6} | {:>+7.2}%",
         c2_std, g_std, g_exact, err_std_pct
     );
     println!(
-        "  E8 軟化  (η_2 = -0.0815)  | {:>18.6} | {:>+14.6} | {:>+14.6} | {:>+7.2}%",
+        "  E8 softened (eta_2 = -0.0815)      | {:>18.6} | {:>+14.6} | {:>+14.6} | {:>+7.2}%",
         c2_e8, g_e8, g_exact, err_e8_pct
     );
     println!(
-        "  （驗證細節：S_std(22.5) = {:.5}, S_E8(22.5) = {:.5}，面積係數變化 {:+.1}%，耗時 {:.2} s）",
+        "  (detail: S_std(22.5) = {:.5}, S_E8(22.5) = {:.5}, area coefficient change {:+.1}%, time {:.2} s)",
         s_std.last().unwrap(), s_e8.last().unwrap(), 100.0 * (c2_e8 - c2_std) / c2_std,
         t_m3.elapsed().as_secs_f64()
     );
     let m3_verdict = if err_std_pct.abs() < 10.0 && err_e8_pct.abs() < 10.0 {
-        "PASS：雙模型皆精準鎖定普適共形異常 -1/90（證明 γ_log 對 E8 紫外色散免疫）！"
+        "PASS -- both models lock onto the universal conformal anomaly -1/90, so gamma_log is immune to the E8 UV dispersion"
     } else {
-        "PARTIAL：誤差仍大於 10%，須進一步擴大 N_r 或 R 範圍以排除次階有限尺寸修正。"
+        "PARTIAL -- the error is still above 10%; enlarge N_r or the R range to rule out subleading finite-size corrections."
     };
-    println!("  [模組 3 動態裁決] {}\n", m3_verdict);
+    println!("  [module 3 verdict] {}\n", m3_verdict);
 
     // -------------------------------------------------------------------------
-    // [模組 4] 湧現洛倫茲推助 + 連續區間大網格即時 3D 光錐傳播
+    // [module 4] emergent Lorentz boosts plus real-time 3D light-cone propagation on a large contiguous grid
     // -------------------------------------------------------------------------
     let t_m4 = Instant::now();
     println!("=========================================================================================");
-    println!("[模組 4] E8 湧現洛倫茲推助與大網格即時 3D 因果光錐傳播 (R_int = 6.6, σ_0 = 0.95, t = 3.80)");
+    println!("[module 4] E8 emergent Lorentz boosts and real-time 3D causal light-cone propagation on a large grid (R_int = 6.6, sigma_0 = 0.95, t = 3.80)");
     println!("=========================================================================================");
     let e8_big = build_voronoi_dec(generate_e8_h3_points(7.7, 0.80), 6.6);
     let z3_big = build_voronoi_dec(generate_cubic_points(7.7), 6.6);
     println!(
-        "  [大網格就緒] 內域格點：E8 = {} (a_eff = {:.4}) | Z^3 = {} (a_eff = {:.4})",
+        "  [large grid ready] interior sites: E8 = {} (a_eff = {:.4}) | Z^3 = {} (a_eff = {:.4})",
         e8_big.int_ids.len(), e8_big.a_eff, z3_big.int_ids.len(), z3_big.a_eff
     );
 
     let boost_pts = run_lorentz_boost_audit(&e8_big, &z3_big, 4.4);
     println!(
         "  {:>5} | {:>6} | {:>6} | {:>10} | {:>10} | {:>9} | {:>9} | {:>8} | {:>8}",
-        "v/c", "γ_SR", "p·a", "E8 質量比", "Z3 質量比", "E8 γ/γ_SR", "Z3 γ/γ_SR", "E8 CV%", "Z3 CV%"
+        "v/c", "gamma_SR", "p.a", "E8 mass ratio", "Z3 mass ratio", "E8 gamma/gamma_SR", "Z3 gamma/gamma_SR", "E8 CV %", "Z3 CV %"
     );
     println!("  {}", "-".repeat(97));
     for bp in &boost_pts {
@@ -2044,25 +2044,25 @@ fn main() {
     let lc_e8 = run_3d_causal_light_cone(&e8_big, lc_center, 0.95, 3.80);
     let lc_z3 = run_3d_causal_light_cone(&z3_big, lc_center, 0.95, 3.80);
 
-    println!("\n  [4B] 非原點即時 3D 辛演化因果光錐脈衝對決 (t = 3.80 a/c, σ_0 = 0.95)：");
+    println!("\n  [4B] Non-origin real-time 3D symplectic causal light-cone pulse comparison (t = 3.80 a/c, sigma_0 = 0.95):");
     println!("  ---------------------------------------------------------------------------------------");
-    println!("  3D 離散時空舞台    | 辛能量漂移 | 波前速 v/c | 20 向光錐圓度 CV | 光錐外類空洩漏");
+    println!("  3D discrete stage   | symplectic drift | front speed v/c | 20-dir roundness CV | spacelike leakage");
     println!("  ---------------------------------------------------------------------------------------");
     println!(
         "  E8 -> H3 Voronoi   | {:>10.2e} | {:>10.4} | {:>15.3}% | {:>13.3}%",
         lc_e8.e_drift, lc_e8.v_front_over_c, lc_e8.roundness_cv_pct, lc_e8.spacelike_leak_pct
     );
     println!(
-        "  Z^3 立方 Voronoi   | {:>10.2e} | {:>10.4} | {:>15.3}% | {:>13.3}%",
+        "  Z^3 cubic Voronoi   | {:>10.2e} | {:>10.4} | {:>15.3}% | {:>13.3}%",
         lc_z3.e_drift, lc_z3.v_front_over_c, lc_z3.roundness_cv_pct, lc_z3.spacelike_leak_pct
     );
     println!(
-        "  [模組 4 動態診斷] 耗時 {:.2} s | E8 光錐波前速 {:.4}c (Z3 {:.4}c)，20 向圓度 CV = {:.3}% (Z3 {:.3}%)，",
+        "  [module 4 diagnosis] time {:.2} s | E8 light-cone front speed {:.4}c (Z3 {:.4}c), 20-direction roundness CV = {:.3}% (Z3 {:.3}%),",
         t_m4.elapsed().as_secs_f64(), lc_e8.v_front_over_c, lc_z3.v_front_over_c,
         lc_e8.roundness_cv_pct, lc_z3.roundness_cv_pct
     );
     println!(
-        "                    類空洩漏 {:.3}% (Z3 {:.3}%)；總耗時 {:.2} s。",
+        "                     spacelike leakage {:.3}% (Z3 {:.3}%); total time {:.2} s.",
         lc_e8.spacelike_leak_pct, lc_z3.spacelike_leak_pct, t_start.elapsed().as_secs_f64()
     );
 }

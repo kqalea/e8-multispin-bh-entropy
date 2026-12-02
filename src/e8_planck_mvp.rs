@@ -3250,6 +3250,32 @@ fn run_single_phase2_case(
     let (_, alpha_vor_std) = mean_std(&obs_av);
     let (_, gamma_log_std) = mean_std(&obs_glog);
 
+    // Observer-count convergence: the 16-observer ensemble average should stabilise as more
+    // observers are added. This is printed rather than assumed, because a systematic drift
+    // here would mean the Copernican average is not converged and alpha_E8 is sample-limited.
+    // Observer-count convergence, printed only under --r1-stats so the default output is
+    // untouched. A systematic drift here would mean the Copernican average is not converged.
+    if r1_stats_enabled() {
+        println!();
+        println!("  [Copernican ensemble convergence] {} | m*a = {:.2}", label, mass_tilde);
+        println!("  r range: [{:.2}, {:.2}] a_eff", c_r_min, c_r_max);
+        println!("  ------------------------------------------------------------------");
+        println!("  N_obs |  alpha_geom  |    SD    |    SEM   |  spread vs N=16");
+        println!("  ------------------------------------------------------------------");
+        let full_mean = obs_ag.iter().sum::<f64>() / num_observers as f64;
+        for &nn in &[4usize, 8, 12, 16] {
+            if nn > num_observers {
+                continue;
+            }
+            let sub = &obs_ag[..nn];
+            let (m, s) = mean_std(sub);
+            let sem = s / (nn as f64).sqrt();
+            println!("  {:>5} | {:>12.6} | {:>8.6} | {:>8.6} | {:>+13.3e}",
+                nn, m, s, sem, m - full_mean);
+        }
+        println!("  ------------------------------------------------------------------");
+    }
+
     // 3. 檢驗最大完整半徑 (R = 3.8 或最後第二點) 下的跨觀察者均勻度與外牆洩漏相關性
     let check_ri = radii_over_a.len().saturating_sub(2);
     let generic_cv_pct = ensemble[check_ri].s_over_geom_cv_pct;
@@ -3346,6 +3372,10 @@ fn run_single_phase2_case(
 }
 
 /// Phase 2.1 總管線：比較 E8->H3 [DEC Voronoi] 與 Z^3 [DEC Voronoi] 的一般觀察者系綜面積律與 κ ± σ 定標
+fn r1_stats_enabled() -> bool {
+    std::env::args().any(|a| a == "--r1-stats")
+}
+
 fn run_phase2_entanglement_benchmark(
     qc: &LatticePatch,
     qc_dec: &WeightedLaplacian,
@@ -3708,6 +3738,48 @@ fn main() {
         t1.elapsed().as_secs_f64()
     );
 
+
+    // [Phase 2.1 canonical] Same 16-observer benchmark on the canonical D6 geometry that
+    // Paper 2's six physics engines use, so the area-law coefficient can be compared directly
+    // against the Icosian patch above. Gated behind --canonical.
+    if std::env::args().any(|a| a == "--canonical") {
+        println!();
+        println!("#########################################################################");
+        println!("# CANONICAL GEOMETRY: generate_e8_h3_points(w_perp = 0.80)");
+        println!("# identical to the six Paper 2 physics engines");
+        println!("#########################################################################");
+        let tc = Instant::now();
+        let qc_canon = build_e8_canonical(
+            "E8->H3 [canonical D6, w_perp=0.80]",
+            9.60,
+            0.80,
+        );
+        let bulk_canon = qc_canon.bulk_indices(0.65);
+        let cubic_canon = build_cubic_control(
+            "Z^3 (matched-density cubic, canonical)",
+            3,
+            qc_canon.radius,
+            qc_canon.a_eff,
+        );
+        let bulk_cb_canon = cubic_canon.bulk_indices(0.65);
+        println!(
+            "[canonical mesh] N = {} | R = {:.3} | a_eff = {:.4} | avg deg = {:.2} | build {:.2} s",
+            qc_canon.coords.len(),
+            qc_canon.radius,
+            qc_canon.a_eff,
+            qc_canon.adj.iter().map(|a| a.len()).sum::<usize>() as f64
+                / qc_canon.coords.len() as f64,
+            tc.elapsed().as_secs_f64()
+        );
+        let dec_canon = build_voronoi_dec_laplacian(&qc_canon, &bulk_canon);
+        let dec_cubic_canon = build_voronoi_dec_laplacian(&cubic_canon, &bulk_cb_canon);
+        run_phase2_entanglement_benchmark(
+            &qc_canon,
+            &dec_canon,
+            &cubic_canon,
+            &dec_cubic_canon,
+        );
+    }
     run_benchmark_pair(
         &qc_3d,
         &cubic_3d,
@@ -3751,3 +3823,201 @@ fn main() {
         t_total.elapsed().as_secs_f64()
     );
 }
+
+
+// ============================================================================
+// 正典幾何：generate_e8_h3_points（與 Paper 2 六支物理引擎完全相同）
+// ============================================================================
+
+const CANON_PHI: f64 = 1.6180339887498948482;
+const CANON_PHI_BAR: f64 = -0.6180339887498948482;
+const CANON_SQRT5: f64 = 2.2360679774997896964;
+
+#[derive(Clone, Copy)]
+struct CanonVec3 {
+    x: f64,
+    y: f64,
+    z: f64,
+}
+
+impl CanonVec3 {
+    fn new(x: f64, y: f64, z: f64) -> Self {
+        Self { x, y, z }
+    }
+    fn zero() -> Self {
+        Self::new(0.0, 0.0, 0.0)
+    }
+    fn norm2(self) -> f64 {
+        self.x * self.x + self.y * self.y + self.z * self.z
+    }
+    fn scale(self, s: f64) -> Self {
+        Self::new(self.x * s, self.y * s, self.z * s)
+    }
+}
+
+#[derive(Clone, Copy)]
+struct CanonZPhiHalf {
+    a: i64,
+    b: i64,
+}
+
+impl CanonZPhiHalf {
+    fn new(a: i64, b: i64) -> Self {
+        Self { a, b }
+    }
+    fn to_par(self) -> f64 {
+        0.5 * (self.a as f64 + self.b as f64 * CANON_PHI)
+    }
+    fn to_perp(self) -> f64 {
+        0.5 * (self.a as f64 + self.b as f64 * CANON_PHI_BAR)
+    }
+}
+
+fn canon_d6_to_par_perp(n: [i32; 6]) -> (CanonVec3, CanonVec3) {
+    let x = CanonZPhiHalf::new((n[0] - n[1]) as i64, (n[4] + n[5]) as i64);
+    let y = CanonZPhiHalf::new((n[2] - n[3]) as i64, (n[0] + n[1]) as i64);
+    let z = CanonZPhiHalf::new((n[4] - n[5]) as i64, (n[2] + n[3]) as i64);
+    (
+        CanonVec3::new(x.to_par(), y.to_par(), z.to_par()),
+        CanonVec3::new(x.to_perp(), y.to_perp(), z.to_perp()),
+    )
+}
+
+fn canon_d6_steps() -> Vec<[i32; 6]> {
+    let mut steps: Vec<[i32; 6]> = Vec::new();
+    for i in 0..6 {
+        for j in (i + 1)..6 {
+            for &si in &[-1i32, 1] {
+                for &sj in &[-1i32, 1] {
+                    let mut v = [0i32; 6];
+                    v[i] = si;
+                    v[j] = sj;
+                    steps.push(v);
+                }
+            }
+        }
+    }
+    let mut short_steps: Vec<[i32; 6]> = Vec::new();
+    for a in 0..steps.len() {
+        for b in (a + 1)..steps.len() {
+            let mut s = [0i32; 6];
+            let mut l1 = 0;
+            for k in 0..6 {
+                s[k] = steps[a][k] + steps[b][k];
+                l1 += s[k].abs();
+            }
+            if l1 > 0 && l1 <= 4 {
+                let (par, perp) = canon_d6_to_par_perp(s);
+                if perp.norm2() < 0.25 && par.norm2() < 12.0 {
+                    short_steps.push(s);
+                }
+            }
+        }
+    }
+    steps.extend(short_steps);
+    steps.sort();
+    steps.dedup();
+    steps
+}
+
+/// Canonical E8 -> H3 point set, identical to generate_e8_h3_points in 8.2 m3b and the
+/// six Paper 2 physics engines.
+fn canon_generate_e8_h3_points(r_box_eff: f64, w_perp: f64) -> Vec<CanonVec3> {
+    let rho_raw = (16.0 * PI / (15.0 * CANON_SQRT5)) * w_perp.powi(3);
+    let a_raw = rho_raw.powf(-1.0 / 3.0);
+    let r_raw = r_box_eff * a_raw;
+    let r_raw2 = r_raw * r_raw;
+    let w2 = w_perp * w_perp + 1e-12;
+
+    let steps = canon_d6_steps();
+    let mut visited: HashMap<[i32; 6], CanonVec3> = HashMap::new();
+    let mut queue: VecDeque<[i32; 6]> = VecDeque::new();
+    let origin = [0i32; 6];
+    visited.insert(origin, CanonVec3::zero());
+    queue.push_back(origin);
+
+    while let Some(cur) = queue.pop_front() {
+        for st in &steps {
+            let mut nxt = [0i32; 6];
+            for k in 0..6 {
+                nxt[k] = cur[k] + st[k];
+            }
+            if visited.contains_key(&nxt) {
+                continue;
+            }
+            let (par, perp) = canon_d6_to_par_perp(nxt);
+            if perp.norm2() <= w2 && par.norm2() <= r_raw2 {
+                visited.insert(nxt, par.scale(1.0 / a_raw));
+                queue.push_back(nxt);
+            }
+        }
+    }
+    let mut pts: Vec<CanonVec3> = visited.into_values().collect();
+    pts.sort_by(|a, b| {
+        a.norm2()
+            .partial_cmp(&b.norm2())
+            .unwrap()
+            .then_with(|| a.x.partial_cmp(&b.x).unwrap())
+            .then_with(|| a.y.partial_cmp(&b.y).unwrap())
+            .then_with(|| a.z.partial_cmp(&b.z).unwrap())
+    });
+    pts
+}
+
+/// Build a LatticePatch on the canonical geometry. Adjacency uses a distance cutoff fixed at
+/// the first shell minimum, which for this projection is the shortest E8 -> H3 bond.
+fn build_e8_canonical(name: &str, r_box_eff: f64, w_perp: f64) -> LatticePatch {
+    let pts = canon_generate_e8_h3_points(r_box_eff, w_perp);
+    let n = pts.len();
+
+    // Nearest-neighbour distance: the smallest non-zero pair distance seen from the origin
+    // neighbourhood, which is stable because the point set is sorted by radius.
+    let mut cut2 = f64::INFINITY;
+    for i in 0..n.min(64) {
+        for j in 0..n {
+            if i == j {
+                continue;
+            }
+            let dx = pts[i].x - pts[j].x;
+            let dy = pts[i].y - pts[j].y;
+            let dz = pts[i].z - pts[j].z;
+            let d2 = dx * dx + dy * dy + dz * dz;
+            if d2 > 1e-9 && d2 < cut2 {
+                cut2 = d2;
+            }
+        }
+    }
+    // Include the full first shell: bond length squared times a small tolerance factor.
+    let cut2 = cut2 * 1.08;
+
+    let mut coords: Vec<[f64; 4]> = Vec::with_capacity(n);
+    let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
+    for p in pts.iter() {
+        coords.push([p.x, p.y, p.z, 0.0]);
+    }
+    for i in 0..n {
+        for j in (i + 1)..n {
+            let dx = pts[i].x - pts[j].x;
+            let dy = pts[i].y - pts[j].y;
+            let dz = pts[i].z - pts[j].z;
+            if dx * dx + dy * dy + dz * dz <= cut2 {
+                adj[i].push(j);
+                adj[j].push(i);
+            }
+        }
+    }
+
+    let r_par = pts.iter().map(|p| p.norm2()).fold(0.0_f64, f64::max).sqrt();
+    let vol = ball_volume(3, r_par);
+    let a_eff = (vol / (n as f64)).powf(1.0 / 3.0);
+
+    LatticePatch {
+        name: name.to_string(),
+        dim: 3,
+        coords,
+        adj,
+        radius: r_par,
+        a_eff,
+    }
+}
+

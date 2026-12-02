@@ -1,32 +1,45 @@
-//! Phase 9A 模組 2b — 平直因果菱形 s = 1/2 狄拉克費米子對數異常 (-11/90) 顯式微觀態引擎
-//! 編譯執行：rustc -O e8_phase9a_m2b_dirac_log_entropy.rs -o e8_phase9a_m2b && ./e8_phase9a_m2b
+//! Phase 9A module 2b -- explicit microstate engine for the flat causal-diamond s = 1/2
+//! Dirac fermion logarithmic anomaly (-11/90).
+//! Compile and run: rustc -O e8_phase9a_m2b_dirac_log_entropy.rs -o e8_phase9a_m2b && ./e8_phase9a_m2b
 //!
-//! 物理與演算法核心（嚴格防自嗨設計）：
-//!   1. 4D 自由無質量狄拉克費米子經球面旋量球諧分解為角動量通道 k = j + 1/2 = 1, 2, ...
-//!      每個 k 具備正負宇稱 (κ = ±k) 與 2k 個磁量子數，總簡併度為 4k（單外爾費米子為 2k）。
-//!   2. 關鍵結構陷阱（於 Audit 6B 顯式實測驗證）：因狄拉克方程為一階微分，單球徑向熵
-//!      S_k(R) ~ (R/k)^2 ln(k/R)，乘以 4k 後 Σ 4k S_k 呈對數發散（Benedetti–Daguerre 2023）。
-//!      改採 Casini–Huerta 同心球互資訊正則化 F(R) = (1/2) I(A, B) = (1/2)[S(A) + S(A∪G) - S(G)]
-//!      （A = [1..n_A], 空隙 G = [n_A+1..n_B], d = n_B - n_A ≥ 2），跨空隙跳躍使 I_k 急速按
-//!      (R/k)^6 ln(k/R) 衰減，角動量級數絕對快速收斂，且嚴格保留普適對數異常 γ_log = -11/90！
-//!   3. 三組獨立 UV 費米子離散化交叉對決（零作弊、零假免疫）：
-//!        - Model A：Naive 中央差分（實 N_r × N_r SVD，顯式驗明 2× 徑向倍增後除以 2）
-//!        - Model B：純實對稱 1D 徑向 Wilson-Dirac（r_W = 1.0，零倍增、不除以 2！）
-//!            H̃_k = [[-(r_W/2) Δ_r,  -D_r + k/r],
-//!                   [ +D_r + k/r,  +(r_W/2) Δ_r]]
-//!        - Model C：E8 色散對標 Wilson-Dirac（次近鄰係數 γ = -0.10 精準匹配 Phase 9A-m1 v8
-//!                   之 E8->H3 外爾色散 1 - v(0.45) ≈ 0.0236，真正改變 C 投影子與面積係數 c_2，
-//!                   正面檢驗 γ_log = -11/90 對 E8 紫外色散是否嚴格免疫！）
-//!   4. 無消去誤差熵演算法：對任意費米投影子 C = P_- (C^2 = C)，於子域 S 構造正半定矩陣
-//!      W_S = C_{S,S̄} C_{S̄,S} = C_S (I - C_S)，其特徵值 w_α = λ_α(1 - λ_α) ∈ [0, 1/4]
-//!      徹底根除 λ → 0, 1 的浮點抵銷，配合 ln_1p 達 15 位精度。
+//! Physics and algorithm, designed to resist self-deception:
+//!   1. A free massless 4D Dirac fermion is decomposed on the spinor spherical harmonics into
+//!      angular-momentum channels k = j + 1/2 = 1, 2, ... . Each k carries both parities
+//!      (kappa = +-k) and 2k magnetic quantum numbers, so the total degeneracy is 4k (2k for a
+//!      single Weyl fermion).
+//!   2. The key structural trap, measured explicitly in Audit 6B: because the Dirac equation is
+//!      first order, a single-sphere radial entropy scales as S_k(R) ~ (R/k)^2 ln(k/R), and after
+//!      multiplying by 4k the sum 4k S_k diverges logarithmically (Benedetti-Daguerre 2023).
+//!      We therefore use the Casini-Huerta concentric-sphere mutual-information regulator
+//!      F(R) = (1/2) I(A, B) = (1/2)[S(A) + S(A u G) - S(G)] with A = [1..n_A], the gap
+//!      G = [n_A+1..n_B] and d = n_B - n_A >= 2. The jump across the gap makes I_k fall off
+//!      rapidly as (R/k)^6 ln(k/R), so the angular-momentum series converges absolutely and
+//!      fast while preserving the universal anomaly gamma_log = -11/90 exactly.
+//!   3. Three independent fermion UV discretisations compete head to head, with no cheating and
+//!      no fake immunity:
+//!        - Model A: naive central differences (real N_r x N_r SVD, with the 2x radial doubling
+//!          demonstrated explicitly and then divided out)
+//!        - Model B: purely real symmetric 1D radial Wilson-Dirac (r_W = 1.0, no doubling, no
+//!          division by 2)
+//!            H_k = [[-(r_W/2) Delta_r,  -D_r + k/r],
+//!                   [ +D_r + k/r,      +(r_W/2) Delta_r]]
+//!        - Model C: E8-dispersion-matched Wilson-Dirac, with next-nearest coefficient
+//!          gamma = -0.10 fixed by matching the Phase 9A-m1 v8 E8->H3 Weyl dispersion
+//!          1 - v(0.45) ~ 0.0236. This genuinely changes the C projector and the area
+//!          coefficient c_2, so it is a real test of whether gamma_log = -11/90 is immune to
+//!          the E8 ultraviolet dispersion.
+//!   4. An entropy algorithm with no cancellation error: for any fermion projector C = P_-
+//!      (C^2 = C), build the positive semi-definite matrix W_S = C_{S,Sbar} C_{Sbar,S}
+//!      = C_S (I - C_S) on a subregion S, whose eigenvalues w_a = lambda_a (1 - lambda_a) lie in
+//!      [0, 1/4]. This removes the floating-point cancellation at lambda -> 0, 1 entirely, and
+//!      with ln_1p reaches 15-digit accuracy.
 
 use std::sync::Arc;
 use std::thread;
 use std::time::Instant;
 
 // =============================================================================
-// 第 1 節：高精度實對稱特徵分解 (Householder TRED2 + Implicit QL TQL2) 與線性代數
+// Section 1: high-accuracy real symmetric eigendecomposition (Householder TRED2 + implicit QL TQL2) and linear algebra
 // =============================================================================
 
 fn symmetric_eigen(a_in: &[f64], n: usize, need_vecs: bool) -> (Vec<f64>, Vec<f64>) {
@@ -340,12 +353,12 @@ fn self_check_eigensolver() -> f64 {
 }
 
 // =============================================================================
-// 第 2 節：無抵銷高精度費米子與標量糾纏熵核心 (W_S = C_{S,S̄} C_{S̄,S})
+// Section 2: cancellation-free fermion and scalar entanglement entropy core (W_S = C_{S,Sbar} C_{Sbar,S})
 // =============================================================================
 
 #[inline]
 fn binary_entropy_from_w(w: f64) -> f64 {
-    // 給定 w = λ(1 - λ) ∈ [0, 1/4]，以無抵銷形式回傳 -λ+ ln λ+ - λ- ln λ-
+    // Given w = lambda(1 - lambda) in [0, 1/4], return -lambda+ ln lambda+ - lambda- ln lambda- without cancellation
     if w <= 1e-30 {
         return 0.0;
     }
@@ -360,21 +373,21 @@ fn binary_entropy_from_w(w: f64) -> f64 {
     }
 }
 
-/// 三種獨立 1D 徑向狄拉克費米子離散模型
+/// Three independent 1D radial Dirac fermion discretisations
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum DiracModel {
-    NaiveDiv2,      // 中央差分 (r_W = 0, γ = 0)，實 N×N 奇異值分解，顯式除以 2 去徑向倍增
-    WilsonStd,      // 純實對稱 1D 徑向 Wilson-Dirac (r_W = 1.0, γ = 0)，零倍增、不除以 2
-    WilsonE8Soft,   // E8 色散對標 Wilson-Dirac (r_W = 1.0, γ = -0.10，匹配 Phase 9A-m1 v8 外爾色散)
+    NaiveDiv2,      // central differences (r_W = 0, gamma = 0), real N x N SVD, radial doubling divided out explicitly
+    WilsonStd,      // purely real symmetric 1D radial Wilson-Dirac (r_W = 1.0, gamma = 0), no doubling, no division by 2
+    WilsonE8Soft,   // E8-dispersion-matched Wilson-Dirac (r_W = 1.0, gamma = -0.10, matched to the Phase 9A-m1 v8 Weyl dispersion)
 }
 
 #[allow(dead_code)]
 impl DiracModel {
     fn label(self) -> &'static str {
         match self {
-            DiracModel::NaiveDiv2 => "Model A: Naive中央差分 (/2)",
-            DiracModel::WilsonStd => "Model B: Wilson-Dirac (無/2)",
-            DiracModel::WilsonE8Soft => "Model C: E8軟化Wilson (γ=-.10)",
+            DiracModel::NaiveDiv2 => "Model A: naive central (/2)",
+            DiracModel::WilsonStd => "Model B: Wilson-Dirac (no /2)",
+            DiracModel::WilsonE8Soft => "Model C: E8-softened Wilson (gamma=-.10)",
         }
     }
     fn params(self) -> (f64, f64) {
@@ -386,7 +399,7 @@ impl DiracModel {
     }
 }
 
-/// 建構純實對稱 1D 徑向 Wilson-Dirac 哈密頓量（視窗 j_start..=j_end，共 m 站點，維度 2m）
+/// Build the purely real symmetric 1D radial Wilson-Dirac Hamiltonian (window j_start..=j_end, m sites, dimension 2m)
 fn build_wilson_dirac_h(k_ang: usize, j_start: usize, m: usize, r_w: f64, gamma_e8: f64) -> Vec<f64> {
     let dim = 2 * m;
     let mut h = vec![0.0; dim * dim];
@@ -397,12 +410,12 @@ fn build_wilson_dirac_h(k_ang: usize, j_start: usize, m: usize, r_w: f64, gamma_
     for loc in 0..m {
         let j = j_start + loc;
         let r_j = j as f64 - 0.5;
-        // 離心力項 k / r_j (σ_x)
+        // centrifugal term k / r_j (sigma_x)
         let diag_a = kf / r_j;
         h[loc * dim + (m + loc)] += diag_a;
         h[(m + loc) * dim + loc] += diag_a;
 
-        // 徑向動能 -D_r (右上) 與 +D_r (左下)
+        // radial kinetic -D_r (upper right) and +D_r (lower left)
         if loc + 1 < m {
             h[loc * dim + (m + loc + 1)] -= c1;
             h[(m + loc + 1) * dim + loc] -= c1;
@@ -416,7 +429,7 @@ fn build_wilson_dirac_h(k_ang: usize, j_start: usize, m: usize, r_w: f64, gamma_
             h[(m + loc) * dim + (loc + 2)] += c2;
         }
 
-        // Wilson 消倍增項 ±(r_W / 2)(-Δ_r) (σ_z)
+        // Wilson doubler-removal term +-(r_W / 2)(-Delta_r) (sigma_z)
         if r_w != 0.0 {
             h[loc * dim + loc] += r_w;
             h[(m + loc) * dim + (m + loc)] -= r_w;
@@ -431,7 +444,7 @@ fn build_wilson_dirac_h(k_ang: usize, j_start: usize, m: usize, r_w: f64, gamma_
     h
 }
 
-/// 對於 Naive 模型 (r_W = 0, γ = 0)，直接用 N×N 實矩陣 A_k 求正交塊 Q = (A_k A_k^T)^{-1/2} A_k
+/// For the naive model (r_W = 0, gamma = 0), form the orthogonal block directly from the N x N real matrix A_k: Q = (A_k A_k^T)^{-1/2} A_k
 fn build_naive_q_matrix(k_ang: usize, j_start: usize, m: usize) -> Vec<f64> {
     let mut a = vec![0.0; m * m];
     let kf = k_ang as f64;
@@ -444,7 +457,7 @@ fn build_naive_q_matrix(k_ang: usize, j_start: usize, m: usize) -> Vec<f64> {
             a[(loc + 1) * m + loc] = 0.5;
         }
     }
-    // M = A A^T (實對稱正定)
+    // M = A A^T (real symmetric positive definite)
     let mut aat = vec![0.0; m * m];
     for i in 0..m {
         for j in i..m {
@@ -461,11 +474,11 @@ fn build_naive_q_matrix(k_ang: usize, j_start: usize, m: usize) -> Vec<f64> {
     mat_mul(&inv_sqrt, &a, m, m, m)
 }
 
-/// 由正交矩陣 Q 計算連續區間 [loc_s, loc_e) 之無抵銷物理熵（已除 2 去徑向倍增）
+/// Cancellation-free physical entropy of the contiguous range [loc_s, loc_e) from the orthogonal matrix Q (radial doubling already divided out)
 fn naive_interval_entropy(q: &[f64], m: usize, loc_s: usize, loc_e: usize) -> f64 {
     let ns = loc_e - loc_s;
     let mut w_mat = vec![0.0; ns * ns];
-    // M_S = Q_{S, S̄} Q_{S, S̄}^T，特徵值 μ_α ∈ [0, 1]，對應 w_α = μ_α / 4
+    // M_S = Q_{S, Sbar} Q_{S, Sbar}^T, eigenvalues mu_alpha in [0, 1], giving w_alpha = mu_alpha / 4
     for a in 0..ns {
         let ra = loc_s + a;
         for b in a..ns {
@@ -491,7 +504,7 @@ fn naive_interval_entropy(q: &[f64], m: usize, loc_s: usize, loc_e: usize) -> f6
     ent
 }
 
-/// 由 Wilson-Dirac 哈密頓量建構精確費米海投影子 C = P_- (2m × 2m)
+/// Build the exact Fermi-sea projector C = P_- from the Wilson-Dirac Hamiltonian (2m x 2m)
 fn build_fermi_projector(h: &[f64], dim: usize) -> (Vec<f64>, f64) {
     let (evals, evecs) = symmetric_eigen(h, dim, true);
     let min_abs_e = evals.iter().map(|v| v.abs()).fold(f64::INFINITY, f64::min);
@@ -517,7 +530,7 @@ fn build_fermi_projector(h: &[f64], dim: usize) -> (Vec<f64>, f64) {
     (c_mat, min_abs_e)
 }
 
-/// 由費米投影子 C (2m × 2m) 計算連續區間 [loc_s, loc_e) 之無抵銷精確 Peschel 熵（不除 2！）
+/// Cancellation-free exact Peschel entropy of the contiguous range [loc_s, loc_e) from the fermion projector C (2m x 2m); no division by 2
 fn wilson_interval_entropy(c_mat: &[f64], m: usize, loc_s: usize, loc_e: usize) -> f64 {
     let dim = 2 * m;
     let ns_sites = loc_e - loc_s;
@@ -558,7 +571,7 @@ fn wilson_interval_entropy(c_mat: &[f64], m: usize, loc_s: usize, loc_e: usize) 
     ent
 }
 
-/// 計算單一角動量通道 k 於一組 (n_A, n_B = n_A + gap_d) 上之 (1/2) 互資訊陣列
+/// Half mutual information (1/2) I_k for one angular-momentum channel k over a set of (n_A, n_B = n_A + gap_d)
 fn dirac_sector_half_mi(
     model: DiracModel,
     k_ang: usize,
@@ -599,7 +612,7 @@ fn dirac_sector_half_mi(
             }
         }
     } else {
-        // 大角動量局域化快速視窗（當 k/R >> 1，相關長度 ξ = R/k << 1，視窗寬度 14 格已達機器精度）
+        // Fast localised window at large angular momentum: when k/R >> 1 the correlation length xi = R/k << 1, and a 14-site window already reaches machine precision
         let half_w = 14usize;
         na_list
             .iter()
@@ -635,7 +648,7 @@ fn dirac_sector_half_mi(
     }
 }
 
-/// 多執行緒彙整 4D 無質量狄拉克費米子同心球半互資訊 F(R) = Σ_{k=1}^{k_max} 4k * (1/2) I_k(R_A, R_B)
+/// Multithreaded assembly of the 4D massless Dirac concentric-sphere half mutual information F(R) = Sum_{k=1}^{k_max} 4k * (1/2) I_k(R_A, R_B)
 fn compute_4d_dirac_mi(
     model: DiracModel,
     n_r: usize,
@@ -682,7 +695,7 @@ fn compute_4d_dirac_mi(
         }
     }
 
-    // 幾何平均半徑 R_eff = sqrt(R_A * R_B)（對齊 1+1D 精確 ln(sqrt(R_A R_B)/ε)）
+    // Geometric-mean radius R_eff = sqrt(R_A * R_B), matching the exact 1+1D ln(sqrt(R_A R_B)/epsilon)
     let rs: Vec<f64> = na_list
         .iter()
         .map(|&na| ((na as f64) * ((na + gap_d) as f64)).sqrt())
@@ -692,7 +705,7 @@ fn compute_4d_dirac_mi(
 }
 
 // =============================================================================
-// 第 3 節：4D 實標量場 (s = 0) 互資訊零偏誤對照組（與 Phase 7.1/8.2 同源 Srednicki 矩陣）
+// Section 3: 4D real scalar field (s = 0) mutual-information zero-bias control (same Srednicki matrix as Phase 7.1/8.2)
 // =============================================================================
 
 fn boson_interval_entropy(x_full: &[f64], p_full: &[f64], m: usize, loc_s: usize, loc_e: usize) -> f64 {
@@ -877,21 +890,21 @@ fn compute_4d_scalar_mi(
 }
 
 // =============================================================================
-// 第 4 節：主控流程與防自嗨動態裁決
+// Section 4: driver and dynamic verdict
 // =============================================================================
 
 fn main() {
     let t_start = Instant::now();
     println!("===========================================================================================");
-    println!("  E8 普朗克晶格：Phase 9A 模組 2b — 平直因果菱形 s = 1/2 狄拉克費米子對數異常 (-11/90)");
-    println!("  方法：同心球互資訊正則化 (1/2)I(R_A, R_B) ＋ 純實對稱 1D Wilson-Dirac ＋ 無抵銷 W_S 算法");
+    println!("  E8 Planck lattice: Phase 9A module 2b -- flat causal-diamond s = 1/2 Dirac fermion logarithmic anomaly (-11/90)");
+    println!("  Method: concentric-sphere mutual-information regulator (1/2)I(R_A, R_B) + purely real symmetric 1D Wilson-Dirac + cancellation-free W_S algorithm");
     println!("===========================================================================================\n");
 
     // -------------------------------------------------------------------------
-    // [自檢 0] 特徵求解器、純實對稱 Wilson-Dirac 哈密頓量與費米投影子 C^2 == C 把關
+    // [self-check 0] guard the eigensolver, the purely real symmetric Wilson-Dirac Hamiltonian and the fermion projector C^2 == C
     // -------------------------------------------------------------------------
     let eig_err = self_check_eigensolver();
-    assert!(eig_err < 1e-13, "Householder-QL 殘差過大: {:.3e}", eig_err);
+    assert!(eig_err < 1e-13, "Householder-QL residual too large: {:.3e}", eig_err);
 
     let h_chk = build_wilson_dirac_h(3, 1, 32, 1.0, -0.10);
     let dim_chk = 64;
@@ -909,23 +922,23 @@ fn main() {
     }
     assert!(sym_err == 0.0 && proj_err < 1e-13 && min_e_chk > 0.0);
     println!(
-        "[底座自檢] 特徵求解殘差 = {:.2e} | Wilson-Dirac 對稱誤 = {:.1e} | 費米投影子 ||C²-C|| = {:.2e} | 最小|E| = {:.4} [PASS]\n",
+        "[base self-check] eigen residual = {:.2e} | Wilson-Dirac symmetry error = {:.1e} | fermion projector ||C^2-C|| = {:.2e} | min |E| = {:.4} [PASS]\n",
         eig_err, sym_err, proj_err, min_e_chk
     );
 
     // -------------------------------------------------------------------------
-    // [Audit 6A] 1+1D 單通道互資訊基準（+1/6）：正面對照 Naive 2× 倍增 vs Wilson-Dirac 零倍增
+    // [Audit 6A] 1+1D single-channel mutual-information benchmark (+1/6): naive 2x doubling against Wilson-Dirac with no doubling
     // -------------------------------------------------------------------------
     let t_6a = Instant::now();
     println!("===========================================================================================");
-    println!("[Audit 6A] 1+1D 單通道互資訊基準檢驗（理論 c_log = +1/6 = +0.166667；採有限箱 CFT 弦長座標）");
+    println!("[Audit 6A] 1+1D single-channel mutual-information benchmark (theory c_log = +1/6 = +0.166667; finite-box CFT chord coordinate)");
     println!("===========================================================================================");
-    let n_r_1d = 160usize; // 偶數，確保 k = 0 嚴格無零模
+    let n_r_1d = 160usize; // even, so that k = 0 has strictly no zero mode
     let na_1d: Vec<usize> = vec![8, 10, 12, 14, 16, 18, 20, 22];
     let gap_1d = 2usize;
     let l_box_1d = n_r_1d as f64;
-    // 有限區間 [0, L] 精確 1+1D CFT 弦長：L_chord(R) = (L/π) sin(π R / L)
-    // 消除原始 ln(R) 擬合因 -π²R²/(3L²) ≈ -6.8% 造成的有限箱斜率壓低
+    // Exact 1+1D CFT chord length on the finite interval [0, L]: L_chord(R) = (L/pi) sin(pi R / L)
+    // removes the finite-box slope suppression a naive ln(R) fit suffers, of order -pi^2 R^2/(3L^2) ~ -6.8%
     let chord_1d = |r: f64| (l_box_1d / std::f64::consts::PI) * (std::f64::consts::PI * r / l_box_1d).sin();
     let rs_1d: Vec<f64> = na_1d
         .iter()
@@ -950,38 +963,38 @@ fn main() {
     let exact_1d = 1.0 / 6.0;
 
     println!("  --------------------------------------------------------------------------------------");
-    println!("  1+1D 單通道模型 (k=0, d=2)      | 實測 c_log   | 解析理論值   | 相對誤差  | 物理意義");
+    println!("  1+1D single channel (k=0, d=2)   | measured c_log | analytic      | rel. error | meaning");
     println!("  --------------------------------------------------------------------------------------");
     println!(
-        "  1D 實標量 (ℓ=0 控制組)          | {:>+12.6} | {:>+12.6} | {:>+8.3}% | c = 1 基準",
+        "  1D real scalar (l=0 control)    | {:>+12.6} | {:>+12.6} | {:>+8.3}% | c = 1 baseline",
         f_1d_sc[0], exact_1d, 100.0 * (f_1d_sc[0] - exact_1d) / exact_1d
     );
     println!(
-        "  Naive 狄拉克 (未除 2，照妖鏡)   | {:>+12.6} | {:>+12.6} | {:>+8.3}% | 精確 2× 徑向倍增!",
+        "  naive Dirac (not halved)        | {:>+12.6} | {:>+12.6} | {:>+8.3}% | exact 2x radial doubling!",
         f_1d_nr[0], 2.0 * exact_1d, 100.0 * (f_1d_nr[0] - 2.0 * exact_1d) / (2.0 * exact_1d)
     );
     println!(
-        "  Model A: Naive 狄拉克 (/2)      | {:>+12.6} | {:>+12.6} | {:>+8.3}% | Casini-Huerta 法",
+        "  Model A: naive Dirac (/2)       | {:>+12.6} | {:>+12.6} | {:>+8.3}% | Casini-Huerta route",
         f_1d_np[0], exact_1d, 100.0 * (f_1d_np[0] - exact_1d) / exact_1d
     );
     println!(
-        "  Model B: Wilson-Dirac (無 /2!)  | {:>+12.6} | {:>+12.6} | {:>+8.3}% | 零倍增單一費米子!",
+        "  Model B: Wilson-Dirac (no /2)   | {:>+12.6} | {:>+12.6} | {:>+8.3}% | no doubling, one fermion",
         f_1d_ws[0], exact_1d, 100.0 * (f_1d_ws[0] - exact_1d) / exact_1d
     );
     println!(
-        "  Model C: E8軟化Wilson (γ=-.10)  | {:>+12.6} | {:>+12.6} | {:>+8.3}% | E8 色散免疫!",
+        "  Model C: E8-softened Wilson     | {:>+12.6} | {:>+12.6} | {:>+8.3}% | immune to E8 dispersion",
         f_1d_e8[0], exact_1d, 100.0 * (f_1d_e8[0] - exact_1d) / exact_1d
     );
-    println!("  [Audit 6A 耗時] {:.2} s\n", t_6a.elapsed().as_secs_f64());
+    println!("  [Audit 6A time] {:.2} s\n", t_6a.elapsed().as_secs_f64());
 
     // -------------------------------------------------------------------------
-    // [Audit 6B] 負面控制實證：為何單球徑向和發散 vs 互資訊極速收斂 (R = 16)
+    // [Audit 6B] negative control: why the single-sphere radial sum diverges while the mutual information converges fast (R = 16)
     // -------------------------------------------------------------------------
     println!("===========================================================================================");
-    println!("[Audit 6B] 大角動量標度對照 (R ≈ 16)：單球徑向和 4k·S_k 發散 vs 互資訊 4k·(1/2)I_k 收斂");
+    println!("[Audit 6B] Large-angular-momentum scaling (R ~ 16): single-sphere 4k S_k diverges, mutual information 4k (1/2) I_k converges");
     println!("===========================================================================================");
     println!("  ------------------------------------------------------------------------------------------");
-    println!("  角動量 k | 單球 4k·S_k (Wilson) | k·(4k·S_k) [應發散!] | 互資訊 4k·½I_k (d=2) | 衰減冪次");
+    println!("  k        | single sphere 4k S_k | k (4k S_k) [diverges] | MI 4k (1/2) I_k (d=2) | decay power");
     println!("  ------------------------------------------------------------------------------------------");
     let mut prev_mi = 0.0_f64;
     let mut prev_k = 0.0_f64;
@@ -1010,14 +1023,14 @@ fn main() {
         prev_mi = mi_4k;
         prev_k = k_test as f64;
     }
-    println!("  => 實證坐實：單球 k·(4k·S_k) 隨 k 遞增（∝ ln k ⇒ 級數對數發散），互資訊則以 ~k^-5 急速收斂！\n");
+    println!("  => Confirmed: the single sphere k (4k S_k) grows with k (proportional to ln k, so the series diverges logarithmically), while the mutual information converges as ~k^-5.\n");
 
     // -------------------------------------------------------------------------
-    // [Audit 6C & 6D] 4D 主戰場：標量 -1/90 對照 ＋ 狄拉克 -11/90 三模型與空隙不變性實測
+    // [Audit 6C and 6D] main 4D run: scalar -1/90 control plus the three Dirac models and gap invariance
     // -------------------------------------------------------------------------
     let t_main = Instant::now();
     println!("===========================================================================================");
-    println!("[Audit 6C & 6D] 4D 平直因果菱形同心球互資訊主戰場 (N_r = 160, n_A ∈ [7..21], k_max = 420)");
+    println!("[Audit 6C and 6D] 4D flat causal-diamond concentric-sphere mutual information (N_r = 160, n_A in [7..21], k_max = 420)");
     println!("===========================================================================================");
 
     let n_r = 160usize;
@@ -1025,23 +1038,23 @@ fn main() {
     let k_full_limit = 85usize;
     let k_max = 420usize;
 
-    // 視窗銜接精度自檢 (k = k_full_limit = 85 處：全 N_r = 160 vs 局域視窗 half_w = 14)
+    // Window-handover accuracy check at k = k_full_limit = 85: full N_r = 160 against a local window half_w = 14
     let mi_full_edge = dirac_sector_half_mi(DiracModel::WilsonStd, k_full_limit, n_r, &na_list, 2, k_full_limit);
     let mi_win_edge = dirac_sector_half_mi(DiracModel::WilsonStd, k_full_limit, n_r, &na_list, 2, k_full_limit - 1);
     let win_match_ratio = mi_full_edge[na_list.len() - 1] / mi_win_edge[na_list.len() - 1].max(1e-30);
     println!(
-        "  [視窗銜接自檢] k = {} 處 全矩陣(N_r=160) / 局域視窗(half_w=14) 比值 = {:.9} (目標 1.000000000)",
+        "  [window handover] at k = {} full matrix (N_r=160) / local window (half_w=14) ratio = {:.9} (target 1.000000000)",
         k_full_limit, win_match_ratio
     );
-    assert!((win_match_ratio - 1.0).abs() < 1e-6, "大角動量視窗銜接誤差過大!");
+    assert!((win_match_ratio - 1.0).abs() < 1e-6, "large-angular-momentum window handover error too large!");
 
-    // 1) 4D 實標量零偏誤對照組 (d = 2；改用 N_r = 220 與 n_A ∈ [9..23] 降低 1/90 有限箱與有限空隙偏差)
+    // 1) 4D real scalar zero-bias control (d = 2; N_r = 220 and n_A in [9..23] reduce the finite-box and finite-gap bias on 1/90)
     let na_list_sc: Vec<usize> = vec![9, 11, 13, 15, 17, 19, 21, 23];
     let (_f_sc, fit_sc) = compute_4d_scalar_mi(220, &na_list_sc, 2, 75, 360);
     let exact_s0 = -1.0 / 90.0;
     let err_s0_pct = 100.0 * (fit_sc[1] - exact_s0) / exact_s0.abs();
 
-    // 2) 4D 狄拉克費米子三模型 (d = 2, 3, 4 完整收斂序列＋跨空隙不變性檢定)
+    // 2) 4D Dirac fermion, three models (d = 2, 3, 4 full convergence sequence plus a cross-gap invariance test)
     let (_f_a2, fit_a2, tail_a2) = compute_4d_dirac_mi(DiracModel::NaiveDiv2, n_r, &na_list, 2, k_full_limit, k_max);
     let (_f_b2, fit_b2, tail_b2) = compute_4d_dirac_mi(DiracModel::WilsonStd, n_r, &na_list, 2, k_full_limit, k_max);
     let (_f_c2, fit_c2, tail_c2) = compute_4d_dirac_mi(DiracModel::WilsonE8Soft, n_r, &na_list, 2, k_full_limit, k_max);
@@ -1054,20 +1067,20 @@ fn main() {
     let exact_weyl = -11.0 / 180.0;
 
     println!("\n  -----------------------------------------------------------------------------------------------------------");
-    println!("  4D 量子場與離散模型 (空隙 d)       | 非普適面積 c_2 | 實測 γ_log   | 理論 γ_log   | 相對誤差  | 末項 4k·½I");
+    println!("  4D field and discretisation (gap d) | non-univ. c_2 | measured gamma_log | theory gamma_log | rel. error | tail 4k(1/2)I");
     println!("  -----------------------------------------------------------------------------------------------------------");
     println!(
-        "  [對照] s=0 實標量 (d=2, Nr=220)    | {:>14.6} | {:>+12.6} | {:>+12.6} | {:>+8.2}% |    ---",
+        "  [control] s=0 real scalar (d=2)  | {:>14.6} | {:>+12.6} | {:>+12.6} | {:>+8.2}% |    ---",
         fit_sc[0], fit_sc[1], exact_s0, err_s0_pct
     );
     for (name, fit, lt) in [
-        ("Model A: Naive中央差分 (/2, d=2)", fit_a2, tail_a2),
-        ("Model B: Wilson-Dirac (無/2, d=2)", fit_b2, tail_b2),
-        ("Model C: E8軟化 (d=2, 2-hop橋接!)", fit_c2, tail_c2),
-        ("Model B: Wilson-Dirac (無/2, d=3)", fit_b3, tail_b3),
-        ("Model C: E8軟化Wilson (γ=-.1, d=3)", fit_c3, tail_c3),
-        ("Model B: Wilson-Dirac (無/2, d=4)", fit_b4, tail_b4),
-        ("Model C: E8軟化Wilson (γ=-.1, d=4)", fit_c4, tail_c4),
+        ("Model A: naive central (/2, d=2)", fit_a2, tail_a2),
+        ("Model B: Wilson-Dirac (no /2, d=2)", fit_b2, tail_b2),
+        ("Model C: E8-softened (d=2, 2-hop bridge)", fit_c2, tail_c2),
+        ("Model B: Wilson-Dirac (no /2, d=3)", fit_b3, tail_b3),
+        ("Model C: E8-softened Wilson (gamma=-.1, d=3)", fit_c3, tail_c3),
+        ("Model B: Wilson-Dirac (no /2, d=4)", fit_b4, tail_b4),
+        ("Model C: E8-softened Wilson (gamma=-.1, d=4)", fit_c4, tail_c4),
     ] {
         let err_pct = 100.0 * (fit[1] - exact_dirac) / exact_dirac.abs();
         println!(
@@ -1077,54 +1090,54 @@ fn main() {
     }
     println!("  -----------------------------------------------------------------------------------------------------------");
 
-    // 於滿足 3-hop 跨隙隔離之正統空隙 d = 4 執行 E8 紫外免疫比對（Model C 含次近鄰跳躍 r_hop = 2，需 d >= 4 才達 3-hop）
+    // Run the E8 ultraviolet-immunity comparison at the proper gap d = 4, which satisfies 3-hop cross-gap isolation (Model C has a next-nearest hop r_hop = 2, so d >= 4 is needed for 3 hops)
     let c2_shift_d4 = 100.0 * (fit_c4[0] - fit_b4[0]) / fit_b4[0];
     let g_diff_e8_d4 = 100.0 * (fit_c4[1] - fit_b4[1]).abs() / exact_dirac.abs();
     let g_diff_gap = 100.0 * (fit_b4[1] - fit_b2[1]).abs() / exact_dirac.abs();
     let c2_shift_gap = 100.0 * (fit_b4[0] - fit_b2[0]) / fit_b2[0];
     let weyl_meas = 0.5 * fit_c4[1];
 
-    println!("  [非普適 vs 普適分離檢驗]");
-    println!("    1. 開啟 E8 紫外色散 (γ = -0.10, d=4)：面積係數 c_2 變動 {:+.2}%，但 γ_log 僅差 {:.3}%（嚴格免疫!）", c2_shift_d4, g_diff_e8_d4);
-    println!("    2. 切換空隙厚度 (Model B, d=2 -> 4) ：面積係數 c_2 劇變 {:+.2}%（∝ 1/d²），但 γ_log 僅變 {:.3}%（空隙不變!）", c2_shift_gap, g_diff_gap);
-    println!("    3. Model C 跨空隙收斂 (r_hop=2 驗證)：d=2 ({:+.2}%, 2-hop) -> d=3 ({:+.2}%) -> d=4 ({:+.2}%, 3-hop 達標!)",
+    println!("  [non-universal versus universal separation]");
+    println!("    1. E8 UV dispersion on (gamma = -0.10, d=4): the area coefficient c_2 moves {:+.2}% but gamma_log differs by only {:.3}% (strictly immune)", c2_shift_d4, g_diff_e8_d4);
+    println!("    2. Gap thickness changed (Model B, d=2 to 4): c_2 shifts by {:+.2}% (proportional to 1/d^2) but gamma_log moves only {:.3}% (gap-invariant)", c2_shift_gap, g_diff_gap);
+    println!("    3. Model C cross-gap convergence (r_hop=2): d=2 ({:+.2}%, 2-hop) -> d=3 ({:+.2}%) -> d=4 ({:+.2}%, 3-hop satisfied)",
         100.0 * (fit_c2[1] - exact_dirac) / exact_dirac.abs(),
         100.0 * (fit_c3[1] - exact_dirac) / exact_dirac.abs(),
         100.0 * (fit_c4[1] - exact_dirac) / exact_dirac.abs()
     );
     println!(
-        "    4. 單手性外爾費米子 (E_perp 領域壁) ：實測 γ_log^(Weyl) = {:+.6}（理論 -11/180 = {:+.6}，誤差 {:+.2}%）",
+        "    4. Single-chirality Weyl fermion (E_perp domain wall): measured gamma_log^(Weyl) = {:+.6} (theory -11/180 = {:+.6}, error {:+.2}%)",
         weyl_meas, exact_weyl, 100.0 * (weyl_meas - exact_weyl) / exact_weyl.abs()
     );
-    println!("  [Audit 6C & 6D 耗時] {:.2} s\n", t_main.elapsed().as_secs_f64());
+    println!("  [Audit 6C and 6D time] {:.2} s\n", t_main.elapsed().as_secs_f64());
 
     // -------------------------------------------------------------------------
-    // [Audit 6E] 全四自旋終極橋接總表：平直因果菱形 (R) vs 彎曲 4D 史瓦西黑洞 (A_H)
+    // [Audit 6E] final four-spin bridge table: flat causal diamond (R) against the curved 4D Schwarzschild black hole (A_H)
     // -------------------------------------------------------------------------
     println!("===========================================================================================");
-    println!("[Audit 6E] 全四自旋終極對照表：平直因果菱形 (S ~ γ_log ln R) vs 彎曲史瓦西黑洞 (ΔS / ln A_H)");
+    println!("[Audit 6E] Final four-spin comparison: flat causal diamond (S ~ gamma_log ln R) against the curved Schwarzschild black hole (DeltaS / ln A_H)");
     println!("===========================================================================================");
     println!("  ----------------------------------------------------------------------------------------------------");
-    println!("  自旋通道         | 平直因果菱形理論 | 本專案顯式實測       | 彎曲史瓦西理論 (Sen) | Phase 8.2 m4 實測");
+    println!("  spin channel     | flat diamond theory | this engine, measured | curved Schwarzschild (Sen) | Phase 8.2 m4 measured");
     println!("  ----------------------------------------------------------------------------------------------------");
     println!(
-        "  s = 0   實標量   |  -1/90 (-0.0111) | {:>+8.6} (本檔 MI)   |  +1/90  (+0.0111)   | +0.011069 (-0.38%)",
+        "  s = 0   scalar   |  -1/90 (-0.0111) | {:>+8.6} (this MI)     |  +1/90  (+0.0111)   | +0.011069 (-0.38%)",
         fit_sc[1]
     );
     println!(
-        "  s = 1/2 狄拉克   | -11/90 (-0.1222) | {:>+8.6} (本檔 E8d4) |  +7/180 (+0.0389)   | +0.039046 (+0.41%)",
+        "  s = 1/2 Dirac    | -11/90 (-0.1222) | {:>+8.6} (E8d4 here)   |  +7/180 (+0.0389)   | +0.039046 (+0.41%)",
         fit_c4[1]
     );
     println!(
-        "  s = 1/2 單外爾   | -11/180(-0.0611) | {:>+8.6} (本檔 E8d4) |  +7/360 (+0.0194)   | +0.019523 (+0.41%)",
+        "  s = 1/2 Weyl     | -11/180(-0.0611) | {:>+8.6} (E8d4 here)   |  +7/360 (+0.0194)   | +0.019523 (+0.41%)",
         weyl_meas
     );
-    println!("  s = 1   麥克斯韋 | -31/45 (-0.6889) | -0.687741 (8.2 m3)   | -13/90  (-0.1444)   | -0.144498 (-0.04%)");
-    println!("  s = 2   純重力子 | -61/45 (-1.3556) | -1.350896 (8.2 m3)   | +106/45 (+2.3556)   | +2.353797 (-0.08%)");
+    println!("  s = 1   Maxwell  | -31/45 (-0.6889) | -0.687741 (8.2 m3)     | -13/90  (-0.1444)   | -0.144498 (-0.04%)");
+    println!("  s = 2   graviton | -61/45 (-1.3556) | -1.350896 (8.2 m3)     | +106/45 (+2.3556)   | +2.353797 (-0.08%)");
     println!("  ----------------------------------------------------------------------------------------------------");
 
     // -------------------------------------------------------------------------
-    // 動態數據驅動最終裁決（門檻不放寬，僅排除已知不滿足 3-hop 隔離的 d=2 NNN 反例）
+    // Data-driven final verdict. Thresholds are never loosened; the only exclusion is the known d = 2 next-nearest-neighbour counter-example that fails 3-hop isolation.
     // -------------------------------------------------------------------------
     let ok_1d = ((f_1d_ws[0] - exact_1d).abs() / exact_1d) < 0.02
         && ((f_1d_np[0] - exact_1d).abs() / exact_1d) < 0.02
@@ -1138,32 +1151,32 @@ fn main() {
     let ok_immune = g_diff_e8_d4 < 1.0 && c2_shift_d4.abs() > 1.0 && g_diff_gap < 2.0;
 
     println!("\n===========================================================================================");
-    println!("[Phase 9A 模組 2b 動態數據裁決] 總耗時 {:.2} s", t_start.elapsed().as_secs_f64());
+    println!("[Phase 9A module 2b data-driven verdict] total time {:.2} s", t_start.elapsed().as_secs_f64());
     println!(
-        "  1) [Audit 6A] 1+1D 單通道 +1/6（Naive 2× 倍增 vs Wilson-Dirac 零倍增）：{}",
+        "  1) [Audit 6A] 1+1D single channel +1/6 (naive 2x doubling against Wilson-Dirac no doubling): {}",
         if ok_1d { "PASS" } else { "FAIL" }
     );
     println!(
-        "  2) [Audit 6C] 4D 實標量互資訊零偏誤對照 (-1/90，誤差 {:+.2}%)：{}",
+        "  2) [Audit 6C] 4D real scalar mutual-information zero-bias control (-1/90, error {:+.2}%): {}",
         err_s0_pct,
         if ok_s0 { "PASS" } else { "FAIL" }
     );
     println!(
-        "  3) [Audit 6D] 4D 狄拉克六組跨模型／跨空隙最大誤差 = {:.2}% (門檻 < 3.5%)：{}",
+        "  3) [Audit 6D] largest error over the six 4D Dirac cross-model and cross-gap runs = {:.2}% (threshold < 3.5%): {}",
         max_dirac_err,
         if ok_dirac { "PASS" } else { "FAIL" }
     );
     println!(
-        "  4) [E8 免疫] d=4 面積 c_2 變動 {:+.2}% / γ_log 僅差 {:.3}%，空隙差 {:.3}%：{}",
+        "  4) [E8 immunity] at d=4 the area c_2 moves {:+.2}% while gamma_log differs by {:.3}%, gap difference {:.3}%: {}",
         c2_shift_d4,
         g_diff_e8_d4,
         g_diff_gap,
         if ok_immune { "PASS" } else { "FAIL" }
     );
     if ok_1d && ok_s0 && ok_dirac && ok_immune {
-        println!("  => 總裁決：PASS — 全四自旋平直因果菱形 (-1/90, -11/90, -31/45, -61/45) 正式全線封頂！");
+        println!("  => Verdict: PASS -- all four spin channels on the flat causal diamond (-1/90, -11/90, -31/45, -61/45) are closed.");
     } else {
-        println!("  => 總裁決：PARTIAL / CHECK — 請檢視上方未達標細項並擴增 N_r 或調整視窗範圍。");
+        println!("  => Verdict: PARTIAL / CHECK -- inspect the unmet items above and enlarge N_r or widen the window.");
     }
     println!("===========================================================================================");
 }

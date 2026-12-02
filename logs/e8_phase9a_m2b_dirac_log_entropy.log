@@ -1,77 +1,77 @@
 ===========================================================================================
-  E8 普朗克晶格：Phase 9A 模組 2b — 平直因果菱形 s = 1/2 狄拉克費米子對數異常 (-11/90)
-  方法：同心球互資訊正則化 (1/2)I(R_A, R_B) ＋ 純實對稱 1D Wilson-Dirac ＋ 無抵銷 W_S 算法
+  E8 Planck lattice: Phase 9A module 2b -- flat causal-diamond s = 1/2 Dirac fermion logarithmic anomaly (-11/90)
+  Method: concentric-sphere mutual-information regulator (1/2)I(R_A, R_B) + purely real symmetric 1D Wilson-Dirac + cancellation-free W_S algorithm
 ===========================================================================================
 
-[底座自檢] 特徵求解殘差 = 7.33e-15 | Wilson-Dirac 對稱誤 = 0.0e0 | 費米投影子 ||C²-C|| = 2.00e-15 | 最小|E| = 0.1356 [PASS]
+[base self-check] eigen residual = 7.33e-15 | Wilson-Dirac symmetry error = 0.0e0 | fermion projector ||C^2-C|| = 2.00e-15 | min |E| = 0.1356 [PASS]
 
 ===========================================================================================
-[Audit 6A] 1+1D 單通道互資訊基準檢驗（理論 c_log = +1/6 = +0.166667；採有限箱 CFT 弦長座標）
+[Audit 6A] 1+1D single-channel mutual-information benchmark (theory c_log = +1/6 = +0.166667; finite-box CFT chord coordinate)
 ===========================================================================================
   --------------------------------------------------------------------------------------
-  1+1D 單通道模型 (k=0, d=2)      | 實測 c_log   | 解析理論值   | 相對誤差  | 物理意義
+  1+1D single channel (k=0, d=2)   | measured c_log | analytic      | rel. error | meaning
   --------------------------------------------------------------------------------------
-  1D 實標量 (ℓ=0 控制組)          |    +0.107520 |    +0.166667 |  -35.488% | c = 1 基準
-  Naive 狄拉克 (未除 2，照妖鏡)   |    +0.327403 |    +0.333333 |   -1.779% | 精確 2× 徑向倍增!
-  Model A: Naive 狄拉克 (/2)      |    +0.163702 |    +0.166667 |   -1.779% | Casini-Huerta 法
-  Model B: Wilson-Dirac (無 /2!)  |    +0.165126 |    +0.166667 |   -0.924% | 零倍增單一費米子!
-  Model C: E8軟化Wilson (γ=-.10)  |    +0.165633 |    +0.166667 |   -0.620% | E8 色散免疫!
-  [Audit 6A 耗時] 0.22 s
+  1D real scalar (l=0 control)    |    +0.107520 |    +0.166667 |  -35.488% | c = 1 baseline
+  naive Dirac (not halved)        |    +0.327403 |    +0.333333 |   -1.779% | exact 2x radial doubling!
+  Model A: naive Dirac (/2)       |    +0.163702 |    +0.166667 |   -1.779% | Casini-Huerta route
+  Model B: Wilson-Dirac (no /2)   |    +0.165126 |    +0.166667 |   -0.924% | no doubling, one fermion
+  Model C: E8-softened Wilson     |    +0.165633 |    +0.166667 |   -0.620% | immune to E8 dispersion
+  [Audit 6A time] 0.21 s
 
 ===========================================================================================
-[Audit 6B] 大角動量標度對照 (R ≈ 16)：單球徑向和 4k·S_k 發散 vs 互資訊 4k·(1/2)I_k 收斂
+[Audit 6B] Large-angular-momentum scaling (R ~ 16): single-sphere 4k S_k diverges, mutual information 4k (1/2) I_k converges
 ===========================================================================================
   ------------------------------------------------------------------------------------------
-  角動量 k | 單球 4k·S_k (Wilson) | k·(4k·S_k) [應發散!] | 互資訊 4k·½I_k (d=2) | 衰減冪次
+  k        | single sphere 4k S_k | k (4k S_k) [diverges] | MI 4k (1/2) I_k (d=2) | decay power
   ------------------------------------------------------------------------------------------
         20 |           2.016265e1 |             403.2531 |          4.071378e-2 |   ---  
         40 |           1.993744e1 |             797.4976 |          1.076239e-3 | k^-5.24
         80 |           1.512583e1 |            1210.0662 |          7.155796e-6 | k^-7.23
        160 |           9.826879e0 |            1572.3006 |          2.377845e-8 | k^-8.23
-  => 實證坐實：單球 k·(4k·S_k) 隨 k 遞增（∝ ln k ⇒ 級數對數發散），互資訊則以 ~k^-5 急速收斂！
+  => Confirmed: the single sphere k (4k S_k) grows with k (proportional to ln k, so the series diverges logarithmically), while the mutual information converges as ~k^-5.
 
 ===========================================================================================
-[Audit 6C & 6D] 4D 平直因果菱形同心球互資訊主戰場 (N_r = 160, n_A ∈ [7..21], k_max = 420)
+[Audit 6C and 6D] 4D flat causal-diamond concentric-sphere mutual information (N_r = 160, n_A in [7..21], k_max = 420)
 ===========================================================================================
-  [視窗銜接自檢] k = 85 處 全矩陣(N_r=160) / 局域視窗(half_w=14) 比值 = 1.000000000 (目標 1.000000000)
+  [window handover] at k = 85 full matrix (N_r=160) / local window (half_w=14) ratio = 1.000000000 (target 1.000000000)
 
   -----------------------------------------------------------------------------------------------------------
-  4D 量子場與離散模型 (空隙 d)       | 非普適面積 c_2 | 實測 γ_log   | 理論 γ_log   | 相對誤差  | 末項 4k·½I
+  4D field and discretisation (gap d) | non-univ. c_2 | measured gamma_log | theory gamma_log | rel. error | tail 4k(1/2)I
   -----------------------------------------------------------------------------------------------------------
-  [對照] s=0 實標量 (d=2, Nr=220)    |       0.009011 |    -0.010141 |    -0.011111 |    +8.74% |    ---
-  Model A: Naive中央差分 (/2, d=2)       |       0.034909 |    -0.122530 |    -0.122222 |    -0.25% |    4.46e-7
-  Model B: Wilson-Dirac (無/2, d=2)   |       0.033972 |    -0.122623 |    -0.122222 |    -0.33% |   1.27e-10
-  Model C: E8軟化 (d=2, 2-hop橋接!)      |       0.037244 |    +1.532412 |    -0.122222 | +1353.79% |    5.02e-3
-  Model B: Wilson-Dirac (無/2, d=3)   |       0.015053 |    -0.122424 |    -0.122222 |    -0.16% |   4.37e-15
-  Model C: E8軟化Wilson (γ=-.1, d=3)   |       0.014802 |    -0.120885 |    -0.122222 |    +1.09% |    4.42e-6
-  Model B: Wilson-Dirac (無/2, d=4)   |       0.008460 |    -0.122077 |    -0.122222 |    +0.12% |     0.00e0
-  Model C: E8軟化Wilson (γ=-.1, d=4)   |       0.008362 |    -0.121907 |    -0.122222 |    +0.26% |    4.72e-9
+  [control] s=0 real scalar (d=2)  |       0.009011 |    -0.010141 |    -0.011111 |    +8.74% |    ---
+  Model A: naive central (/2, d=2)   |       0.034909 |    -0.122530 |    -0.122222 |    -0.25% |    4.46e-7
+  Model B: Wilson-Dirac (no /2, d=2) |       0.033972 |    -0.122623 |    -0.122222 |    -0.33% |   1.27e-10
+  Model C: E8-softened (d=2, 2-hop bridge) |       0.037244 |    +1.532412 |    -0.122222 | +1353.79% |    5.02e-3
+  Model B: Wilson-Dirac (no /2, d=3) |       0.015053 |    -0.122424 |    -0.122222 |    -0.16% |   4.37e-15
+  Model C: E8-softened Wilson (gamma=-.1, d=3) |       0.014802 |    -0.120885 |    -0.122222 |    +1.09% |    4.42e-6
+  Model B: Wilson-Dirac (no /2, d=4) |       0.008460 |    -0.122077 |    -0.122222 |    +0.12% |     0.00e0
+  Model C: E8-softened Wilson (gamma=-.1, d=4) |       0.008362 |    -0.121907 |    -0.122222 |    +0.26% |    4.72e-9
   -----------------------------------------------------------------------------------------------------------
-  [非普適 vs 普適分離檢驗]
-    1. 開啟 E8 紫外色散 (γ = -0.10, d=4)：面積係數 c_2 變動 -1.16%，但 γ_log 僅差 0.139%（嚴格免疫!）
-    2. 切換空隙厚度 (Model B, d=2 -> 4) ：面積係數 c_2 劇變 -75.10%（∝ 1/d²），但 γ_log 僅變 0.447%（空隙不變!）
-    3. Model C 跨空隙收斂 (r_hop=2 驗證)：d=2 (+1353.79%, 2-hop) -> d=3 (+1.09%) -> d=4 (+0.26%, 3-hop 達標!)
-    4. 單手性外爾費米子 (E_perp 領域壁) ：實測 γ_log^(Weyl) = -0.060953（理論 -11/180 = -0.061111，誤差 +0.26%）
-  [Audit 6C & 6D 耗時] 11.52 s
+  [non-universal versus universal separation]
+    1. E8 UV dispersion on (gamma = -0.10, d=4): the area coefficient c_2 moves -1.16% but gamma_log differs by only 0.139% (strictly immune)
+    2. Gap thickness changed (Model B, d=2 to 4): c_2 shifts by -75.10% (proportional to 1/d^2) but gamma_log moves only 0.447% (gap-invariant)
+    3. Model C cross-gap convergence (r_hop=2): d=2 (+1353.79%, 2-hop) -> d=3 (+1.09%) -> d=4 (+0.26%, 3-hop satisfied)
+    4. Single-chirality Weyl fermion (E_perp domain wall): measured gamma_log^(Weyl) = -0.060953 (theory -11/180 = -0.061111, error +0.26%)
+  [Audit 6C and 6D time] 20.24 s
 
 ===========================================================================================
-[Audit 6E] 全四自旋終極對照表：平直因果菱形 (S ~ γ_log ln R) vs 彎曲史瓦西黑洞 (ΔS / ln A_H)
+[Audit 6E] Final four-spin comparison: flat causal diamond (S ~ gamma_log ln R) against the curved Schwarzschild black hole (DeltaS / ln A_H)
 ===========================================================================================
   ----------------------------------------------------------------------------------------------------
-  自旋通道         | 平直因果菱形理論 | 本專案顯式實測       | 彎曲史瓦西理論 (Sen) | Phase 8.2 m4 實測
+  spin channel     | flat diamond theory | this engine, measured | curved Schwarzschild (Sen) | Phase 8.2 m4 measured
   ----------------------------------------------------------------------------------------------------
-  s = 0   實標量   |  -1/90 (-0.0111) | -0.010141 (本檔 MI)   |  +1/90  (+0.0111)   | +0.011069 (-0.38%)
-  s = 1/2 狄拉克   | -11/90 (-0.1222) | -0.121907 (本檔 E8d4) |  +7/180 (+0.0389)   | +0.039046 (+0.41%)
-  s = 1/2 單外爾   | -11/180(-0.0611) | -0.060953 (本檔 E8d4) |  +7/360 (+0.0194)   | +0.019523 (+0.41%)
-  s = 1   麥克斯韋 | -31/45 (-0.6889) | -0.687741 (8.2 m3)   | -13/90  (-0.1444)   | -0.144498 (-0.04%)
-  s = 2   純重力子 | -61/45 (-1.3556) | -1.350896 (8.2 m3)   | +106/45 (+2.3556)   | +2.353797 (-0.08%)
+  s = 0   scalar   |  -1/90 (-0.0111) | -0.010141 (this MI)     |  +1/90  (+0.0111)   | +0.011069 (-0.38%)
+  s = 1/2 Dirac    | -11/90 (-0.1222) | -0.121907 (E8d4 here)   |  +7/180 (+0.0389)   | +0.039046 (+0.41%)
+  s = 1/2 Weyl     | -11/180(-0.0611) | -0.060953 (E8d4 here)   |  +7/360 (+0.0194)   | +0.019523 (+0.41%)
+  s = 1   Maxwell  | -31/45 (-0.6889) | -0.687741 (8.2 m3)     | -13/90  (-0.1444)   | -0.144498 (-0.04%)
+  s = 2   graviton | -61/45 (-1.3556) | -1.350896 (8.2 m3)     | +106/45 (+2.3556)   | +2.353797 (-0.08%)
   ----------------------------------------------------------------------------------------------------
 
 ===========================================================================================
-[Phase 9A 模組 2b 動態數據裁決] 總耗時 11.77 s
-  1) [Audit 6A] 1+1D 單通道 +1/6（Naive 2× 倍增 vs Wilson-Dirac 零倍增）：PASS
-  2) [Audit 6C] 4D 實標量互資訊零偏誤對照 (-1/90，誤差 +8.74%)：PASS
-  3) [Audit 6D] 4D 狄拉克六組跨模型／跨空隙最大誤差 = 1.09% (門檻 < 3.5%)：PASS
-  4) [E8 免疫] d=4 面積 c_2 變動 -1.16% / γ_log 僅差 0.139%，空隙差 0.447%：PASS
-  => 總裁決：PASS — 全四自旋平直因果菱形 (-1/90, -11/90, -31/45, -61/45) 正式全線封頂！
+[Phase 9A module 2b data-driven verdict] total time 20.49 s
+  1) [Audit 6A] 1+1D single channel +1/6 (naive 2x doubling against Wilson-Dirac no doubling): PASS
+  2) [Audit 6C] 4D real scalar mutual-information zero-bias control (-1/90, error +8.74%): PASS
+  3) [Audit 6D] largest error over the six 4D Dirac cross-model and cross-gap runs = 1.09% (threshold < 3.5%): PASS
+  4) [E8 immunity] at d=4 the area c_2 moves -1.16% while gamma_log differs by 0.139%, gap difference 0.447%: PASS
+  => Verdict: PASS -- all four spin channels on the flat causal diamond (-1/90, -11/90, -31/45, -61/45) are closed.
 ===========================================================================================

@@ -1,47 +1,47 @@
 =================================================================================================
-  E8 普朗克晶格湧現宇宙：Phase 8.2 [模組 3] — 多自旋顯式微觀態對數異常與 κ_SM = 3.41 ℓ_P 複核
-  防自嗨邊界：本模組驗證平直因果菱形 (-1/90, -16/45, -31/45, -61/45)；+106/45 留待模組 4 彎曲史瓦西！
+  E8 Planck lattice emergent universe: Phase 8.2 [module 3] -- multi-spin explicit-microstate logarithmic anomalies and the kappa_SM = 3.41 l_P cross-check
+  Scope: this module verifies the flat causal diamond (-1/90, -16/45, -31/45, -61/45); the +106/45 case belongs to module 4 on curved Schwarzschild
 =================================================================================================
 
-[底座把關] Householder-QL 殘差 = 6.44e-15 (< 1e-12) | 廣義熱核 E_1(x) 級數殘差 = 5.57e-15 (< 1e-14)
+[base gate] Householder-QL residual = 6.44e-15 (< 1e-12) | generalised heat-kernel E_1(x) series residual = 5.57e-15 (< 1e-14)
 
 =================================================================================================
-[Audit 3A] 平直因果菱形多自旋顯式微觀態對數異常 (N_r=180, ℓ_max=1800 + 精確解析尾項至 200,000)
+[Audit 3A] Multi-spin explicit-microstate logarithmic anomalies on the flat causal diamond (N_r = 180, l_max = 1800 plus the analytic tail to 200,000)
 =================================================================================================
-  [微擾尾項精度] ℓ=1800 處精確矩陣 / 解析微擾比 = 1.000000 | 面積係數 E8 相對標準變化 = -40.4%
+  [perturbative tail accuracy] exact matrix over analytic perturbation at l = 1800 is 1.000000 | E8 area coefficient change against standard -40.4%
   -------------------------------------------------------------------------------------------------------------
-  自旋通道 (平直 S² 球面)        | 理論值       | 標準晶格實測 |  E8 軟化實測 | 標準誤差% |  E8 誤差% | 雙模型差%
+  spin channel (flat S^2)   | theory     | standard lattice | E8 softened | std error % | E8 error % | model difference %
   -------------------------------------------------------------------------------------------------------------
-  單模 ℓ=0 (對標 +1/6)               |    +0.166667 |    +0.166728 |    +0.166727 |    +0.04% |    +0.04% |    0.001%
-  單模 ℓ=1 每 m 態 (+1/6)            |    +0.166667 |    +0.166254 |    +0.166081 |    -0.25% |    -0.35% |    0.104%
-  自旋-0 實標量 (-1/90)               |    -0.011111 |    -0.010481 |    -0.010478 |    +5.67% |    +5.70% |    0.029%
-  自旋-1 麥克斯韋體積 (-16/45)           |    -0.355556 |    -0.354417 |    -0.354409 |    +0.32% |    +0.32% |    0.002%
-  自旋-2 線性重力子體積 (-61/45)          |    -1.355556 |    -1.351939 |    -1.350896 |    +0.27% |    +0.34% |    0.077%
+  single mode l=0 (+1/6)         |    +0.166667 |    +0.166728 |    +0.166727 |    +0.04% |    +0.04% |    0.001%
+  single mode l=1 per m (+1/6)   |    +0.166667 |    +0.166254 |    +0.166081 |    -0.25% |    -0.35% |    0.104%
+  spin-0 real scalar (-1/90)     |    -0.011111 |    -0.010481 |    -0.010478 |    +5.67% |    +5.70% |    0.029%
+  spin-1 Maxwell bulk (-16/45)   |    -0.355556 |    -0.354417 |    -0.354409 |    +0.32% |    +0.32% |    0.002%
+  spin-2 linear graviton bulk (-61/45) |    -1.355556 |    -1.351939 |    -1.350896 |    +0.27% |    +0.34% |    0.077%
   -------------------------------------------------------------------------------------------------------------
-  [Audit 3A 耗時] 0.48 s | 連續徑向單偏振面積比：EM/S = 1.000048, GW/S = 1.000047 | 紫外免疫雙模型差：S1=0.002%, S2=0.077%！
+  [Audit 3A time] 0.48 s | continuum radial single-polarisation area ratios: EM/S = 1.000048, GW/S = 1.000047 | UV-immunity model differences: S1 = 0.002%, S2 = 0.077%
 
 =================================================================================================
-[Audit 3B] Donnelly-Wall 球面 S² 電通量 Edge Modes (-1/3) 與 4D 麥克斯韋跡異常 (-31/45) 閉環
+[Audit 3B] Donnelly-Wall sphere S^2 electric-flux edge modes (-1/3) and the 4D Maxwell trace anomaly (-31/45) closure
 =================================================================================================
-  [紫外核面積變動] 標準熱核 c2_edge = -0.50000 (S_max=-255.040) -> E8 軟化核 c2_edge = -0.58892 (變化 -17.8%)
+  [UV kernel area shift] standard heat kernel c2_edge = -0.50000 (S_max=-255.040) -> E8 softened c2_edge = -0.58892 (change -17.8%)
   -------------------------------------------------------------------------------------------------------------
-  麥克斯韋糾纏熵分量             | 理論值       | 標準晶格實測 |  E8 軟化實測 | 標準誤差% |  E8 誤差% | 雙模型差%
+  Maxwell entropy component | theory     | standard lattice | E8 softened | std error % | E8 error % | model difference %
   -------------------------------------------------------------------------------------------------------------
-  體積可萃取橫向光子 (-16/45)             |    -0.355556 |    -0.354417 |    -0.354409 |    +0.32% |    +0.32% |    0.002%
-  S² 電通量邊界模式 (-1/3)              |    -0.333333 |    -0.333333 |    -0.333332 |    +0.00% |    +0.00% |    0.000%
-  總 4D 麥克斯韋異常 (-31/45)           |    -0.688889 |    -0.687750 |    -0.687741 |    +0.17% |    +0.17% |    0.001%
+  bulk extractable transverse photon (-16/45) |    -0.355556 |    -0.354417 |    -0.354409 |    +0.32% |    +0.32% |    0.002%
+  S^2 electric-flux edge mode (-1/3) |    -0.333333 |    -0.333333 |    -0.333332 |    +0.00% |    +0.00% |    0.000%
+  total 4D Maxwell anomaly (-31/45) |    -0.688889 |    -0.687750 |    -0.687741 |    +0.17% |    +0.17% |    0.001%
   -------------------------------------------------------------------------------------------------------------
-  [Audit 3B 耗時] 0.00 s | 體積 + 邊界模式總異常 E8 = -0.687741 (對標 -31/45 = -0.688889, 誤差 +0.167%)！
+  [Audit 3B time] 0.00 s | total bulk plus edge-mode anomaly on E8 = -0.687741 (against -31/45 = -0.688889, error +0.167%)
 
 =================================================================================================
-[Audit 3C] 真實 3D Primal-Dual DEC 麥克斯韋 1-form vs. 標量 0-form 面積係數與 κ_SM 複核
+[Audit 3C] Real 3D primal-dual DEC Maxwell 1-form against scalar 0-form area coefficient, and the kappa_SM cross-check
 =================================================================================================
-  [E8 -> H3 (I_h)] V_int=375 (深度 213, R_deep=4.15) | E_int=1590 | 規範零模=213/213 | 幽靈=0 | 物理光子=1377 | d1d0=0.0e0 | 散度=2.2e-15 | 封閉=2.7e-16
-  [Z^3 立方 (O_h)] V_int=437 (深度 251, R_deep=3.74) | E_int=1104 | 規範零模=251/251 | 幽靈=0 | 物理光子= 853 | d1d0=0.0e0 | 散度=0.0e0 | 封閉=0.0e0
+  [E8 -> H3 (I_h)] V_int=375 (deep 213, R_deep=4.15) | E_int=1590 | gauge zero modes=213/213 | ghosts=0 | physical photons=1377 | d1d0=0.0e0 | div=2.2e-15 | closure=2.7e-16
+  [Z^3 cubic (O_h)] V_int=437 (deep 251, R_deep=3.74) | E_int=1104 | gauge zero modes=251/251 | ghosts=0 | physical photons= 853 | d1d0=0.0e0 | div=0.0e0 | closure=0.0e0
 
-  [3C-1] 真實 3D DEC 嚴格頂點誘導實心球糾纏熵與希爾伯特空間拆解 (4 位哥白尼觀察者均值)：
+  [3C-1] Entanglement entropy of a strictly vertex-induced solid ball in the real 3D DEC, with the Hilbert-space decomposition (mean over four Copernican observers):
   -----------------------------------------------------------------------------------------------------------------------
-  複形與設定 R | 有效 R_v |  S_scalar | S_EM(體積) |  α0 = S0/A | α1 = S1/A | α1/(2α0) | 物理模 | 內規範 | 邊界E⊥模
+  complex and R | R_v eff | S_scalar | S_EM (bulk) | alpha0 = S0/A | alpha1 = S1/A | alpha1/(2 alpha0) | phys. modes | interior gauge | boundary E_perp
   -----------------------------------------------------------------------------------------------------------------------
   E8  R = 1.55 |    1.647 |    1.0613 |     0.9565 |    0.03114 |   0.02806 |   0.4506 |     38 |      0 |       21
   Z^3 R = 1.55 |    1.554 |    0.8790 |     0.5251 |    0.02896 |   0.01730 |   0.2987 |     11 |      1 |       16
@@ -54,36 +54,34 @@
   E8  R = 2.55 |    2.560 |    2.2175 |     0.8552 |    0.02692 |   0.01038 |   0.1928 |     60 |      1 |       55
   Z^3 R = 2.55 |    2.576 |    2.2894 |     2.6873 |    0.02745 |   0.03222 |   0.5869 |     91 |     25 |       51
   -----------------------------------------------------------------------------------------------------------------------
-  [規範/深度/海森堡把關] E8: 全深度=true, 規範洩漏=1.54e-16, ν_min=0.500045 | Z^3: 全深度=true, 規範洩漏=2.14e-16, ν_min=0.500000
-  [模式數成長把關] E8: 物理模隨 R 成長 36.7% (38→60) | Z^3: 87.9% → 可信
-  [警告] E8 的 3D 麥克斯韋面積律擬合退化（模式數成長僅 36.7%、α1=-0.00154）：
-         半徑區間落在「誘導子複形邊稀疏」的病態區，η_EM(E8) 不可信；
-         以下 3C-2 數值僅供診斷，3C-3 將不採用 η_EM(E8) 方案（B/C/D）。
+  [gauge / depth / Heisenberg gate] E8: all deep=true, gauge leakage=1.54e-16, nu_min=0.500045 | Z^3: all deep=true, gauge leakage=2.14e-16, nu_min=0.500000
+  [mode-growth gate] E8: physical modes grow 36.7% with R (38 -> 60) | Z^3: 87.9% -> trustworthy
+  [warning] the E8 3D Maxwell area-law fit is degenerate (mode growth only 36.7%, alpha1 = -0.00154): the radius range falls in the pathological region where the induced subcomplex has sparse edges, so eta_EM(E8) is not trustworthy; the 3C-2 numbers below are diagnostic only and 3C-3 will not use the eta_EM(E8) schemes (B/C/D).
 
-  [3C-2] 3D 標量 vs. 麥克斯韋 1-form 單偏振面積權重比 η_EM = α_(1,1pol) / α_0 (E8 vs. Z^3 對照)：
+  [3C-2] 3D scalar against Maxwell 1-form single-polarisation area weight eta_EM = alpha_(1,1pol) / alpha_0, with E8 against Z^3:
   ----------------------------------------------------------------------------------------------------------
-  3D 離散時空複形  | α0(純面積) | α1(純面積) | η_EM(純面積) | α0(扣對數項) | α1(扣對數項) | η_EM(扣對數項)
+  3D discrete complex | alpha0 (area) | alpha1 (area) | eta_EM (area) | alpha0 (log-sub) | alpha1 (log-sub) | eta_EM (log-sub)
   ----------------------------------------------------------------------------------------------------------
-  E8 -> H3 (I_h)   |    0.02411 |   -0.00154 |      N/A(退化) |      0.02421 |      0.00163 |        N/A(退化)
-  Z^3 立方 (O_h)   |    0.02836 |    0.04011 |      0.70712 |      0.02847 |      0.04346 |        0.76321
+  E8 -> H3 (I_h)   |    0.02411 |   -0.00154 | N/A (degenerate) |      0.02421 |      0.00163 | N/A (degenerate)
+  Z^3 cubic (O_h)  |    0.02836 |    0.04011 |      0.70712 |      0.02847 |      0.04346 |        0.76321
 
-  [3C-3] 標準模型普朗克格距 κ_SM = a_eff/ℓ_P 與 GW250114 視界回音時間多自旋敏感度複核：
+  [3C-3] Standard-Model Planck spacing kappa_SM = a_eff/l_P and the multi-spin sensitivity of the GW250114 horizon echo time:
   ------------------------------------------------------------------------------------------------------------
-  定標模型 (基準 α_0 = 0.02462)              | 有效 N_eff | κ = a_eff/ℓ_P | Δκ/κ(%) | GW250114 回音 | 回音平移
+  scaling model (baseline alpha_0 = 0.02462) | effective N_eff | kappa = a_eff/l_P | dkappa/kappa % | GW250114 echo | echo shift
   ------------------------------------------------------------------------------------------------------------
-  Phase 2.1 基準 (SM 118, 全標量權重)               |     118.00 |        3.4089 |  +0.00% |     289.17 ms |  +0.00 ms
-  A. SM + 2 重力子 (Audit 3A 連續紅外權重)            |     120.00 |        3.4377 |  +0.84% |     289.14 ms |  -0.03 ms
-  B. SM + 2 重力子 + 3D E8 扣對數 η_EM [退化, 不採用]   |      96.81 |        3.0877 |  -9.42% |     289.49 ms |  +0.32 ms
-  C. SM + 2 重力子 + 3D E8 η_EM + 費米 7/8 [退化, 不採用] |      85.56 |        2.9027 | -14.85% |     289.68 ms |  +0.51 ms
-  D. SM + 2 重力子 + 3D E8 原始 η_EM              |      95.24 |        3.0625 | -10.16% |     289.51 ms |  +0.34 ms
+  Phase 2.1 baseline (SM 118, all-scalar weight) |     118.00 |        3.4089 |  +0.00% |     289.17 ms |  +0.00 ms
+  A. SM + 2 gravitons (Audit 3A continuum IR weight) |     120.00 |        3.4377 |  +0.84% |     289.14 ms |  -0.03 ms
+  B. SM + 2 gravitons + 3D E8 log-subtracted eta_EM [degenerate, excluded] |      96.81 |        3.0877 |  -9.42% |     289.49 ms |  +0.32 ms
+  C. SM + 2 gravitons + 3D E8 eta_EM + fermion 7/8 [degenerate, excluded] |      85.56 |        2.9027 | -14.85% |     289.68 ms |  +0.51 ms
+  D. SM + 2 gravitons + 3D E8 raw eta_EM     |      95.24 |        3.0625 | -10.16% |     289.51 ms |  +0.34 ms
   ------------------------------------------------------------------------------------------------------------
-  [Audit 3C 耗時] 6.95 s | 總耗時 7.43 s
+  [Audit 3C time] 6.83 s | total time 7.31 s
 
 =================================================================================================
-[Phase 8.2 — 模組 3 動態數據裁決]
-  1) [Audit 3A] 平直多自旋微觀態 (E8 軟化)：ℓ=0 +0.16673 (誤 0.04%) | S0 -0.010478 (-1/90, 誤 5.70%) | S1體積 -0.354409 (-16/45, 誤 0.32%) | S2體積 -1.350896 (-61/45, 誤 0.34%)
-                E8 紫外色散免疫性：面積係數暴跌 -40.4%，對數異常雙模型差僅 S1=0.002%, S2=0.077%！
-  2) [Audit 3B] Donnelly-Wall 球面邊界模式：γ_edge = -0.333332 (-1/3, 誤 0.000%) => 總麥克斯韋異常 = -0.687741 (-31/45, 誤 0.167%)！
-  3) [Audit 3C] 真實 3D E8 DEC 麥克斯韋 1-form：全深度=true, 規範洩漏 1.54e-16, ν_min=0.500045 | η_EM(扣對數) = N/A(退化, α1=-0.00154) (Z3 0.7632) | κ_SM 穩健鎖定 3.438–3.438 ℓ_P (GW250114 平移 -0.03 ms)
-  => 模組 3 裁決：PASS（附註）— 3A/3B 多自旋對數異常全面過關；3C 的 E8 麥克斯韋面積律在此腔體解析度下退化，κ_SM 改以不依賴 η_EM(E8) 的連續紅外權重方案鎖定 3.438 ℓ_P（+0.84%），與 3.41 ℓ_P 一致。
+[Phase 8.2 -- module 3 data-driven verdict]
+  1) [Audit 3A] flat multi-spin microstates (E8 softened): l=0 +0.16673 (error 0.04%) | S0 -0.010478 (-1/90, error 5.70%) | S1 bulk -0.354409 (-16/45, error 0.32%) | S2 bulk -1.350896 (-61/45, error 0.34%)
+                E8 UV-dispersion immunity: the area coefficient drops -40.4% while the log anomalies differ between models by only S1 = 0.002%, S2 = 0.077%
+  2) [Audit 3B] Donnelly-Wall sphere edge mode: gamma_edge = -0.333332 (-1/3, error 0.000%), giving a total Maxwell anomaly of -0.687741 (-31/45, error 0.167%)
+  3) [Audit 3C] real 3D E8 DEC Maxwell 1-form: all deep=true, gauge leakage 1.54e-16, nu_min=0.500045 | eta_EM (log-subtracted) = N/A (degenerate, alpha1=-0.00154) (Z3 0.7632) | kappa_SM robustly pinned in [3.438, 3.438] l_P (GW250114 shift -0.03 ms)
+  => Module 3 verdict: PASS (with a note) -- the 3A and 3B multi-spin log anomalies all clear; the 3C E8 Maxwell area law is degenerate at this cavity resolution, so kappa_SM is pinned instead by the continuum IR weight, which does not depend on eta_EM(E8), giving 3.438 l_P (+0.84%), consistent with 3.41 l_P.
 =================================================================================================
