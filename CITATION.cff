@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software or the accompanying manuscript, please cite both."
+title: "e8-multispin-bh-entropy: multi-spin entanglement area laws and one-loop black-hole entropy on a 3D E8 -> H3 quasicrystal"
+abstract: >-
+  Six zero-dependency Rust engines computing multi-spin entanglement area laws on a 3D
+  E8 -> H3 icosahedral quasicrystal, the induced Newton constant they imply, and the
+  universal logarithmic corrections to black-hole entropy.
+authors:
+  - family-names: "Chen"
+    given-names: "Yen-Fu"
+    email: "dev@jecision.com"
+    affiliation: "Jecision Co., Ltd."
+    orcid: "https://orcid.org/0009-0007-5349-6846"
+version: 0.1.0
+date-released: "2026-12-02"
+license: MIT
+repository-code: "https://github.com/kqalea/e8-multispin-bh-entropy"
+url: "https://github.com/kqalea/e8-multispin-bh-entropy"
+keywords:
+  - entanglement entropy
+  - black hole entropy
+  - quasicrystals
+  - E8 lattice
+  - lattice field theory
+  - induced gravity
+  - hep-th

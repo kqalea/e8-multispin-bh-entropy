@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain versions
+        run: |
+          rustc --version
+          python3 --version
+
+      - name: Compile all six engines (zero crates, zero errors, zero warnings)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          for f in src/*.rs; do
+            name=$(basename "$f" .rs)
+            echo "::group::rustc $name"
+            rustc -O "$f" -o "$RUNNER_TEMP/bin/$name" 2>&1 | tee "$RUNNER_TEMP/$name.build"
+            if grep -q "^warning" "$RUNNER_TEMP/$name.build"; then
+              echo "::error::$name produced compiler warnings"
+              exit 1
+            fi
+            echo "::endgroup::"
+          done
+
+      # Every engine is compared independently so a single platform-dependent value does not
+      # hide the state of the other five, and the failing engine is surfaced as an annotation
+      # that is visible without log access.
+      - name: Run the six engines and compare against the shipped logs
+        run: |
+          set -uo pipefail
+          B="$RUNNER_TEMP/bin"
+          # --fp-floor 1e-6: the Layer B engines integrate ODEs over many steps, so their
+          # finite-difference residuals legitimately differ between glibc and Apple libm at
+          # the 1e-10 to 1e-8 level. Every value in these logs below 1e-6 is a should-be-zero
+          # diagnostic, so the floor separates the residual class from the physical one.
+          # --fp-rel and --fp-rounded handle logarithms of machine zeros and values printed to
+          # only a few decimals.
+          PAT='Gauss|residual|closure|divergence|d1 . d0|d1d0|Symplectic|drift|deficit|Schlafli|unitarity|correspondence|orthog|antisym|commut|crosstalk|trace|flat|symmetry|parity|ghost|locality|CHM|max'
+          ENGINES="e8_planck_mvp
+          e8_phase7_null_cone_collision
+          e8_phase8_2_m3_multispin_microstate_entropy
+          e8_phase8_2_m3b_sparse_3d_maxwell_area
+          e8_phase8_2_m4_bh_106_45_bridge
+          e8_phase9a_m2b_dirac_log_entropy"
+          failed=""
+          for e in $ENGINES; do
+            echo "::group::compare $e"
+            "$B/$e" > "$RUNNER_TEMP/$e.out" 2>&1 || echo "  (engine exited non-zero)"
+            if python3 tools/compare_log_numbers.py "logs/$e.log" "$RUNNER_TEMP/$e.out" \
+                 --fp-floor 1e-6 --fp-rel 0.005 --fp-rounded \
+                 --fp-zero-tol 1e-12 --fp-zero-lines "$PAT"; then
+              echo "  RESULT: $e OK"
+            else
+              detail=$(python3 tools/compare_log_numbers.py "logs/$e.log" "$RUNNER_TEMP/$e.out" \
+                 --fp-floor 1e-6 --fp-rel 0.005 --fp-rounded \
+                 --fp-zero-tol 1e-12 --fp-zero-lines "$PAT" 2>&1 | grep -m1 "different\|不同" || echo "see step log")
+              echo "::error::$e DRIFT -- $detail"
+              echo "  RESULT: $e DRIFT"
+              failed="$failed $e"
+            fi
+            echo "::endgroup::"
+          done
+          echo
+          echo "================================"
+          if [ -n "$failed" ]; then
+            echo "engines with drift:$failed"
+            echo "================================"
+            exit 1
+          fi
+          echo "all six engines reproduced their logs"
+          echo "================================"
+
+      - name: Check that no engine output line is left untranslated
+        run: python3 tools/scan_cjk.py

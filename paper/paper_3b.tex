@@ -1,0 +1,472 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{cite}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\.\do\-\do\/\do\=}
+\makeatother
+\setlength{\emergencystretch}{3em}
+
+\newcommand{\Ih}{I_h}
+\newcommand{\Oh}{O_h}
+\newcommand{\Zphi}{\mathbb{Z}[\phi]}
+\newcommand{\aeff}{a_{\mathrm{eff}}}
+\newcommand{\kappaSM}{\kappa_{\mathrm{SM}}}
+\newcommand{\alphaE}{\alpha_{E_8}}
+\newcommand{\etaEM}{\eta_{\mathrm{EM}}}
+\newcommand{\lP}{\ell_P}
+\newcommand{\Neff}{N_{\mathrm{eff}}}
+\newcommand{\gammalog}{\gamma_{\log}}
+\newcommand{\Cloc}{C_{\mathrm{local}}}
+\newcommand{\Czm}{C_{\mathrm{zm}}}
+
+\title{\textbf{Multi-Spin Entanglement Area Laws, Boost Isotropy, and One-Loop Black-Hole Logarithmic Entropy on a Three-Dimensional $E_8 \to H_3$ Quasicrystal Regulator}}
+
+\author{
+Yen-Fu Chen\thanks{Corresponding author: \texttt{dev@jecision.com}. ORCID: \texttt{0009-0007-5349-6846}.} \\
+\textit{Jecision Co., Ltd.}
+}
+
+\date{December 2, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Connecting microscopic entanglement entropy on a discrete geometric regulator to semiclassical black-hole thermodynamics requires separating non-universal ultraviolet (UV) area-law coefficients from universal logarithmic anomalies across all physical spins ($s = 0, 1/2, 1, 2$). Building on our companion lattice field theory (Paper~2) and conforming Regge gravity (Paper~3A) studies on the three-dimensional $E_8 \to H_3$ icosahedral quasicrystal ($\Ih$ spherical $5$-design), we present a zero-external-dependency Rust suite of six engines paired with auxiliary Lean~4 symbolic checks (18 theorems in \texttt{Link~5} plus the two-hop isolation lemma \texttt{d1\_two\_hop\_iff}), strictly separated into two geometric layers. In \textbf{Layer~A} (explicit 3D $E_8 \to H_3$ real-space primal--dual DEC complexes): (i) across $16$ generic off-origin observers (eliminating a $-40.6\%$ singular-origin shell artifact), massless DEC scalars obey $S_{\mathrm{vN}} \propto R^{1.960 \pm 0.054}$ ($R^2 = 0.99948$) with area-law coefficient $\alphaE = 0.02462 \pm 0.00065$ ($\alphaE/\alpha_{\mathbb{Z}^3} = 0.8522$), yielding the induced-gravity spacing $\kappaSM = 2\sqrt{\Neff\alphaE} = 3.4092 \pm 0.0452\,\lP$ for $\Neff = 118$ Standard Model degrees of freedom; (ii) a sparse 96-point Multi-Shift CG solver ($1.43\times 10^{-13}$ dense cross-check) resolves 3D $U(1)$ Maxwell area laws on a large cavity ($E_{\mathrm{int}} = 7{,}290$, $+753.3\%$ physical mode growth), tracing the apparent $\etaEM$ enhancement to a $1.90\times$ higher $1$-form UV loop density per site (per-mode flux entropy agrees with $\mathbb{Z}^3$ to $6.6\%$, $0.4489$ vs.~$0.4809$) and establishing the three-scheme gauge-weight envelope $\kappaSM \in [3.243, 3.507]\,\lP$ ($\alphaE \in [0.02228, 0.02606]$ under fixed $\Neff = 118$); (iii) off-origin Casini--Huerta--Myers (CHM) causal diamonds retain $99.9\%$ modular locality and boundary concentration ($\langle r\rangle/R = 0.882$ vs.~$0.495$), momentum boosts suppress directional anisotropy by $629\times$ ($v/c = 0.85$) to $136\times$ ($v/c = 0.97$) relative to $\mathbb{Z}^3$ alongside an honest $6.175\%$ short-range point-source wavefront foam, and a 1+1D continuum-limit wavepacket collision benchmark exhibits $26.7\% \to 85.3\%$ UV cascade blow-up in non-renormalizable $\phi^6 + (\partial\phi)^4$ interactions (illustrating Penington's continuum-limit critique of algebraic null-cone quantization). In \textbf{Layer~B} (1D spherical-harmonic radial and 4D Euclidean Schwarzschild spectral heat-kernel audits under $E_8$ UV dispersion softening, $\eta_2 = -0.0815$): (iv) concentric-sphere mutual information obeying the sharp two-hop isolation condition $d \ge 2 r_{\mathrm{hop}}$ reproduces all four flat-space universal logarithmic anomalies ($-\frac{1}{90}, -\frac{11}{90}, -\frac{31}{45}, -\frac{61}{45}$), including Dirac $-0.121907$ ($+0.26\%$, single Weyl $-0.060953$) and Donnelly--Wall $S^2$ electric-flux edge modes ($-0.333332$, total Maxwell $-0.687741$, $+0.17\%$), invariant to $0.001\%\text{--}0.14\%$ despite $1.2\%\text{--}40.4\%$ UV area-coefficient shifts; and (v) on 4D Euclidean Schwarzschild, explicit discrete spectral heat kernels capture the unique Gross--Perry--Yaffe negative mode ($\lambda_{\mathrm{GPY}} = -0.76661/r_H^2$, $+0.14\%$) and reproduce all four spins plus Ashoke Sen's mixed-ensemble pure-gravity coefficient $+\frac{106}{45}\ln A_H$ ($+2.353797$, $-0.075\%$), $J = 0$ singlet $+\frac{77}{90}\ln A_H$ ($-0.206\%$), and massless Standard Model $+\frac{37}{24}\ln A_H$ ($+0.063\%$), while confirming selective UV invariance ($a_0$ shifts $+24.6\%$, $a_2$ shifts $+8.6\%$, $a_4$ shifts $-0.048\%$).
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+Semiclassical black-hole thermodynamics ties together two fundamentally distinct pieces of quantum field theory on a discrete geometric regulator: a \emph{non-universal} ultraviolet (UV) entanglement area law $S_{\mathrm{ent}} = \alpha\,(A/a^2) + \dots$~\cite{Bombelli1986,Srednicki1993} whose prefactor depends explicitly on the lattice discretization, field spin, and gauge-algebra center choice~\cite{CasiniHuertaRosabal2014,DonnellyWall2015,SoniTrivedi2016}, and a \emph{universal}, scheme-independent logarithmic correction $\Delta S = c_{\log}\ln(R/a)$ or $c_{\mathrm{BH}}\ln A_H$ fixed by the four-dimensional $a$-type trace anomaly in flat causal diamonds~\cite{Solodukhin2008,Solodukhin2011,CasiniHuertaMyers2011,BenedettiCasini2019} and by the integrated Seeley--DeWitt $a_4$ heat-kernel coefficient plus macroscopic zero modes on curved black-hole backgrounds~\cite{Sen2012,GrossPerryYaffe1982}.
+
+In companion studies, we established the deterministic three-dimensional icosahedral quasicrystal cut-and-projected from $D_6 \subset E_8$ over $\Zphi$ ($\Ih = A_5 \times \mathbb{Z}_2$ spherical $5$-design) as a discrete geometric regulator for real-time gauge--Higgs--fermion lattice field theory (Paper~2~\cite{Paper2}) and for conforming $P_1 \to \text{Schlaefli Regge}$ gravity and GW250114 near-horizon echo screening (Paper~3A~\cite{Paper3A}). Paper~3A relied directly on two inputs from the semiclassical entanglement sector: the dimensionless scalar entanglement area-law coefficient $\alphaE = 0.02462 \pm 0.00065$ and the resulting Standard Model Planck-spacing calibration $\kappaSM = 3.4092 \pm 0.0452\,\lP$ (three-scheme envelope $[3.243, 3.507]\,\lP$), which fixed the static band-edge turning point $d_{\mathrm{tp}} = 1.036\,\lP$ and echo delay benchmarks. The present companion paper supplies the complete numerical derivation, gauge-scheme uncertainty analysis, Lorentz-boost and causal-diamond diagnostics, and all-four-spin logarithmic entropy bridge behind those inputs.
+
+\paragraph{Strict Separation of Geometric Layers (Layer~A vs.~Layer~B).}
+To eliminate any ambiguity about what is computed on an actual aperiodic quasicrystal mesh versus a continuum-symmetry radial reduction, we partition all six engines in Table~\ref{tab:inventory} into two explicit layers throughout this paper:
+\begin{itemize}
+    \item \textbf{Layer~A (Real-space 3D $E_8 \to H_3$ primal--dual DEC complexes)}: Engines~\texttt{2.1}, \texttt{7.1} (Modules~1 \& 4), and \texttt{8.2~m3b} (plus the small-cavity diagnostic \texttt{8.2~m3} Audit~3C) construct exact 3D Voronoi--Delaunay DEC complexes from $D_6 \subset E_8$ and matched-density $\mathbb{Z}^3$ controls. These measure the non-universal real-space scalar and $U(1)$ Maxwell area laws, the $\kappaSM$ gauge-scheme envelope, off-origin CHM modular Hamiltonians, boosted dispersion isotropy, and short-range point-source wavefront foam.
+    \item \textbf{Layer~B (Spherical-harmonic radial and 4D Euclidean Schwarzschild UV-regulator universality audits)}: Because extracting universal $O(10^{-2})$ logarithmic terms from finite 3D aperiodic patches ($R/a \le 4.2$) is swamped by finite-size curvature terms (Section~\ref{sec:area_law}), engines~\texttt{8.2~m3} (Audits~3A--3B), \texttt{9A-m2b}, and \texttt{8.2~m4} work on 1D radial spherical-harmonic decompositions and 4D Euclidean Schwarzschild spectral operators modified by the measured $E_8$ subluminal UV dispersion softening ($\eta_2 = -0.0815$). Layer~B therefore constitutes a \emph{UV-regulator universality audit} proving that the $E_8$ UV cutoff strongly shifts non-universal $a_0$ and $a_2$ coefficients while leaving all four universal flat-space and curved-space logarithmic anomalies invariant.
+\end{itemize}
+
+\paragraph{Explicit Scope and Theoretical Premises.}
+We state five foundational boundaries up front:
+\begin{enumerate}
+    \item \textbf{Sakharov fully induced-gravity premise}: Matching $S_{\mathrm{ent}}^{(1)} = \Neff\alphaE (A/\aeff^2)$ to the Bekenstein--Hawking entropy $S_{\mathrm{BH}} = A/(4\lP^2)$ invokes Sakharov's fully induced-gravity hypothesis $1/G_{\mathrm{bare}} = 0$~\cite{Jacobson1994,SusskindUglum1994,FrolovFursaev1997}. If a positive bare gravitational coupling $1/G_{\mathrm{bare}} > 0$ is present alongside the entanglement contribution, $\kappaSM = 3.4092\,\lP$ becomes an \emph{upper bound} ($\aeff \le \kappaSM\lP$) rather than an equality.
+    \item \textbf{Equal-weight spin approximation for $s = 1/2, 2$ in $\kappaSM$}: Real-space 3D $E_8 \to H_3$ area-law coefficients are measured directly for $s = 0$ (\texttt{2.1}) and $s = 1$ (\texttt{8.2~m3b}). For $s = 1/2$ fermions and $s = 2$ gravitons, $\kappaSM$ adopts the continuum equal-weight baseline $\alpha_{1/2}/\alpha_0 = \alpha_2/\alpha_0 = 1$, and we provide an explicit sensitivity formula $\kappaSM(\eta_{1/2}, \eta_1, \eta_2)$ so any spin-dependent UV renormalization can be propagated transparently.
+    \item \textbf{Gauge-algebra center ambiguity}: Lattice $U(1)$ entanglement entropy depends on the choice of boundary center (electric vs.~magnetic center and edge modes)~\cite{CasiniHuertaRosabal2014,DonnellyWall2015,SoniTrivedi2016}. We treat this explicitly by quoting our three-scheme gauge-weight envelope $[3.243, 3.507]\,\lP$ for the non-universal area law while separately verifying the scheme-independent Donnelly--Wall edge-mode logarithmic term $-\frac{1}{3}\ln(R/a)$.
+    \item \textbf{Continuum-limit critique toy model}: Module~2 of \texttt{7.1} tests 1+1D classical nonlinear wavepacket collisions and 3+1D one-loop cutoff scaling to illustrate Geoff Penington's continuum-limit critique of non-renormalizable algebraic null-cone quantization~\cite{Chandrasekaran2026}; it is a diagnostic motivation for a finite lattice cutoff, not a non-perturbative 3+1D quantum scattering proof.
+    \item \textbf{Auxiliary scope of Lean~4}: Consistent with Paper~2, our Lean~4 modules (\texttt{Link~5}, 18 theorems, and \texttt{Link~4} \texttt{d1\_two\_hop\_iff}) provide machine-checked symbolic verification of known Sen/Solodukhin rational identities and the two-hop separation bound (zero \texttt{sorry}, zero \texttt{native\_decide}); they do not constitute new mathematics or a formal refinement proof of the Rust binaries.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Complete inventory of the six zero-dependency Rust engines in Paper~3B (all compiling cleanly with \texttt{rustc -O} at $0$ errors and $0$ warnings; total default runtime $133.87\,\mathrm{s}$). Geometric layers are separated explicitly into Layer~A (real-space 3D $E_8 \to H_3$ DEC) and Layer~B (radial/4D Schwarzschild UV-universality audits).}
+\label{tab:inventory}
+\vspace{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Tag & Engine (\texttt{src/}) & Layer & Key Scale & Precision Gate & Runtime & Verdict \\
+\midrule
+\texttt{2.1}    & \texttt{e8\_planck\_mvp.rs} (Phase~2.1) & \textbf{Layer~A} & $N=8{,}107$, $16$ off-origin & Cheb $6.64\times 10^{-14}$ & $8.55\,\mathrm{s}$ & \textbf{PASS} \\
+\texttt{8.2~m3b} & \texttt{e8\_phase8\_2\_m3b\_sparse\_3d\_maxwell\_area.rs} & \textbf{Layer~A} & $V=1{,}727$, $E=7{,}290$ & Sparse $|\Delta S|=1.43\times 10^{-13}$ & $104.27\,\mathrm{s}$ & \textbf{PASS} \\
+\texttt{7.1}    & \texttt{e8\_phase7\_null\_cone\_collision.rs} & \textbf{Layer~A} & $V=645 / 1{,}215$ (+1+1D) & QL $7.78\times 10^{-15}$ & $1.72\,\mathrm{s}$ & \textbf{PASS} \\
+\texttt{8.2~m3} & \texttt{e8\_phase8\_2\_m3\_multispin\_microstate\_entropy.rs} & \textbf{Layer~B} & $N_r=180$, $\ell\le 1{,}800$ (+3C) & Tail ratio $1.000000$ & $7.43\,\mathrm{s}$ & \textbf{PASS} (3C note) \\
+\texttt{9A-m2b} & \texttt{e8\_phase9a\_m2b\_dirac\_log\_entropy.rs} & \textbf{Layer~B} & $N_r=160$, $k\le 420$ & $\|C^2-C\|=2.00\times 10^{-15}$ & $11.77\,\mathrm{s}$ & \textbf{PASS} \\
+\texttt{8.2~m4} & \texttt{e8\_phase8\_2\_m4\_bh\_106\_45\_bridge.rs} & \textbf{Layer~B} & 4D Schwarzschild $\chi=2$ & GPY $+0.14\%$, $b_2 \approx 0$ & $0.13\,\mathrm{s}$ & \textbf{PASS} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+% ============================================================================
+\section{Layer A: Real-Space 3D $E_8 \to H_3$ Multi-Spin Area Laws and $\kappaSM$ Calibration}
+\label{sec:area_law}
+% ============================================================================
+
+\subsection{Copernican Off-Origin Scalar Area Law and Singular-Origin Artifact (Engine \texttt{2.1})}
+
+On the 3D $E_8 \to H_3$ Voronoi--Delaunay DEC complex ($N = 8{,}107$, $R = 7.247$, $\aeff = 0.5815$; divergence residual $3.26\times 10^{-15}$, trace identity $8.88\times 10^{-16}$, dual symmetry $5.09\times 10^{-15}$, paired with matched-density $\mathbb{Z}^3$ at $N = 8{,}217$, $\aeff = 0.5789$), engine~\texttt{2.1} evaluates the Gaussian vacuum correlation matrices $X = \frac{1}{2} K^{-1/2}$ and $P = \frac{1}{2} K^{1/2}$ using a degree-$M$ Chebyshev polynomial approximation ($M = 223$ on $E_8$, $m_{\mathrm{sub}} = 953$, operator identity $\|K X - P\|/\|P\| = 6.64\times 10^{-14}$; $\min\nu = 0.500000$ on every symplectic eigenvalue).
+
+\paragraph{Removal of the singular-origin shell artifact.}
+An origin-centered sphere on an $E_8 \to H_3$ cut-and-project quasicrystal sits at the unique global $\Ih$ symmetry center, surrounded by discrete concentric icosahedral vertex shells. At $R = 2.4\,\aeff$, placing the entangling sphere at the singular origin yields $S/A_{\mathrm{geom}} = 0.01503$, deviating by $\mathbf{-40.6\%}$ from the generic off-origin mean $0.02531$ (wall-leakage correlation $+0.111$; on $\mathbb{Z}^3$, the origin deviates by $+9.0\%$). To eliminate this symmetry-center artifact, we average over an ensemble of $16$ generic off-origin spherical regions across $R/\aeff \in [1.80, 4.20]$ (Table~\ref{tab:area_law_21}, Figure~\ref{fig:area_law_kappa}(a)):
+\begin{itemize}
+    \item \textbf{Massless scalar ($m\aeff = 0.00$)}: $E_8 \to H_3$ obeys an area law $S_{\mathrm{vN}} \propto R^{1.960 \pm 0.054}$ ($R^2 = 0.99948$) with geometric area-law coefficient
+    \begin{equation}
+    S_{\mathrm{ent}}^{(1)} = \alphaE\,\frac{A_{\mathrm{geom}}}{\aeff^2},
+    \qquad
+    \alphaE = \mathbf{0.02462 \pm 0.00065},
+    \label{eq:alpha_e8}
+    \end{equation}
+    and Voronoi boundary-area coefficient $\alpha_{\mathrm{Vor}} = 0.01657 \pm 0.00032$ ($R^2 = 0.99960$), with observer-to-observer dispersion $\mathrm{CV}(3.8a) = 3.13\%$. The matched-density $\mathbb{Z}^3$ control gives $p = 2.052 \pm 0.013$, $\alpha_{\mathbb{Z}^3} = 0.02889 \pm 0.00013$ ($R^2 = 0.99999$, in the standard cubic literature range $0.024\text{--}0.030$~\cite{Srednicki1993}), yielding the unbiased ratio $\alphaE / \alpha_{\mathbb{Z}^3} = 0.8522$.
+    \item \textbf{Massive scalar ($m\aeff = 0.50$) and finite-radius log limit}: Adding mass suppresses short-distance correlations uniformly ($\alphaE = 0.02011 \pm 0.00059$, $p = 1.949 \pm 0.059$, $R^2 = 0.99928$; $\mathbb{Z}^3$: $0.02405 \pm 0.00011$). Candidly, a raw area-plus-log regression over the small 3D radius range $R/a \in [1.8, 4.2]$ returns $\gammalog^{\mathrm{raw}} = -0.309$ on $E_8$ ($+0.013$ on $\mathbb{Z}^3$), demonstrating directly that finite-radius 3D geometric curvature and shell-granularity terms swamp the tiny universal $-\frac{1}{90} = -0.0111$ anomaly on small 3D patches; isolating universal logarithmic coefficients cleanly therefore requires the high-$R$ Layer~B audits of Sections~\ref{sec:flat_log} and~\ref{sec:bh_sen}.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Layer~A real-space 3D DEC scalar entanglement area-law regression across $16$ generic off-origin observers (\texttt{2.1}, top) and sparse Multi-Shift CG 3D $U(1)$ Maxwell area-law calibration on the large cavity ($E_{\mathrm{int}} = 7{,}290$, $3$ off-origin observers, \texttt{8.2~m3b}, bottom).}
+\label{tab:area_law_21}
+\vspace{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Complex / Sector & Mass / Scale & Power $p \pm \sigma$ & $\alpha_{\mathrm{geom}} \pm \sigma$ & $R^2_{\mathrm{geom}}$ & $\alpha_{\mathrm{Vor}} \pm \sigma$ & Ratio / Mode Density & $\kappa_{\mathrm{SM}}$ ($\Neff$) \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Scalar $0$-form area law (\texttt{2.1}, $16$ off-origin observers, $R/\aeff \in [1.8, 4.2]$)}} \\
+$E_8 \to H_3$ DEC & $m a = 0.00$ & $1.960 \pm 0.054$ & $\mathbf{0.02462 \pm 0.00065}$ & $0.99948$ & $0.01657 \pm 0.00032$ & $\alphaE/\alpha_{\mathbb{Z}^3} = 0.8522$ & $\mathbf{3.4092 \pm 0.0452}$ ($118$) \\
+$\mathbb{Z}^3$ DEC & $m a = 0.00$ & $2.052 \pm 0.013$ & $0.02889 \pm 0.00013$ & $0.99999$ & $0.01922 \pm 0.00006$ & $1.0000$ & $3.6930 \pm 0.0081$ ($118$) \\
+$E_8 \to H_3$ DEC & $m a = 0.50$ & $1.949 \pm 0.059$ & $0.02011 \pm 0.00059$ & $0.99928$ & $0.01353 \pm 0.00030$ & $0.8362$ & --- \\
+$\mathbb{Z}^3$ DEC & $m a = 0.50$ & $2.054 \pm 0.014$ & $0.02405 \pm 0.00011$ & $0.99999$ & $0.01600 \pm 0.00005$ & $1.0000$ & --- \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Sparse 3D $U(1)$ Maxwell $1$-form vs.~$0$-form on large cavity (\texttt{8.2~m3b}, $R_{\mathrm{int}} = 7.40$, $R \in [2.2, 3.7]$)}} \\
+$E_8$ Maxwell ($E=7{,}290$) & $R/R_{\mathrm{int}} \le 0.5$ & --- & $\alpha_1^{\mathrm{asymp}} = 0.06978$ & $0.9773$ & $\alpha_0^{\mathrm{plat}} = 0.02899$ & $\etaEM = 1.2034$, $2.681$/vtx & Per-mode: $\mathbf{0.4489}$ ($0.934\times$) \\
+$\mathbb{Z}^3$ Maxwell ($E=4{,}698$) & $R/R_{\mathrm{int}} \le 0.5$ & --- & $\alpha_1^{\mathrm{asymp}} = 0.03888$ & $0.9999$ & $\alpha_0^{\mathrm{plat}} = 0.02870$ & $\etaEM = 0.6773$, $1.408$/vtx & Per-mode: $\mathbf{0.4809}$ ($1.000\times$) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Sparse 3D Maxwell Area Law, Mode-Density Normalization, and the $\kappaSM$ Envelope (Engine \texttt{8.2~m3b})}
+
+Extending real-space 3D entanglement entropy to $1$-form $U(1)$ Maxwell fields confronts both a topological challenge (eliminating longitudinal gauge zero modes while respecting the boundary center) and a computational barrier: on a small cavity (\texttt{8.2~m3} Audit~3C, $V_{\mathrm{int}} = 375$, $E_{\mathrm{int}} = 1{,}590$), $E_8$ physical Maxwell modes stall at $60$ across $R = 1.80\text{--}2.55$ ($+36.7\%$ growth), causing a degenerate negative slope $\alpha_1 = -0.00154$ that the engine explicitly flags as \texttt{N/A} and rejects.
+
+Engine~\texttt{8.2~m3b} overcomes this barrier via a 96-point symmetric rational quadrature on $\lambda \in [0.01, 500]$ (max relative error $1.15\times 10^{-15}$) solved by sparse Multi-Shift Conjugate Gradient ($\sim 30\,\mathrm{MB}$ RAM vs.~$>1.5\,\mathrm{GB}$ dense). On a small validation cavity, sparse and dense solvers agree to $|\Delta S_{\mathrm{scalar}}| = 5.82\times 10^{-14}$ and $|\Delta S_{\mathrm{EM}}| = 1.43\times 10^{-13}$. On the large 3D cavity ($R_{\mathrm{int}} = 7.40$, $R_{\mathrm{box}} = 9.80$, $R_{\max}/R_{\mathrm{int}} = 0.500$; $E_8$: $V_{\mathrm{int}} = 1{,}727$, $E_{\mathrm{int}} = 7{,}290$, $F = 10{,}264$, $d_1 d_0 = 0.0$, divergence $5.2\times 10^{-15}$, gauge divergence $3.63\times 10^{-14}$, $\nu_{\min} = 0.50000$; $\mathbb{Z}^3$: $V_{\mathrm{int}} = 1{,}743$, $E_{\mathrm{int}} = 4{,}698$):
+\begin{enumerate}
+    \item \textbf{Unlocked Maxwell area law and saturation diagnosis}: Across $R \in [2.20, 3.70]$ (averaged over $3$ non-origin observers), $E_8$ physical Maxwell modes grow by $+753.3\%$ ($60 \to 512$, vs.~$+552.2\%$ [$46 \to 300$] on $\mathbb{Z}^3$), yielding a clean $1$-form area law ($R^2 = 0.9773$, asymptotic $\alpha_1 = 0.06978$ vs.~$\mathbb{Z}^3$'s $0.03888$, $R^2 = 0.9999$). Meanwhile, scalar $S_0/A$ saturates at $R \ge 3.35$ ($0.02742 \to 0.02218 \to 0.01916$), so a naive full-range regression lowers $\alpha_0$ by $1.96\times$ to $0.01476$ ($R^2 = 0.8250$) and artificially inflates $\etaEM \equiv \alpha_1/(2\alpha_0)$ to $3.53$. Restricting $\alpha_0$ to the healthy plateau ($S_0/A \ge 90\%$ of peak) restores $\alpha_0^{\mathrm{plat}} = 0.02899$ ($R^2 = 0.9957$, matching $\mathbb{Z}^3$'s $0.02870$) and drops $\etaEM(E_8)$ to $\mathbf{1.2034}$ (vs.~$\mathbb{Z}^3$'s $0.6773$).
+    \item \textbf{Per-mode flux-entropy universality}: Because $E_8 \to H_3$ has higher edge-to-vertex coordination ($E/V = 4.22$ vs.~$2.70$ on $\mathbb{Z}^3$), its physical $1$-form UV loop density per site at $R = 3.70$ is $512/191 = 2.681$ versus $300/213 = 1.408$ on $\mathbb{Z}^3$---a $\mathbf{1.90\times}$ mode-density factor. Dividing $\etaEM$ by physical mode density collapses the two lattices to $\mathbf{0.4489}$ ($E_8$) vs.~$\mathbf{0.4809}$ ($\mathbb{Z}^3$), agreeing within $\mathbf{6.6\%}$ (ratio $0.934$).
+    \item \textbf{Induced-gravity $\kappaSM$ envelope and spin-weight sensitivity}: Under Sakharov's induced-gravity matching $S_{\mathrm{ent}}^{(1)} = \Neff\alphaE (A/\aeff^2) = A/(4\lP^2)$,
+    \begin{equation}
+    \aeff = \kappaSM\,\lP, \qquad
+    \kappaSM(\eta_{1/2}, \eta_1, \eta_2) \equiv 2\sqrt{\alphaE\left(4 + 90\,\eta_{1/2} + 24\,\eta_1 + 2\,\eta_2\right)},
+    \label{eq:kappa_formula}
+    \end{equation}
+    where $4$ real Higgs, $90$ real fermionic, $24$ Standard Model gauge-boson, and $2$ graviton polarizations enter with relative area-law weights $\eta_s$. Evaluating Eq.~\eqref{eq:kappa_formula} at baseline $\alphaE = 0.02462$ (using full precision $0.024624$ gives $3.4092\,\lP$ in \texttt{2.1}; truncating to $0.02462$ in \texttt{8.2~m3b} gives $3.4089\,\lP$, a $0.009\%$ rounding offset) across three gauge-weight prescriptions ($\eta_{1/2} = \eta_2 = 1$) yields:
+    \begin{itemize}
+        \item \textbf{Baseline (\texttt{2.1}, $\Neff = 118$, no gravitons)}: $\kappaSM = \mathbf{3.4092 \pm 0.0452\,\lP}$ ($3.4089$ at truncated $\alpha_0$; for $N_{\mathrm{dof}} = 1$, $0.3138 \pm 0.0042\,\lP$; for $N_{\mathrm{dof}} = 248$, $4.9424 \pm 0.0656\,\lP$).
+        \item \textbf{Scheme~A (continuum $\eta_1 = 1$, $\Neff = 120.00$)}: $\kappa = \mathbf{3.4377\,\lP}$ ($+0.84\%$).
+        \item \textbf{Scheme~B (3b healthy-plateau unnormalized $\eta_1 = 1.2034$, $\Neff = 124.88$)}: $\kappa = \mathbf{3.5069\,\lP}$ ($+2.87\%$).
+        \item \textbf{Scheme~C (3b per-mode normalized $\eta_1 = 0.4489$, $\Neff = 106.77$)}: $\kappa = \mathbf{3.2427\,\lP}$ ($-4.88\%$).
+    \end{itemize}
+    Thus the complete gauge-scheme systematic envelope is $\kappaSM \in \mathbf{[3.243, 3.507]\,\lP}$ (matching Paper~3A~\cite{Paper3A} to all quoted digits, where the scheme spread translates to $\alphaE \in [0.02228, 0.02606]$ if absorbed into $\alphaE$ at fixed $\Neff = 118$, and shifts any reflective-branch GW250114 echo delay logarithmically by at most $\pm 0.16\,\mathrm{ms}$). If future 3D $E_8$ simulations of $s = 1/2$ domain-wall fermions yield $\eta_{1/2} \neq 1$, Eq.~\eqref{eq:kappa_formula} shifts $\kappaSM$ smoothly as $\delta\kappaSM/\kappaSM \approx 0.375\,(\eta_{1/2} - 1)$.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/fig1_area_law_kappa.pdf}
+\caption{Layer~A real-space 3D $E_8 \to H_3$ entanglement area laws and $\kappaSM$ calibration (\texttt{2.1} \& \texttt{8.2~m3b}). (a) $16$-observer off-origin scalar entanglement entropy $S_{\mathrm{vN}}(R)$ ($p = 1.960 \pm 0.054$, $\alphaE = 0.02462 \pm 0.00065$) versus $\mathbb{Z}^3$ ($0.02889$), contrasting the $-40.6\%$ singular-origin artifact at $R = 2.4a$. (b) Three-scheme gauge-weight calibration envelope $\kappaSM \in [3.243, 3.507]\,\lP$ from sparse 3D Maxwell ($E_{\mathrm{int}} = 7{,}290$, per-mode flux entropy $0.4489$ vs.~$\mathbb{Z}^3$ $0.4809$).}
+\label{fig:area_law_kappa}
+\end{figure}
+
+% ============================================================================
+\section{Layer A: Off-Origin CHM Causal Diamonds, Boost Isotropy, and UV-Cascade Diagnostics}
+\label{sec:chm_boost}
+% ============================================================================
+
+Engine~\texttt{7.1} (\texttt{e8\_phase7\_null\_cone\_collision.rs}, Householder--QL residual $7.778\times 10^{-15}$) audits four causal-diamond and relativistic-kinematics properties on 3D $E_8 \to H_3$ DEC complexes ($V_{\mathrm{int}} = 645$ in Module~1; $V_{\mathrm{int}} = 1{,}215$ in Module~4) alongside a 1+1D continuum-limit wavepacket benchmark (Figure~\ref{fig:chm_boost}):
+\begin{enumerate}
+    \item \textbf{Off-origin CHM modular Hamiltonian (Module~1)}: Centering spherical causal diamonds $D(R)$ at the generic off-origin point $(0.37, 0.53, 0.29)$ across $R = 2.09, 2.55, 3.00$ ($N_A = 35, 64, 112$), the discrete modular Hamiltonian matches the continuum Casini--Huerta--Myers local stress-energy profile~\cite{CasiniHuertaMyers2011} with $R^2$ rising from $0.6841 \to 0.7377 \to 0.8680$ ($\mathbb{Z}^3$: $0.8793$) while maintaining $\mathbf{99.9\%}$ spatial locality across all three radii ($\mathbb{Z}^3$: $100.0\%$). Entanglement-dominant modes localize sharply near the causal-diamond horizon ($\langle r\rangle/R = \mathbf{0.882}$ vs.~bulk $\mathbf{0.495}$), and the normalized intersection-angle directional CV at $R = 3.00$ is $18.05\%$ on $E_8$ versus $22.42\%$ on $\mathbb{Z}^3$.
+    \item \textbf{Emergent Lorentz boost isotropy and honest short-range foam trade-off (Module~4)}: Boosting wavepackets across $v/c \in [0.30, 0.97]$ ($p a \in [0.088, 1.117]$, $\gamma_{\mathrm{SR}} \in [1.048, 4.113]$) on $V_{\mathrm{int}} = 1{,}215$ ($E_8$) vs.~$1{,}213$ ($\mathbb{Z}^3$) demonstrates dramatic directional isotropy protection under boosts (Table~\ref{tab:boost_penington}): at $v/c = 0.85$ ($p a = 0.452$), directional CV is $\mathbf{0.0002\%}$ on $E_8$ versus $\mathbf{0.1258\%}$ on $\mathbb{Z}^3$ ($\mathbf{629\times}$ sharper), remaining $\mathbf{390\times}$ sharper at $v/c = 0.92$ ($0.0008\%$ vs.~$0.3123\%$) and $\mathbf{136\times}$ sharper at $v/c = 0.97$ ($0.0074\%$ vs.~$1.0078\%$). Candidly, two UV boundaries appear simultaneously: (i) at $v/c = 0.97$ ($p a = 1.117$), subluminal $E_8$ dispersion drives the effective invariant-mass ratio $m_{\mathrm{eff}}/m$ to $0.00000$ (lattice UV cutoff); and (ii) in an off-origin 3D short-range point-source pulse ($t = 3.80\,a/c$, $\sigma_0 = 0.95$, Module~4B), $E_8$ exhibits $20$-direction wavefront CV $\mathbf{6.175\%}$ versus $\mathbf{1.856\%}$ on $\mathbb{Z}^3$ (wavefront speed $0.8298c$ vs.~$0.8461c$, spacelike leakage $4.647\%$ vs.~$4.565\%$)---reproducing the exact microscopic aperiodic foam trade-off established in Paper~2's three-regime isotropy law.
+    \item \textbf{Continuum-limit UV cascade benchmark of Penington's critique (Module~2)}: Recent algebraic null-cone quantization proposals~\cite{Chandrasekaran2026} have prompted Geoff Penington's critique that finite-order algebraic steps do not by themselves distinguish gravity from non-renormalizable scalar field theories that fail to exist as continuum QFTs. Refining a 1+1D nonlinear wavepacket collision across $N_x = 256 \to 512 \to 1{,}024$ ($a \to a/2 \to a/4$) confirms this distinction directly: free massless ($0.000\%$) and renormalizable $\lambda\phi^4$ ($0.059\% \to 0.626\%$) remain UV-controlled, whereas non-renormalizable $\phi^6 + (\partial\phi)^4$ (C1)---though unitary and finite at every fixed spacing $a$---suffers a runaway UV cascade $\mathbf{26.7\% \to 77.8\% \to 85.3\%}$ (and weak gravity-mimic $\phi(\partial\phi)^2$ at $g = 0.22$ climbs $7.5\% \to 30.6\% \to 36.9\%$, blowing up immediately for $g \ge 0.42$), accompanied by exact 3+1D one-loop $\Lambda^2$ ($1.0\times \to 4.0\times \to 16.1\times$) and $\Lambda^4$ ($1.0\times \to 16.0\times \to 256.7\times$) cutoff scaling. This diagnostic motivates treating $a \sim \kappaSM\lP$ as a physical UV regulator rather than assuming a naive $a \to 0$ limit.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Momentum-boost directional isotropy on 3D $E_8 \to H_3$ ($V = 1{,}215$) vs.~$\mathbb{Z}^3$ ($V = 1{,}213$) and 1+1D continuum-limit UV cascade audit (\texttt{7.1} Modules~4 \& 2).}
+\label{tab:boost_penington}
+\vspace{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cccccc|lccc@{}}
+\toprule
+$v/c$ & $\gamma_{\mathrm{SR}}$ & $p a$ & $E_8$ CV [\%] & $\mathbb{Z}^3$ CV [\%] & $\mathbb{Z}^3/E_8$ & 1+1D Interaction & $N_x=256$ & $N_x=512$ & $N_x=1{,}024$ \\
+\midrule
+$0.50$ & $1.155$ & $0.162$ & $<10^{-4}$ & $0.0056$ & --- & A. Free massless & $0.000\%$ & $0.000\%$ & $0.000\%$ \\
+$0.70$ & $1.400$ & $0.274$ & $<10^{-4}$ & $0.0315$ & --- & B. Renorm.~$\lambda\phi^4$ & $0.059\%$ & $0.501\%$ & $0.626\%$ \\
+$\mathbf{0.85}$ & $1.898$ & $0.452$ & $\mathbf{0.0002}$ & $\mathbf{0.1258}$ & $\mathbf{629\times}$ & \textbf{C1. $\phi^6 + (\partial\phi)^4$} & $\mathbf{26.7\%}$ & $\mathbf{77.8\%}$ & $\mathbf{85.3\%}$ \\
+$\mathbf{0.92}$ & $2.552$ & $0.657$ & $\mathbf{0.0008}$ & $\mathbf{0.3123}$ & $\mathbf{390\times}$ & C2. $\phi(\partial\phi)^2$ ($g=0.22$) & $7.50\%$ & $30.6\%$ & $36.9\%$ \\
+$\mathbf{0.97}$ & $4.113$ & $1.117$ & $\mathbf{0.0074}$ & $\mathbf{1.0078}$ & $\mathbf{136\times}$$^\dagger$ & C3/C4 ($g = 0.42, 0.55$) & $100\%$ & $100\%$ & $100\%$ \\
+\bottomrule
+\end{tabular}
+}
+\vspace{2pt}
+\parbox{0.96\linewidth}{\scriptsize $^\dagger$At $v/c = 0.97$ ($p a = 1.117$), $E_8$'s subluminal dispersion drives the effective invariant-mass ratio $m_{\mathrm{eff}}/m$ to $0.00000$ (UV cutoff boundary).}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/fig2_chm_boost_penington.pdf}
+\caption{Layer~A relativistic boost isotropy and continuum-limit UV-cascade audit (\texttt{7.1}). (a) Directional boost CV across $v/c \in [0.50, 0.97]$ on $E_8 \to H_3$ versus $\mathbb{Z}^3$, achieving $629\times$ suppression at $v/c = 0.85$ and $136\times$ at $v/c = 0.97$. (b) Continuum-limit ($a \to a/4$) UV cascade growth in 1+1D wavepacket collisions contrasting renormalizable $\lambda\phi^4$ ($0.63\%$) against non-renormalizable $\phi^6 + (\partial\phi)^4$ ($26.7\% \to 85.3\%$) and $\phi(\partial\phi)^2$ ($7.5\% \to 36.9\%$).}
+\label{fig:chm_boost}
+\end{figure}
+
+% ============================================================================
+\section{Layer B: Flat-Space All-Four-Spin Logarithmic Anomalies and Two-Hop Isolation}
+\label{sec:flat_log}
+% ============================================================================
+
+In 4D flat space, the entanglement entropy of a spherical causal diamond of radius $R$ carries a universal logarithmic term $\Delta S = \gammalog\ln(R/a)$ determined by the $a$-type Weyl anomaly~\cite{Solodukhin2008,CasiniHuertaMyers2011,DonnellyWall2015,BenedettiCasini2019}:
+\begin{equation}
+\gammalog^{(0)} = -\frac{1}{90}, \qquad
+\begin{aligned}
+\gammalog^{(1/2)} &= -\frac{11}{90}\;\;\left(-\frac{11}{180}\text{ Weyl}\right),\\
+\gammalog^{(1)} &= -\frac{16}{45} - \frac{1}{3} = -\frac{31}{45},\qquad
+\gammalog^{(2,\mathrm{bulk})} = -\frac{61}{45}.
+\end{aligned}
+\label{eq:flat_four_spin}
+\end{equation}
+We audit the immunity of all four channels to the $E_8$ UV dispersion softening ($\eta_2 = -0.0815$) using two dedicated Layer~B engines (Table~\ref{tab:four_spin_master}, Figure~\ref{fig:flat_d1}):
+
+\begin{enumerate}
+    \item \textbf{Bosonic channels ($s = 0, 1, 2$) and Donnelly--Wall edge modes (\texttt{8.2~m3} Audits~3A--3B)}: Decomposing free fields into radial spherical harmonics ($N_r = 180$, $\ell \le 1{,}800$ plus analytic perturbative tail to $\ell = 200{,}000$; matrix/tail ratio $1.000000$ at $\ell = 1{,}800$, Householder--QL residual $6.44\times 10^{-15}$) confirms that introducing $E_8$ UV softening cuts the non-universal area coefficient by $\mathbf{-40.4\%}$ ($0.295422 \to 0.176001$), while leaving every universal logarithmic coefficient invariant to $\le 0.08\%$:
+    \begin{itemize}
+        \item Single radial channels ($\ell = 0, 1$): $+0.166727$ ($+0.04\%$ vs.~$+1/6$, dual-model diff $0.001\%$).
+        \item Scalar ($s = 0$): $-0.010478$ vs.~$-1/90 = -0.011111$ ($+5.70\%$ relative error due to the small absolute magnitude $|-1/90| = 0.0111$ relative to $O(6\times 10^{-4})$ finite-$N_r$ truncation; dual-model diff $0.029\%$).
+        \item Maxwell bulk ($s = 1$, $\ell \ge 1$) plus Donnelly--Wall $S^2$ electric-flux edge modes: extractable transverse photons give $-0.354409$ vs.~$-16/45$ ($+0.32\%$, diff $0.002\%$); $S^2$ edge modes give $-0.333332$ vs.~$-1/3$ ($0.000\%$, even as $E_8$ softening shifts the edge-mode area coefficient $c_{2,\mathrm{edge}}$ by $-17.8\%$ from $-0.50000$ to $-0.58892$); summing both yields total 4D Maxwell anomaly $\mathbf{-0.687741}$ vs.~$-31/45 = -0.688889$ ($\mathbf{+0.167\%}$, dual-model diff $0.001\%$).
+        \item Linearized graviton bulk ($s = 2$, $\ell \ge 2$, Benedetti--Casini~\cite{BenedettiCasini2019}): $\mathbf{-1.350896}$ vs.~$-61/45 = -1.355556$ ($\mathbf{+0.34\%}$, dual-model diff $0.077\%$).
+    \end{itemize}
+    \item \textbf{Dirac/Weyl fermion ($s = 1/2$) and the sharp D1 two-hop isolation law (\texttt{9A-m2b})}: On a radial lattice, single-sphere fermionic partial sums diverge logarithmically in angular momentum ($k \cdot 4k S_k$ climbs $403 \to 797 \to 1{,}210 \to 1{,}572$ for $k = 20 \to 160$, Audit~6B), whereas concentric-sphere mutual information $\frac{1}{2} I(R_A, R_B)$ separated by a lattice gap $d$ decays rapidly as $k^{-5.24} \to k^{-8.23}$. Using a real-symmetric 1D Wilson--Dirac Hamiltonian (no ad-hoc $/2$ doubling factor, $\|C^2 - C\| = 2.00\times 10^{-15}$; 1+1D single-channel check Audit~6A gives $+0.165126$ vs.~$+1/6$ [$-0.92\%$], contrasting naive undoubled $+0.327403$, exact $2\times$ doubling) over $N_r = 160$, $n_A \in [7, 21]$, $k_{\max} = 420$ (Audit~6C--6D):
+    \begin{itemize}
+        \item \textbf{Sharp D1 two-hop isolation ($d \ge 2 r_{\mathrm{hop}}$)}: Under $E_8$-softened Wilson--Dirac ($\gamma = -0.10$, hopping range $r_{\mathrm{hop}} = 2$, Model~C), gap $d = 2$ allows direct $2$-hop matrix elements to bridge across the annulus, destroying the logarithmic coefficient ($+1.532412$, $+1{,}353.8\%$ error!). Increasing to $d = 3$ restores $-0.120885$ ($+1.09\%$), and reaching the exact Lean~4 two-hop isolation bound $d = 4 = 2 r_{\mathrm{hop}}$ (\texttt{d1\_two\_hop\_iff}, Appendix~\ref{app:lean4}) locks
+        \begin{equation}
+        \begin{aligned}
+        \gammalog^{\mathrm{Dirac}}(E_8, d=4) &= \mathbf{-0.121907}\;\;(\text{vs. } -\tfrac{11}{90},\; +0.26\%),\\
+        \gammalog^{\mathrm{Weyl}} &= \mathbf{-0.060953}\;\;(\text{vs. } -\tfrac{11}{180},\; +0.26\%).
+        \end{aligned}
+        \label{eq:dirac_log}
+        \end{equation}
+        \item \textbf{Non-universal vs.~universal separation}: At $d = 4$, switching on $E_8$ softening shifts the non-universal area coefficient $c_2$ by $-1.16\%$ while shifting $\gammalog$ by only $0.139\%$; doubling the gap $d = 2 \to 4$ (Model~B) collapses $c_2$ by $-75.10\%$ ($\propto 1/d^2$) while shifting $\gammalog$ by only $0.447\%$.
+    \end{itemize}
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/fig3_flat_four_spin_d1.pdf}
+\caption{Layer~B flat-space all-four-spin logarithmic anomalies and D1 two-hop isolation (\texttt{8.2~m3} \& \texttt{9A-m2b}). (a) Measured $E_8$-softened flat-space logarithmic coefficients versus exact QFT predictions across all four spins ($-\frac{1}{90}, -\frac{11}{90}, -\frac{31}{45}, -\frac{61}{45}$). (b) Concentric-sphere gap convergence for $E_8$-softened Wilson--Dirac ($r_{\mathrm{hop}} = 2$): direct $2$-hop bridging explodes at $d = 2$ ($+1{,}354\%$), converging to $+0.26\%$ at the exact two-hop isolation threshold $d = 4 = 2 r_{\mathrm{hop}}$.}
+\label{fig:flat_d1}
+\end{figure}
+
+% ============================================================================
+\section{Layer B: Curved 4D Euclidean Schwarzschild, GPY Negative Mode, and Ashoke Sen's $+\frac{106}{45}\ln A_H$}
+\label{sec:bh_sen}
+% ============================================================================
+
+On a four-dimensional non-extremal Euclidean Schwarzschild black hole (Euler characteristic $\chi = 2$, Ricci-flat $R_{\mu\nu} = 0$, horizon Kretschmann scalar $K(r_H) = R_{\mu\nu\rho\sigma}^2 r_H^4 = 12$, integrated $\int \mathrm{d}^4x\sqrt{g}\,R_{\mu\nu\rho\sigma}^2 = 32\pi^2\chi = 64\pi^2$), Ashoke Sen~\cite{Sen2012} established the exact one-loop logarithmic corrections in terms of the horizon length scale $a \propto r_H$ ($\ln A_H = 2\ln a$):
+\begin{align}
+\Delta S_{\mathrm{mixed}}(M, \vec{Q}) &= \left[\Cloc - \frac{1}{2}(D - 4) - \frac{1}{2}(D - 4)\,n_V\right]\ln a
+\;\overset{D=4}{=}\; \frac{1}{2}\,\Cloc\,\ln A_H, \label{eq:sen_mixed} \\
+\Delta S_{\mathrm{singlet}}(M, \vec{Q}) &= \left[\Cloc - \frac{1}{2}(D - 2)\,N_R\right]\ln a
+\;\overset{D=4}{=}\; \left(\frac{1}{2}\,\Cloc - \frac{3}{2}\right)\ln A_H, \label{eq:sen_singlet}
+\end{align}
+where $N_R = (D-1)(D-2)/2 = 3$ counts the $SO(3)$ rotational zero-mode generators. Crucially, at $D = 4$ the non-local zero-mode terms in the fixed-mass mixed ensemble (Eq.~\eqref{eq:sen_mixed}, Eq.~(1.4) of Ref.~\cite{Sen2012}) vanish identically, so $\Delta S_{\mathrm{mixed}}/\ln A_H = \frac{1}{2}\Cloc = \frac{1}{6} b_4(r_H)$ (where $a_4(x) = (4\pi)^{-2} c_{\mathrm{op}} R_{\mu\nu\rho\sigma}^2(x)$ and $b_4(r_H) \equiv 12\,c_{\mathrm{op}}$), whereas restricting to the $J = 0$ singlet ensemble (Eq.~\eqref{eq:sen_singlet}, Eq.~(1.5) of Ref.~\cite{Sen2012}) subtracts $\frac{3}{2}\ln A_H$ ($+\frac{106}{45} - \frac{3}{2} = +\frac{77}{90}$).
+
+Engine~\texttt{8.2~m4} evaluates the explicit discrete spectral heat kernels of all four spin operators on 4D Euclidean Schwarzschild with zero hardcoded Seeley--DeWitt coefficients (Table~\ref{tab:four_spin_master}, Figure~\ref{fig:bh_sen}):
+\begin{enumerate}
+    \item \textbf{Background geometry and Gross--Perry--Yaffe (1982) negative mode (Audit~4-0)}: Discrete tensor audits confirm $\chi = 2.000000$, $K(r_H) = 12.0000$, $\mathrm{Ricci} = \mathrm{Bianchi} = \mathrm{Clifford} = 0$, $\mathrm{tr}(E) = 8.88\times 10^{-16}$, and $\mathrm{tr}(E^2)/K = 3.000000$; an $\mathbb{R}^2 \times S^2$ benchmark recovers $b_0 = 1.000000$, $b_2 = +0.333332$ ($+\frac{1}{3}$), and $b_4 = +0.066697$ ($+\frac{1}{15}$). On the Lichnerowicz tensor operator $\Delta_L$, the solver captures \emph{exactly one} negative mode at
+    \begin{equation}
+    \lambda_{\mathrm{GPY}} = \mathbf{-0.76661 / r_H^2} \quad (\text{exact GPY~\cite{GrossPerryYaffe1982}: } -0.76772/r_H^2,\; +0.14\%\text{ error}),
+    \label{eq:gpy_mode}
+    \end{equation}
+    with trace fraction $2.15\times 10^{-15}$ (pure TT), while the $3\times 3$ trace-sector ground state matches the $\ell = 0$ scalar eigenvalue $0.075293$ to $9.73\times 10^{-12}$.
+    \item \textbf{All-four-spin Schwarzschild heat-kernel bridge (Audits~4A \& 4C)}: Extracting $b_0, b_2, b_4(r_H)$ with exact Faddeev--Popov ghost subtractions ($\Delta_1 - 2\Delta_0$ for Maxwell, $\Delta_L - 2\Delta_1$ for pure gravity) verifies $b_2 \approx 0$ ($\le 4.8\times 10^{-4}$, Ricci-flatness) and matches Sen's exact rational coefficients across every spin and ensemble (Table~\ref{tab:four_spin_master}): pure gravity mixed ensemble $\mathbf{+2.353797\,\ln A_H}$ vs.~$+\frac{106}{45} = +2.355556$ ($\mathbf{-0.0747\%}$), $J = 0$ singlet $+0.853797$ vs.~$+\frac{77}{90}$ ($-0.206\%$), astrophysical gravity+photon $+2.209299$ vs.~$+\frac{199}{90}$ ($-0.082\%$), and high-energy massless Standard Model ($4$ real Higgs, $45$ Weyl, $12$ gauge + gravity) $+1.542640$ vs.~$+\frac{37}{24}$ ($+0.063\%$).
+    \item \textbf{Selective UV invariance under $E_8$ dispersion softening (Audit~4B)}: Applying smooth $E_8$ UV softening ($\eta_2 = -0.0815$) on $\mathbb{R}^2 \times S^2$ shifts the vacuum-energy coefficient $a_0$ by $\mathbf{+24.63\%}$ and the area-law / induced-$G_N$ coefficient $a_2$ by $\mathbf{+8.59\%}$, while leaving the universal logarithmic anomaly $a_4$ unchanged to $\mathbf{-0.0483\%}$ ($0.066667 \to 0.066634$). Across $a/r_H \in \{0.030, 0.015, 0.005, 0.000\}$ on 4D Schwarzschild pure gravity, $b_0(E_8)/b_0$ drifts from $1.007220 \to 1.000000$, while $\Delta S_{\mathrm{grav}}/\ln A_H$ stays locked between $+2.354228$ ($-0.0564\%$) and $+2.353797$ ($-0.0747\%$).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Master all-four-spin bridge across flat causal diamonds (\texttt{8.2~m3}, \texttt{9A-m2b}) and curved 4D Euclidean Schwarzschild black holes (\texttt{8.2~m4}), showing exact rational predictions (machine-checked in Lean~4 \texttt{Link~5}, Appendix~\ref{app:lean4}), measured values under $E_8$ UV softening, and relative errors.}
+\label{tab:four_spin_master}
+\vspace{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Spin / Ensemble & Flat Theory ($\ln R$) & Flat Measured ($E_8$) & Flat Err & Schwarzschild Theory ($\ln A_H$) & Schw.~Measured & Schw.~Err \\
+\midrule
+$s = 0$ real scalar & $-\frac{1}{90}$ ($-0.011111$) & $-0.010478$ (3A) / $-0.010141$ (MI) & $+5.70\% / +8.74\%$ & $+\frac{1}{90}$ ($+0.011111$) & $+0.011069$ & $-0.376\%$ \\
+$s = 1/2$ Dirac & $-\frac{11}{90}$ ($-0.122222$) & $\mathbf{-0.121907}$ ($d=4$) & $\mathbf{+0.26\%}$ & $+\frac{7}{180}$ ($+0.038889$) & $+0.039046$ & $+0.405\%$ \\
+$s = 1/2$ single Weyl & $-\frac{11}{180}$ ($-0.061111$) & $-0.060953$ ($d=4$) & $+0.26\%$ & $+\frac{7}{360}$ ($+0.019444$) & $+0.019523$ & $+0.405\%$ \\
+$s = 1$ Maxwell (bulk + edge) & $-\frac{31}{45}$ ($-0.688889$) & $\mathbf{-0.687741}$ ($-\frac{16}{45}-\frac{1}{3}$) & $\mathbf{+0.17\%}$ & $-\frac{13}{90}$ ($-0.144444$) & $-0.144498$ & $-0.037\%$ \\
+$s = 2$ pure gravity (mixed) & $-\frac{61}{45}$ ($-1.355556$)$^\dagger$ & $\mathbf{-1.350896}$ (bulk) & $\mathbf{+0.34\%}$ & $\mathbf{+\frac{106}{45}}$ ($+2.355556$) & $\mathbf{+2.353797}$ & $\mathbf{-0.075\%}$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Curved 4D Schwarzschild composite ensembles (\texttt{8.2~m4} Audit~4C)}} \\
+Pure gravity $J=0$ singlet & --- & --- & --- & $+\frac{77}{90}$ ($+0.855556$) & $+0.853797$ & $-0.206\%$ \\
+Astrophysical (grav + $\gamma$) & --- & --- & --- & $+\frac{199}{90}$ ($+2.211111$) & $+2.209299$ & $-0.082\%$ \\
+Massless SM + gravity & --- & --- & --- & $+\frac{37}{24}$ ($+1.541667$) & $+1.542640$ & $+0.063\%$ \\
+\bottomrule
+\end{tabular}
+}
+\vspace{2pt}
+\parbox{0.96\linewidth}{\scriptsize $^\dagger$Benedetti--Casini~\cite{BenedettiCasini2019} extractable bulk spin-2 ($\ell \ge 2$); gravitational diffeomorphism edge-mode ambiguity is separate.}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/fig4_schwarzschild_sen_uv.pdf}
+\caption{Layer~B curved 4D Euclidean Schwarzschild heat-kernel bridge and selective UV invariance (\texttt{8.2~m4}). (a) Measured vs.~exact Ashoke Sen logarithmic coefficients ($\ln A_H$) across all four spins and composite ensembles, highlighting $+\frac{106}{45}$ ($-0.075\%$) and contrasting loop quantum gravity ($-\frac{3}{2}$, opposite sign). (b) Selective impact of $E_8$ UV softening ($\eta_2 = -0.0815$) on $\mathbb{R}^2 \times S^2$: non-universal $a_0$ ($+24.63\%$) and $a_2$ ($+8.59\%$) shift strongly, while universal $a_4$ stays invariant to $-0.0483\%$.}
+\label{fig:bh_sen}
+\end{figure}
+
+% ============================================================================
+\section{Discussion, Limitations, and Conclusions}
+\label{sec:conclusions}
+% ============================================================================
+
+We consolidate five open boundaries and summarize our findings:
+\begin{enumerate}
+    \item \textbf{Direct 3D real-space area laws for $s = 1/2$ and $s = 2$}: While Layer~A directly establishes real-space 3D $E_8 \to H_3$ area laws for $s = 0$ (\texttt{2.1}) and $s = 1$ (\texttt{8.2~m3b}), measuring $\eta_{1/2}$ on 4+1D domain-wall fermions and $\eta_2$ on conforming $P_1 \to \text{Regge}$ gravitons in real 3D space remains an open computational step (parameterized transparently by Eq.~\eqref{eq:kappa_formula}).
+    \item \textbf{Induced gravity vs.~bare $1/G_{\mathrm{bare}}$}: Setting $\aeff = \kappaSM\lP = 3.4092\,\lP$ assumes $1/G_{\mathrm{bare}} = 0$; any positive bare coupling turns $\kappaSM$ into an upper bound on $\aeff$.
+    \item \textbf{Layer~B reduction vs.~full 4D curved quasicrystal}: Our universal logarithmic anomaly audits (Sections~\ref{sec:flat_log}--\ref{sec:bh_sen}) verify UV-regulator invariance in radial spherical harmonics and 4D Euclidean Schwarzschild heat kernels modified by $E_8$ softening; extracting $O(10^{-2})$ logarithmic terms directly from an unreduced 3D/4D aperiodic quasicrystal mesh remains beyond current patch radii ($R/a \le 4.2$).
+    \item \textbf{Microscopic wavefront foam and UV boost cutoff}: As established in Section~\ref{sec:chm_boost}, $E_8 \to H_3$ gains $136\times\text{--}629\times$ boost isotropy over $\mathbb{Z}^3$ while paying an honest $6.175\%$ short-range point-source wavefront foam and a UV mass-ratio cutoff near $p a \approx 1.1$.
+    \item \textbf{Closed cross-paper chain}: Together with Paper~2~\cite{Paper2} (3D DEC/Regge lattice field theory) and Paper~3A~\cite{Paper3A} (conforming Regge gravity and GW250114 echo screening), this work closes the semiclassical entanglement-to-horizon link: $\alphaE = 0.02462 \pm 0.00065$ and $\kappaSM \in [3.243, 3.507]\,\lP$ are derived with full sparse 3D Maxwell gauge-scheme bounds, while all four flat-space ($-\frac{1}{90}, -\frac{11}{90}, -\frac{31}{45}, -\frac{61}{45}$) and curved Schwarzschild ($+\frac{1}{90}, +\frac{7}{180}, -\frac{13}{90}, +\frac{106}{45}$) one-loop logarithmic coefficients are verified against $E_8$ UV dispersion softening.
+\end{enumerate}
+
+\paragraph{Reproducibility Statement.}
+All six engines are single-file, zero-external-dependency Rust programs compiling cleanly with \texttt{rustc -O} ($0$ errors, $0$ warnings; total default runtime $133.87\,\mathrm{s}$) and reproducing their archived numerical tokens bit-for-bit. Complete source code, unmodified English execution logs, pure-\LaTeX{} figure scripts, Lean~4 verification files (\texttt{Link~5} and \texttt{d1\_two\_hop\_iff}), and automated CI checks will be archived publicly upon release at \url{https://github.com/kqalea/e8-multispin-bh-entropy} (Zenodo Concept DOI: \texttt{[INSERT-ZENODO-DOI-ON-v1.0.0-TAG]}).
+
+% ============================================================================
+\appendix
+\section{Auxiliary Lean~4 Symbolic Verification (\texttt{Link~5} and \texttt{D1})}
+\label{app:lean4}
+% ============================================================================
+
+As an auxiliary symbolic check on the exact rational identities used in Sections~\ref{sec:flat_log} and~\ref{sec:bh_sen}, we formalized $18$ theorems in \path{E8Core/Link5_QuantumEntropy.lean} together with the two-hop separation theorem \texttt{d1\_two\_hop\_iff} in \path{E8Core/Link4_CliffordDW.lean} using \textbf{Lean~4} (\texttt{v4.36.0} with \texttt{Mathlib v4.36.0}; zero \texttt{sorry}, zero \texttt{native\_decide}, axioms strictly inside \texttt{\{propext, Classical.choice, Quot.sound\}}). Consistent with Paper~2~\cite{Paper2}, these theorems verify known textbook rational identities and elementary combinatorial bounds rather than new mathematics or binary refinement:
+\begin{itemize}\raggedright
+    \item \textbf{Flat-space four-spin identities (6 theorems + ordering)}: \texttt{flat\_scalar\_value} ($-\frac{1}{90}$), \texttt{flat\_dirac\_value} ($-\frac{11}{90}$), \texttt{flat\_weyl\_value} ($-\frac{11}{180}$), \texttt{flat\_vector\_two\_pol} ($-\frac{16}{45}$), \texttt{flat\_vector\_with\_edge} ($-\frac{16}{45} - \frac{1}{3} = -\frac{31}{45}$), \texttt{flat\_graviton\_value} ($-\frac{61}{45}$), and strict hierarchy \texttt{flat\_order}.
+    \item \textbf{Curved 4D Schwarzschild Sen coefficients (11 theorems)}: \texttt{cBH\_pure\_gravity} ($+\frac{106}{45}$), \texttt{cBH\_singlet} ($+\frac{106}{45} - \frac{3}{2} = +\frac{77}{90}$), \texttt{cBH\_increment\_scalar} ($+\frac{1}{90}$), \texttt{cBH\_increment\_dirac} ($+\frac{7}{180}$), \texttt{cBH\_increment\_vector} ($-\frac{13}{90}$), additivity lemmas \texttt{cBH\_add\_scalar}, \texttt{cBH\_add\_dirac}, \texttt{cBH\_add\_vector}, \texttt{cBH\_astrophysical} ($+\frac{199}{90}$), \texttt{cBH\_standard\_model} ($+\frac{37}{24}$), and sign positivity \texttt{cBH\_pure\_gravity\_pos}.
+    \item \textbf{Two-hop mutual-information isolation (1 theorem)}: \texttt{d1\_two\_hop\_iff} (Theorem~4.3(b) in \path{Link4_CliffordDW.lean}), proving that zero direct $r_{\mathrm{hop}}$-range matrix coupling between concentric annuli separated by $d$ sites holds if and only if $d \ge 2 r_{\mathrm{hop}}$ (directly explaining the $d = 2$ blow-up vs.~$d = 4$ convergence in Section~\ref{sec:flat_log}).
+\end{itemize}
+
+\section*{Acknowledgments}
+The author acknowledges the use of AI-assisted large language models for code review, documentation, and manuscript editing. All scientific decisions, numerical executions, physical interpretations, and final verification of every reported number were performed by the author.
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Bombelli1986}
+L.~Bombelli, R.~K.~Koul, J.~Lee, and R.~D.~Sorkin,
+\textit{Quantum source of entropy for black holes},
+Phys.\ Rev.\ D \textbf{34}, 373 (1986).
+
+\bibitem{Srednicki1993}
+M.~Srednicki,
+\textit{Entropy and area},
+Phys.\ Rev.\ Lett.\ \textbf{71}, 666 (1993), \texttt{arXiv:hep-th/9303048}.
+
+\bibitem{Jacobson1994}
+T.~Jacobson,
+\textit{Black hole entropy and induced gravity},
+\texttt{arXiv:gr-qc/9404039} (1994).
+
+\bibitem{SusskindUglum1994}
+L.~Susskind and J.~Uglum,
+\textit{Black hole entropy in canonical quantum gravity and superstring theory},
+Phys.\ Rev.\ D \textbf{50}, 2700 (1994), \texttt{arXiv:hep-th/9401070}.
+
+\bibitem{FrolovFursaev1997}
+V.~P.~Frolov and D.~V.~Fursaev,
+\textit{Mechanism of generation of black hole entropy in Sakharov's induced gravity},
+Phys.\ Rev.\ D \textbf{56}, 2212 (1997), \texttt{arXiv:hep-th/9703178}.
+
+\bibitem{Solodukhin2008}
+S.~N.~Solodukhin,
+\textit{Entanglement entropy, conformal invariance and extrinsic geometry},
+Phys.\ Lett.\ B \textbf{665}, 305 (2008), \texttt{arXiv:0802.3117}.
+
+\bibitem{Solodukhin2011}
+S.~N.~Solodukhin,
+\textit{Entanglement entropy of black holes},
+Living Rev.\ Rel.\ \textbf{14}, 8 (2011), \texttt{arXiv:1104.3712}.
+
+\bibitem{CasiniHuertaMyers2011}
+H.~Casini, M.~Huerta, and R.~C.~Myers,
+\textit{Towards a derivation of holographic entanglement entropy},
+JHEP \textbf{05}, 036 (2011), \texttt{arXiv:1102.0440}.
+
+\bibitem{CasiniHuertaRosabal2014}
+H.~Casini, M.~Huerta, and J.~A.~Rosabal,
+\textit{Remarks on entanglement entropy for gauge fields},
+Phys.\ Rev.\ D \textbf{89}, 085012 (2014), \texttt{arXiv:1312.1183}.
+
+\bibitem{DonnellyWall2015}
+W.~Donnelly and A.~C.~Wall,
+\textit{Entanglement entropy of electromagnetic edge modes},
+Phys.\ Rev.\ Lett.\ \textbf{114}, 111603 (2015), \texttt{arXiv:1412.1895}.
+
+\bibitem{SoniTrivedi2016}
+R.~M.~Soni and S.~P.~Trivedi,
+\textit{Aspects of entanglement entropy for gauge theories},
+JHEP \textbf{01}, 136 (2016), \texttt{arXiv:1510.07455}.
+
+\bibitem{BenedettiCasini2019}
+D.~Benedetti and H.~Casini,
+\textit{Entanglement entropy of linearized gravitons in a sphere},
+Phys.\ Rev.\ D \textbf{101}, 045004 (2020), \texttt{arXiv:1908.01800}.
+
+\bibitem{GrossPerryYaffe1982}
+D.~J.~Gross, M.~J.~Perry, and L.~G.~Yaffe,
+\textit{Instability of flat space at finite temperature},
+Phys.\ Rev.\ D \textbf{25}, 330 (1982).
+
+\bibitem{Sen2012}
+A.~Sen,
+\textit{Logarithmic corrections to Schwarzschild and other non-extremal black hole entropy in different dimensions},
+JHEP \textbf{04}, 156 (2013), \texttt{arXiv:1205.0971}.
+
+\bibitem{Chandrasekaran2026}
+V.~Chandrasekaran,
+\textit{An algebraic quantization of gravity from the null cone},
+\texttt{arXiv:2611.34924} (2026).
+
+\bibitem{Paper2}
+Y.-F.~Chen,
+\textit{Lattice field theory on three-dimensional $E_8 \to H_3$ icosahedral quasicrystals: real-time gauge--Higgs--fermion dynamics, $\ell = 4$ isotropy audits, and non-periodic regulator trade-offs},
+Zenodo Concept DOI \texttt{10.5281/zenodo.24734895} (2026).
+
+\bibitem{Paper3A}
+Y.-F.~Chen,
+\textit{Conforming Regge gravity, spin-2 isotropy, and near-horizon echo screening on a three-dimensional $E_8 \to H_3$ quasicrystal},
+Zenodo Concept DOI \texttt{10.5281/zenodo.24750508} (2026).
+
+\bibitem{Hirani2003}
+A.~N.~Hirani,
+\textit{Discrete Exterior Calculus},
+Ph.D.\ thesis, California Institute of Technology (2003).
+
+\bibitem{KaulMajumdar2000}
+R.~K.~Kaul and P.~Majumdar,
+\textit{Logarithmic correction to the Bekenstein--Hawking entropy},
+Phys.\ Rev.\ Lett.\ \textbf{84}, 5255 (2000), \texttt{arXiv:gr-qc/0002040}.
+
+\bibitem{CasiniHuerta2009}
+H.~Casini and M.~Huerta,
+\textit{Entanglement entropy in free quantum field theory},
+J.\ Phys.\ A \textbf{42}, 504007 (2009), \texttt{arXiv:0905.2562}.
+
+\end{thebibliography}
+
+\end{document}

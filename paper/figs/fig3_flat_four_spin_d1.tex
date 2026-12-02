@@ -1,0 +1,58 @@
+\documentclass[border={4pt 6pt 4pt 4pt}]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{cE8}{RGB}{20,90,160}
+\definecolor{cZ3}{RGB}{190,60,40}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.2cm},
+  width=7.4cm, height=5.8cm,
+  tick label style={font=\scriptsize}, label style={font=\small},
+  title style={font=\small},
+  legend style={font=\scriptsize, draw=gray!40, fill=white, fill opacity=0.94,
+                text opacity=1, cells={anchor=west}},
+  grid=major, grid style={gray!20},
+]
+\nextgroupplot[
+  title={(a) flat causal-diamond $-\gamma_{\log}$},
+  ymode=log,
+  log origin=infty,
+  ybar, bar width=10pt,
+  symbolic x coords={s0, s12, s1, s2},
+  xtick={s0, s12, s1, s2},
+  xticklabels={$s{=}0$, $s{=}\frac{1}{2}$, $s{=}1$, $s{=}2$},
+  ylabel={$|\gamma_{\log}|$ (negative sign)},
+  enlarge x limits=0.22,
+  ymin=4e-3, ymax=28,
+  legend pos=north west,
+]
+\addplot[fill=cE8!75, draw=cE8!90!black] coordinates {
+  (s0,0.010478) (s12,0.121907) (s1,0.687741) (s2,1.350896) };
+\addlegendentry{$E_8$-softened measured}
+\addplot[only marks, mark=*, mark size=2.3pt, color=cZ3] coordinates {
+  (s0,0.011111) (s12,0.122222) (s1,0.688889) (s2,1.355556) };
+\addlegendentry{exact QFT ($\frac{1}{90},\frac{11}{90},\frac{31}{45},\frac{61}{45}$)}
+
+\nextgroupplot[
+  title={(b) D1 two-hop isolation ($r_{\mathrm{hop}} = 2$)},
+  ymode=log,
+  xlabel={concentric-sphere gap $d$ [sites]},
+  ylabel={Dirac $|\Delta\gamma_{\log}/\gamma_{\log}|$ [\%]},
+  xtick={2,3,4}, xticklabels={$d{=}2$,$d{=}3$,$d{=}4$},
+  xmin=1.6, xmax=4.4, ymin=0.05, ymax=30000,
+  legend pos=north east,
+]
+\addplot[color=cZ3, mark=square*, mark size=2.2pt, thick] coordinates {
+  (2,1353.79) (3,1.09) (4,0.26) };
+\addlegendentry{Model~C ($E_8$ Wilson, $r_{\mathrm{hop}}{=}2$)}
+\addplot[color=cE8, mark=*, mark size=2.2pt, thick, dashed] coordinates {
+  (2,0.33) (3,0.16) (4,0.12) };
+\addlegendentry{Model~B (std.~Wilson, $r_{\mathrm{hop}}{=}1$)}
+\node[font=\scriptsize, color=cZ3, anchor=west] at (axis cs:2.12,200) {2-hop bridge!};
+\node[font=\scriptsize, color=cZ3, anchor=south east] at (axis cs:4.15,0.60) {$d{=}4$: $+0.26\%$};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

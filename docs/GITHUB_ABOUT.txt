@@ -1,0 +1,1 @@
+Zero-dependency Rust suite of 6 entanglement-entropy engines on 3D E8 -> H3 icosahedral quasicrystals: 16-observer area law and kappa_SM, CHM modular diamonds and Lorentz-boost isotropy, four-spin universal log anomalies, GPY negative mode and the Sen 106/45 ln A_H bridge.

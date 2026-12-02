@@ -1,0 +1,57 @@
+\documentclass[border={4pt 6pt 4pt 4pt}]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{cE8}{RGB}{20,90,160}
+\definecolor{cZ3}{RGB}{190,60,40}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.2cm},
+  width=7.4cm, height=5.8cm,
+  tick label style={font=\scriptsize}, label style={font=\small},
+  title style={font=\small},
+  legend style={font=\scriptsize, draw=gray!40, fill=white, fill opacity=0.94,
+                text opacity=1, cells={anchor=west}},
+  grid=major, grid style={gray!20},
+]
+\nextgroupplot[
+  title={(a) 4D Schwarzschild $\Delta S / \ln A_H$},
+  ybar, bar width=10pt,
+  symbolic x coords={Grav, SM, Sing, Max, LQG},
+  xtick={Grav, SM, Sing, Max, LQG},
+  xticklabels={Grav, SM, $J{=}0$, Max, LQG},
+  ylabel={coefficient of $\ln A_H$},
+  enlarge x limits=0.18,
+  ymin=-1.9, ymax=2.85,
+  legend pos=south west,
+]
+\addplot[fill=cE8!75, draw=cE8!90!black] coordinates {
+  (Grav,2.353797) (SM,1.542640) (Sing,0.853797) (Max,-0.144498) };
+\addlegendentry{\texttt{8.2~m4} measured}
+\addplot[only marks, mark=*, mark size=2.3pt, color=cZ3] coordinates {
+  (Grav,2.355556) (SM,1.541667) (Sing,0.855556) (Max,-0.144444) (LQG,-1.500000) };
+\addlegendentry{Sen exact / LQG ($-\frac{3}{2}$)}
+\addplot[gray!60, thick, sharp plot, update limits=false] coordinates {(Grav,0) (LQG,0)};
+
+\nextgroupplot[
+  title={(b) selective $E_8$ UV softening ($\mathbb{R}^2\times S^2$)},
+  ymode=log,
+  log origin=infty,
+  ybar, bar width=16pt,
+  symbolic x coords={a0, a2, a4},
+  xtick={a0, a2, a4},
+  xticklabels={$a_0$ (vac.), $a_2$ ($1/G_N$), $a_4$ (log)},
+  ylabel={$|\Delta b_k / b_k|$ [\%]},
+  enlarge x limits=0.28,
+  ymin=1e-2, ymax=90,
+]
+\addplot[fill=cZ3!70, draw=cZ3!90!black] coordinates {
+  (a0,24.63) (a2,8.59) (a4,0.0483) };
+\node[font=\scriptsize, anchor=south] at (axis cs:a0,27) {$+24.6\%$};
+\node[font=\scriptsize, anchor=south] at (axis cs:a2,9.8) {$+8.59\%$};
+\node[font=\scriptsize, anchor=south, color=cE8] at (axis cs:a4,0.065) {$-0.048\%$};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

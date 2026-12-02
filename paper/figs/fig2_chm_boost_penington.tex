@@ -1,0 +1,58 @@
+\documentclass[border={4pt 6pt 4pt 4pt}]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{cE8}{RGB}{20,90,160}
+\definecolor{cZ3}{RGB}{190,60,40}
+\definecolor{cGr}{RGB}{30,130,80}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.2cm},
+  width=7.4cm, height=5.8cm,
+  tick label style={font=\scriptsize}, label style={font=\small},
+  title style={font=\small},
+  legend style={font=\scriptsize, draw=gray!40, fill=white, fill opacity=0.94,
+                text opacity=1, cells={anchor=west}},
+  grid=major, grid style={gray!20},
+]
+\nextgroupplot[
+  title={(a) Lorentz-boost directional CV},
+  ymode=log,
+  xlabel={boost velocity $v / c$},
+  ylabel={directional CV [\%]},
+  xmin=0.45, xmax=1.01, ymin=8e-5, ymax=6.0,
+  legend pos=north west,
+]
+\addplot[color=cZ3, mark=square*, mark size=2.1pt, thick] coordinates {
+  (0.50,0.0056) (0.70,0.0315) (0.85,0.1258) (0.92,0.3123) (0.97,1.0078) };
+\addlegendentry{$\mathbb{Z}^3$ ($V=1{,}213$)}
+\addplot[color=cE8, mark=*, mark size=2.1pt, thick] coordinates {
+  (0.85,0.0002) (0.92,0.0008) (0.97,0.0074) };
+\addlegendentry{$E_8 \rightarrow H_3$ ($V=1{,}215$)}
+\node[font=\scriptsize, color=cE8, anchor=west] at (axis cs:0.52,0.0006) {$629\times$ at $v{=}0.85c$};
+\node[font=\scriptsize, color=cE8, anchor=west] at (axis cs:0.52,0.00022) {$136\times$ at $v{=}0.97c$};
+
+\nextgroupplot[
+  title={(b) 1+1D continuum-limit UV cascade},
+  xmode=log,
+  xlabel={grid resolution $N_x$ ($a \propto 1/N_x$)},
+  ylabel={UV energy cascade [\%]},
+  xtick={256,512,1024}, xticklabels={256,512,1024},
+  ytick={0,25,50,75,100},
+  xmin=210, xmax=1250, ymin=-5, ymax=135,
+  legend pos=north west,
+]
+\addplot[color=cZ3, mark=square*, mark size=2.1pt, thick] coordinates {
+  (256,26.682) (512,77.801) (1024,85.262) };
+\addlegendentry{C1: $\phi^6 + (\partial\phi)^4$}
+\addplot[color=orange!85!black, mark=triangle*, mark size=2.3pt, thick] coordinates {
+  (256,7.499) (512,30.629) (1024,36.858) };
+\addlegendentry{C2: $\phi(\partial\phi)^2$ ($g{=}0.22$)}
+\addplot[color=cE8, mark=*, mark size=2.1pt, thick, dashed] coordinates {
+  (256,0.059) (512,0.501) (1024,0.626) };
+\addlegendentry{B: renorm.~$\lambda\phi^4$}
+\end{groupplot}
+\end{tikzpicture}
+\end{document}
