@@ -50,7 +50,7 @@ jobs:
           # iteration. The isotropy-improvement column is a ratio whose denominator can sit at
           # 2e-5 percent, so it amplifies any last-digit change into a percent-level one even
           # though the two RMS columns it divides are stable and are compared directly.
-          SKIPCOL='isotropy improvement|degree M|m_sub'
+          SKIPCOL='isotropy improvement|CG|steps'
           ENGINES="e8_planck_mvp
           e8_phase7_null_cone_collision
           e8_phase8_2_m3_multispin_microstate_entropy

@@ -150,6 +150,12 @@ TIMING_SEG = re.compile(
     r"|Total time\s+[0-9.]+\s*s"
     r"|\[[0-9.]+s\]"
     r"|(?<![A-Za-z])Audit [0-9A-Z]{1,3}\s+[0-9.]+\s*s"
+    # Adaptive iteration counts, not physical quantities. m_sub and degree M are chosen by a
+    # floating-point convergence test inside the Chebyshev solver, so a different libm can
+    # legitimately take one iteration more or fewer while every value those iterations produce
+    # is identical. They are excluded here for the same reason wall-clock timings are.
+    r"|m_sub\s*=\s*[0-9]+"
+    r"|degree\s+M\s*=\s*[0-9]+"
 )
 
 
