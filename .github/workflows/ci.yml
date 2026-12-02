@@ -67,6 +67,13 @@ jobs:
                  --fp-skip-col "$SKIPCOL"; then
               echo "  RESULT: $e OK"
             else
+              echo "  ---- full comparator output for $e ----"
+              python3 tools/compare_log_numbers.py "logs/$e.log" "$RUNNER_TEMP/$e.out" \
+                 --fp-floor 1e-6 --fp-rel 0.005 --fp-rounded \
+                 --fp-zero-tol 1e-12 --fp-zero-lines "$PAT" \
+                 --fp-skip-col "$SKIPCOL" 2>&1 | head -40
+              echo "  ---- first differing line, old vs new ----"
+              diff "logs/$e.log" "$RUNNER_TEMP/$e.out" | head -30 || true
               detail=$(python3 tools/compare_log_numbers.py "logs/$e.log" "$RUNNER_TEMP/$e.out" \
                  --fp-floor 1e-6 --fp-rel 0.005 --fp-rounded \
                  --fp-zero-tol 1e-12 --fp-zero-lines "$PAT" \
