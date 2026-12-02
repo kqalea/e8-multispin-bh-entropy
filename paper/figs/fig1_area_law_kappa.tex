@@ -18,49 +18,70 @@
   grid=major, grid style={gray!20},
 ]
 \nextgroupplot[
-  title={(a) 16-observer off-origin scalar area law},
+  title={(a) 16-observer scalar area law ($D_6$ vs.~Ico.)},
   xlabel={sphere radius $R / a_{\mathrm{eff}}$},
   ylabel={entanglement entropy $\langle S_{\mathrm{vN}} \rangle$},
-  xmin=1.6, xmax=4.4, ymin=0.4, ymax=7.8,
+  xmin=1.6, xmax=4.4, ymin=0.4, ymax=8.0,
   legend pos=north west,
 ]
 \addplot[color=cE8, mark=*, mark size=2pt, thick,
+  error bars/.cd, y dir=both, y explicit] coordinates {
+  (1.80,1.080) +- (0,0.064) (2.20,1.544) +- (0,0.114)
+  (2.60,2.119) +- (0,0.071) (3.00,2.823) +- (0,0.127)
+  (3.40,3.762) +- (0,0.186) (3.80,4.758) +- (0,0.135)
+  (4.20,5.895) +- (0,0.119) };
+\addlegendentry{Canonical $D_6$ ($\alpha{=}0.02694$)}
+\addplot[color=cZ3, mark=square*, mark size=2pt, thick, dashed,
+  error bars/.cd, y dir=both, y explicit] coordinates {
+  (1.80,1.100) +- (0,0.049) (2.20,1.664) +- (0,0.045)
+  (2.60,2.350) +- (0,0.041) (3.00,3.165) +- (0,0.060)
+  (3.40,4.050) +- (0,0.101) (3.80,5.099) +- (0,0.075)
+  (4.20,6.206) +- (0,0.060) };
+\addlegendentry{$\mathbb{Z}^3$ control ($\alpha{=}0.02827$)}
+\addplot[color=cGr, mark=triangle*, mark size=2.1pt, thick, dotted,
   error bars/.cd, y dir=both, y explicit] coordinates {
   (1.80,1.041) +- (0,0.070) (2.20,1.523) +- (0,0.082)
   (2.60,2.139) +- (0,0.077) (3.00,2.796) +- (0,0.140)
   (3.40,3.544) +- (0,0.120) (3.80,4.452) +- (0,0.166)
   (4.20,5.501) +- (0,0.154) };
-\addlegendentry{$E_8 \rightarrow H_3$ ($\alpha = 0.02462$)}
-\addplot[color=cZ3, mark=square*, mark size=2pt, thick, dashed,
-  error bars/.cd, y dir=both, y explicit] coordinates {
-  (1.80,1.117) +- (0,0.052) (2.20,1.685) +- (0,0.045)
-  (2.60,2.386) +- (0,0.038) (3.00,3.210) +- (0,0.067)
-  (3.40,4.136) +- (0,0.102) (3.80,5.202) +- (0,0.090)
-  (4.20,6.333) +- (0,0.062) };
-\addlegendentry{$\mathbb{Z}^3$ ($\alpha = 0.02889$)}
-\addplot[only marks, mark=triangle*, mark size=2.8pt, color=orange!85!black] coordinates {
-  (2.40,1.088) };
-\addlegendentry{$E_8$ singular origin ($-40.6\%$)}
+\addlegendentry{Icosian variant ($\alpha{=}0.02462$)}
 
 \nextgroupplot[
-  title={(b) $\kappa_{\mathrm{SM}}$ three-scheme gauge envelope},
-  ybar, bar width=14pt,
-  symbolic x coords={Base, SchA, SchB, SchC},
-  xtick={Base, SchA, SchB, SchC},
-  xticklabels={2.1 Base, Sch.~A, Sch.~B, Sch.~C},
+  title={(b) $\kappa_{\mathrm{SM}}$ systematic error budget},
+  symbolic x coords={D6Base, D6Env, IcoBase, Ferm},
+  xtick={D6Base, D6Env, IcoBase, Ferm},
+  xticklabels={$D_6$ base, Maxw.~wt., Ico.~var., {$\eta_{1/2}{\in}[.5,2]$}},
+  xticklabel style={font=\tiny},
   ylabel={$\kappa_{\mathrm{SM}} = a_{\mathrm{eff}}/\ell_P$},
   enlarge x limits=0.22,
-  ymin=2.95, ymax=3.76,
+  ymin=2.55, ymax=5.20,
 ]
-\addplot[fill=cE8!75, draw=cE8!90!black] coordinates {
-  (Base,3.4092) (SchA,3.4377) (SchB,3.5069) (SchC,3.2427) };
-\addplot[cZ3, dashed, thick, sharp plot, update limits=false] coordinates {(Base,3.2427) (SchC,3.2427)};
-\addplot[cZ3, dashed, thick, sharp plot, update limits=false] coordinates {(Base,3.5069) (SchC,3.5069)};
-\node[font=\scriptsize, anchor=south, color=cZ3] at (axis cs:SchA,3.60) {envelope $[3.243, 3.507]\,\ell_P$};
-\node[font=\tiny, anchor=south] at (axis cs:Base,3.418) {3.409};
-\node[font=\tiny, anchor=south] at (axis cs:SchA,3.446) {3.438};
-\node[font=\tiny, anchor=south] at (axis cs:SchB,3.516) {3.507};
-\node[font=\tiny, anchor=south] at (axis cs:SchC,3.251) {3.243};
+% Exact fermion-weight systematic band [2.805, 4.735]
+\draw[fill=cZ3!12, draw=cZ3!50, dashed] (axis cs:D6Base,2.805) rectangle (axis cs:Ferm,4.735);
+% Exact upper half-bars (with markers)
+\addplot[only marks, mark=*, mark size=2.3pt, color=cE8, thick,
+  error bars/.cd, y dir=plus, y explicit] coordinates {
+  (D6Base,3.566) +- (0,0.061)
+  (D6Env,3.566)  +- (0,0.103)
+  (IcoBase,3.409) +- (0,0.045) };
+% Exact lower half-bars (centered identically, no duplicate mark)
+\addplot[only marks, mark=none, color=cE8, thick, forget plot,
+  error bars/.cd, y dir=minus, y explicit] coordinates {
+  (D6Base,3.566) +- (0,0.061)
+  (D6Env,3.566)  +- (0,0.174)
+  (IcoBase,3.409) +- (0,0.045) };
+% Exact asymmetric fermion band [2.805, 4.735] around 3.566
+\addplot[only marks, mark=square*, mark size=2.3pt, color=cZ3, thick,
+  error bars/.cd, y dir=plus, y explicit] coordinates {
+  (Ferm,3.566) +- (0,1.169) };
+\addplot[only marks, mark=none, color=cZ3, thick, forget plot,
+  error bars/.cd, y dir=minus, y explicit] coordinates {
+  (Ferm,3.566) +- (0,0.761) };
+\node[font=\tiny, anchor=south, color=cE8] at (axis cs:D6Base,3.67) {$3.566$};
+\node[font=\tiny, anchor=south, color=cE8] at (axis cs:D6Env,3.72) {$[3.39,3.67]$};
+\node[font=\tiny, anchor=north, color=cE8] at (axis cs:IcoBase,3.32) {$3.409$};
+\node[font=\tiny, anchor=south, color=cZ3] at (axis cs:Ferm,4.78) {$[2.80, 4.73]\,\ell_P$};
+\node[font=\scriptsize, anchor=west, color=cZ3] at (axis cs:D6Base,4.93) {dominant $s{=}1/2$ band};
 \end{groupplot}
 \end{tikzpicture}
 \end{document}
