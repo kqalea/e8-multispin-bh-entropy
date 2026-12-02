@@ -37,11 +37,14 @@ All six build at **0 error / 0 warning**.
 | quantity | value | source |
 | --- | --- | --- |
 | 16-observer scalar area law, power | `p = 1.960 +- 0.054`, `R^2 = 0.99948` | `phase1_e8_planck_mvp` |
-| **entanglement coefficient** | **`alpha_E8 = 0.02462 +- 0.00065`** | same |
+| **entanglement coefficient, canonical D6** | **`alpha_E8 = 0.02694 +- 0.00023` (SEM, 16 observers) | `e8_planck_mvp --canonical` |
 | `kappa` for one real scalar | `0.3138 +- 0.0042 l_P` | same |
-| **`kappa_SM` (118 SM d.o.f.)** | **`3.4092 +- 0.0452 l_P`** | same |
+| **`kappa_SM` (118 SM d.o.f.), canonical D6** | **`3.5661 +- 0.0609 l_P`** | same |
+| `kappa_SM` envelope, canonical | `[3.392, 3.669] l_P` | same |
+| Icosian variant (Phase 1.6/2.1) | `alpha = 0.02462`, `kappa = 3.4092 +- 0.0452 l_P` | `e8_planck_mvp` default |
+| `alpha_E8 / alpha_cubic`, canonical | `0.9529` | same |
 | `kappa` for the E8 adjoint (248) | `4.9424 +- 0.0656 l_P` | same |
-| `alpha_E8 / alpha_cubic` | `0.8522` | same |
+
 | three-scheme gauge envelope | `[3.2427, 3.5069] l_P` | `e8_phase8_2_m3b_sparse_3d_maxwell_area` |
 | gauge flux entropy ratio `eta_EM` | `1.2034` (E8) vs `0.6773` (Z^3) | same |
 | per-mode flux entropy | `0.4489` vs `0.4809` (6.6% apart) | same |
