@@ -59,22 +59,36 @@ jobs:
           e8_phase9a_m2b_dirac_log_entropy"
           failed=""
           for e in $ENGINES; do
-            echo "::group::compare $e"
+            # The engine binary is named after its source file, but two of the shipped logs carry
+            # a phase prefix, so map each engine to its log explicitly rather than assuming the
+            # names match. e8_planck_mvp was the only one that differed, which is exactly the
+            # failure this loop produced before the mapping existed.
+            case "$e" in
+              e8_planck_mvp) log="logs/phase1_e8_planck_mvp.log" ;;
+              *)             log="logs/$e.log" ;;
+            esac
+            if [ ! -f "$log" ]; then
+              echo "::error::$e has no shipped log at $log"
+              failed="$failed $e"
+              echo "::endgroup::"
+              continue
+            fi
+            echo "::group::compare $e ($log)"
             "$B/$e" > "$RUNNER_TEMP/$e.out" 2>&1 || echo "  (engine exited non-zero)"
-            if python3 tools/compare_log_numbers.py "logs/$e.log" "$RUNNER_TEMP/$e.out" \
+            if python3 tools/compare_log_numbers.py "$log" "$RUNNER_TEMP/$e.out" \
                  --fp-floor 1e-6 --fp-rel 0.005 --fp-rounded \
                  --fp-zero-tol 1e-12 --fp-zero-lines "$PAT" \
                  --fp-skip-col "$SKIPCOL"; then
               echo "  RESULT: $e OK"
             else
               echo "  ---- full comparator output for $e ----"
-              python3 tools/compare_log_numbers.py "logs/$e.log" "$RUNNER_TEMP/$e.out" \
+              python3 tools/compare_log_numbers.py "$log" "$RUNNER_TEMP/$e.out" \
                  --fp-floor 1e-6 --fp-rel 0.005 --fp-rounded \
                  --fp-zero-tol 1e-12 --fp-zero-lines "$PAT" \
                  --fp-skip-col "$SKIPCOL" 2>&1 | head -40
               echo "  ---- first differing line, old vs new ----"
-              diff "logs/$e.log" "$RUNNER_TEMP/$e.out" | head -30 || true
-              detail=$(python3 tools/compare_log_numbers.py "logs/$e.log" "$RUNNER_TEMP/$e.out" \
+              diff "$log" "$RUNNER_TEMP/$e.out" | head -30 || true
+              detail=$(python3 tools/compare_log_numbers.py "$log" "$RUNNER_TEMP/$e.out" \
                  --fp-floor 1e-6 --fp-rel 0.005 --fp-rounded \
                  --fp-zero-tol 1e-12 --fp-zero-lines "$PAT" \
                  --fp-skip-col "$SKIPCOL" 2>&1 | grep -m1 "different\|不同" || echo "see step log")
