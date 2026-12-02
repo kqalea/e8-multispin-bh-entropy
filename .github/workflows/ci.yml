@@ -3,6 +3,9 @@ name: CI
 on:
   push:
   pull_request:
+  # Push-triggered runs were being coalesced away, so the workflow can also be started by hand
+  # from the Actions tab. This is the escape hatch when a push does not produce a run.
+  workflow_dispatch:
 
 jobs:
   build-and-verify:
