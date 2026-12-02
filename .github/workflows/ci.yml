@@ -44,6 +44,13 @@ jobs:
           # --fp-rel and --fp-rounded handle logarithms of machine zeros and values printed to
           # only a few decimals.
           PAT='Gauss|residual|closure|divergence|d1 . d0|d1d0|Symplectic|drift|deficit|Schlafli|unitarity|correspondence|orthog|antisym|commut|crosstalk|trace|flat|symmetry|parity|ghost|locality|CHM|max'
+          # Columns that are not reproducible in principle, and are therefore excluded whole.
+          # m_sub and degree M are adaptive Chebyshev counts chosen by a floating-point
+          # convergence test, so a different libm can legitimately pick one more or one fewer
+          # iteration. The isotropy-improvement column is a ratio whose denominator can sit at
+          # 2e-5 percent, so it amplifies any last-digit change into a percent-level one even
+          # though the two RMS columns it divides are stable and are compared directly.
+          SKIPCOL='isotropy improvement|degree M|m_sub'
           ENGINES="e8_planck_mvp
           e8_phase7_null_cone_collision
           e8_phase8_2_m3_multispin_microstate_entropy
@@ -56,12 +63,14 @@ jobs:
             "$B/$e" > "$RUNNER_TEMP/$e.out" 2>&1 || echo "  (engine exited non-zero)"
             if python3 tools/compare_log_numbers.py "logs/$e.log" "$RUNNER_TEMP/$e.out" \
                  --fp-floor 1e-6 --fp-rel 0.005 --fp-rounded \
-                 --fp-zero-tol 1e-12 --fp-zero-lines "$PAT"; then
+                 --fp-zero-tol 1e-12 --fp-zero-lines "$PAT" \
+                 --fp-skip-col "$SKIPCOL"; then
               echo "  RESULT: $e OK"
             else
               detail=$(python3 tools/compare_log_numbers.py "logs/$e.log" "$RUNNER_TEMP/$e.out" \
                  --fp-floor 1e-6 --fp-rel 0.005 --fp-rounded \
-                 --fp-zero-tol 1e-12 --fp-zero-lines "$PAT" 2>&1 | grep -m1 "different\|不同" || echo "see step log")
+                 --fp-zero-tol 1e-12 --fp-zero-lines "$PAT" \
+                 --fp-skip-col "$SKIPCOL" 2>&1 | grep -m1 "different\|不同" || echo "see step log")
               echo "::error::$e DRIFT -- $detail"
               echo "  RESULT: $e DRIFT"
               failed="$failed $e"
