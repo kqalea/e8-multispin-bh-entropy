@@ -90,6 +90,8 @@ ladder for exactly that reason.
 Code is MIT; manuscript, figures and logs are CC BY 4.0. See `CITATION.cff`, `LICENSE` and
 `LICENSING.md`.
 
+Archived at Zenodo Concept DOI [10.5281/zenodo.24759523](https://doi.org/10.5281/zenodo.24759523).
+
 Companion artifacts: Paper 2 quasicrystal lattice field theory
 [10.5281/zenodo.24734895](https://doi.org/10.5281/zenodo.24734895) and Paper 3A discrete Regge
 gravity [10.5281/zenodo.24750508](https://doi.org/10.5281/zenodo.24750508).

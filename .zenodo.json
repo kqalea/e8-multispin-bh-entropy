@@ -36,6 +36,11 @@
       "identifier": "10.5281/zenodo.24750508",
       "relation": "references",
       "scheme": "doi"
+    },
+    {
+      "identifier": "https://doi.org/10.5281/zenodo.24759523",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
     }
   ],
   "communities": []
