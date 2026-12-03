@@ -55,12 +55,15 @@ chosen. That is why the canonical and Icosian numbers are kept apart and why the
 quoted wherever $\kappa_{\mathrm{SM}}$ appears.
 
 The universal part is the logarithmic term, and the two kinds are kept apart as well: the
-flat-space four-spin anomalies are universal, while the Schwarzschild $+106/45 \ln A_H$ contains
-a non-universal $a_4$ piece and a macroscopic zero-mode piece that the engine separates the way
-Sen (2012) does, with the logarithm of $A_H$ and not of $r_s$.
+flat-space four-spin anomalies are universal. On 4D Schwarzschild the non-universal $a_0$ and
+$a_2$ coefficients are regulator-dependent, whereas the universal $a_4$ coefficient
+($+106/45 \ln A_H$) stays invariant. A macroscopic zero-mode piece sits alongside it, and the
+engine separates that the way
+Sen (2013, arXiv:1205.0971) does, with the logarithm of $A_H$ and not of $r_s$.
 
-The E8 softening is an audit, not a cure: switching it on moves the non-universal $a_2$ by
-$-24.6\%$ while moving the universal $a_4$ by only $-0.048\%$.
+The E8 softening is an audit, not a cure. Smooth E8 UV softening shifts the non-universal
+$a_0$ by $+24.63\%$ and $a_2$ by $+8.59\%$, while leaving the universal $a_4$ invariant to
+$-0.0483\%$. That selectivity is the point.
 
 ## Verifying
 

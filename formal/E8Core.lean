@@ -1,22 +1,25 @@
 module
 
-public import E8Core.Link1_MinamiKomatsu
-public import E8Core.Rings.GoldenInt
-public import E8Core.Link2_E8LatticeD6
-public import E8Core.Link3_IcosahedronK4
-public import E8Core.Link4_CliffordDW
 public import E8Core.Link5_QuantumEntropy
-public import E8Core.Link6_AxiomIVSelfTuning
-public import E8Core.Link7_PS3Generation
-public import E8Core.Link8_A5AndDualWall
-public import E8Core.LogBridge
+public import E8Core.Link4_CliffordDW
 
 /-!
-# E8Core — master entry point
+# E8Core -- Paper 3B formal subset
 
-Formal verification chain for the E8 Planck-lattice emergent universe project.
-Every public theorem is audited in `E8Core/Audit.lean`; `tools/verify_lean.sh`
-enforces a clean build and the allowed-dependency whitelist.
+Paper 3B cites exactly two modules from the wider formalisation. This subproject ships only
+those two, so a reader can build the part the manuscript actually rests on without pulling in
+the other ten modules of the master tree.
+
+  * `Link5_QuantumEntropy` -- flat-space four-spin logarithmic anomalies and the curved
+    Schwarzschild Sen/Astra coefficient family, in exact rational arithmetic. Paper 3B
+    Appendix A names all eighteen theorems.
+
+  * `Link4_CliffordDW` -- the 4D Clifford algebra and the Kaplan-Shamir mode, including
+    `d1_two_hop_iff`, the two-hop isolation bound quoted in the D1 discussion.
+
+Neither module imports any other E8Core module; both depend only on Mathlib. `Audit.lean`
+prints the axiom footprint of every theorem in the two modules, and `tools/verify_lean.sh`
+enforces a clean build with no `sorry`, no custom axiom and no `native_decide`.
 -/
 
 public section

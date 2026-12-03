@@ -115,3 +115,35 @@ jobs:
       # repositories already do.
       - name: Report how many engine output lines are still untranslated
         run: python3 tools/scan_cjk.py
+
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          set -eux
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Show the pinned toolchain
+        run: |
+          cat formal/lean-toolchain
+          lake --version
+
+      - name: Fetch the Mathlib build cache
+        working-directory: formal
+        # Building Mathlib from source takes far longer than any CI budget allows. The cache
+        # provides the compiled artifacts for the exact toolchain pinned in lean-toolchain;
+        # if the pin moves without a matching cache, this step fails rather than silently
+        # rebuilding for an hour.
+        run: lake exe cache get
+
+      - name: Build the formal subset and run the gate
+        # verify_lean.sh checks three things separately: the build is clean, no forbidden token
+        # (sorry, admit, custom axiom, native_decide) appears in the sources, and every audited
+        # theorem's axiom footprint stays inside {propext, Classical.choice, Quot.sound}.
+        run: bash tools/verify_lean.sh
+

@@ -34,18 +34,30 @@ All six build at **0 error / 0 warning**.
 
 ## Headline numbers
 
+### Canonical $D_6$ cut-and-project ($w_\perp = 0.80$) -- the paper baseline
+
 | quantity | value | source |
 | --- | --- | --- |
-| 16-observer scalar area law, power | `p = 1.960 +- 0.054`, `R^2 = 0.99948` | `phase1_e8_planck_mvp` |
-| **entanglement coefficient, canonical D6** | **`alpha_E8 = 0.02694 +- 0.00023` (SEM, 16 observers) | `e8_planck_mvp --canonical` |
-| `kappa` for one real scalar | `0.3138 +- 0.0042 l_P` | same |
-| **`kappa_SM` (118 SM d.o.f.), canonical D6** | **`3.5661 +- 0.0609 l_P`** | same |
-| `kappa_SM` envelope, canonical | `[3.392, 3.669] l_P` | same |
-| Icosian variant (Phase 1.6/2.1) | `alpha = 0.02462`, `kappa = 3.4092 +- 0.0452 l_P` | `e8_planck_mvp` default |
-| `alpha_E8 / alpha_cubic`, canonical | `0.9529` | same |
-| `kappa` for the E8 adjoint (248) | `4.9424 +- 0.0656 l_P` | same |
+| 16-observer scalar area law, power | `p = 2.061 +- 0.098`, `R^2 = 0.99917` | `e8_planck_mvp --canonical` |
+| **entanglement coefficient** | **`alpha_E8 = 0.02694 +- 0.00092` (SD; `+- 0.00023` SEM, 16 observers) | same |
+| **`kappa_SM` (118 SM d.o.f.)** | **`3.566 +- 0.061 l_P`** | same |
+| Maxwell-weight band | `[3.392, 3.669] l_P` | same |
+| dominant unmeasured-fermion band | `eta_{1/2} in [0.5, 2.0]` gives `[2.80, 4.73] l_P` | same |
+| `alpha_E8 / alpha_cubic` | `0.9529` | same |
 
-| three-scheme gauge envelope | `[3.2427, 3.5069] l_P` | `e8_phase8_2_m3b_sparse_3d_maxwell_area` |
+### Legacy Icosian variant ($w_\perp ~ 1.36$, the Paper 3A input) -- quoted separately, never averaged
+
+| quantity | value | source |
+| --- | --- | --- |
+| 16-observer scalar area law, power | `p = 1.960 +- 0.054`, `R^2 = 0.99948` | `e8_planck_mvp` default |
+| entanglement coefficient | `alpha_E8 = 0.02462 +- 0.00065` | same |
+| `kappa_SM` (118 SM d.o.f.) | `3.4092 +- 0.0452 l_P` | same |
+| three-scheme envelope | `[3.2427, 3.5069] l_P` | `e8_phase8_2_m3b_sparse_3d_maxwell_area` |
+
+### Further quantities
+
+| quantity | value | source |
+| --- | --- | --- |
 | gauge flux entropy ratio `eta_EM` | `1.2034` (E8) vs `0.6773` (Z^3) | same |
 | per-mode flux entropy | `0.4489` vs `0.4809` (6.6% apart) | same |
 | CHM locality | `99.9%` at all three radii | `e8_phase7_null_cone_collision` |
@@ -66,15 +78,16 @@ appears. Dividing by the 1-form mode density brings the two lattices to within 6
 which is the statement the data actually supports.
 
 **The universal part is the logarithmic term, and the two kinds are kept apart.** The flat-space
-four-spin anomalies `(-1/90, -11/90, -31/45, -61/45)` are universal. The Schwarzschild
-`+106/45 ln A_H` contains a non-universal `a_4` contribution and a macroscopic zero-mode piece,
-and the engine separates them the way Sen (2012) does, with the logarithm taken of `A_H` and not
-of `r_s`.
+four-spin anomalies `(-1/90, -11/90, -31/45, -61/45)` are universal. On 4D Schwarzschild the
+non-universal `a_0` and `a_2` coefficients are regulator-dependent, whereas the universal
+logarithmic `a_4` coefficient `(+106/45 ln A_H)` stays invariant. A macroscopic zero-mode piece
+sits alongside it, and the engine separates that the way Sen (2013, arXiv:1205.0971) does, with
+the logarithm taken of `A_H` and not of `r_s`.
 
-**The E8 softening is an audit, not a cure.** The Layer B runs show that switching on the E8
-dispersion shifts the non-universal `a_2` coefficient by `-24.6%` while moving the universal
-`a_4` by only `-0.048%`. That selectivity is the point, and it is why the Layer B engines are
-labelled as regularisation-immunity checks rather than as discrete-spacetime computations.
+**The E8 softening is an audit, not a cure.** The Layer B runs show smooth E8 UV softening
+shifting the non-universal `a_0` by `+24.63%` and `a_2` by `+8.59%`, while leaving the universal
+`a_4` invariant to `-0.0483%`. That selectivity is the point, and it is why the Layer B engines
+are labelled as regularisation-immunity checks rather than as discrete-spacetime computations.
 
 ## Reproducing
 

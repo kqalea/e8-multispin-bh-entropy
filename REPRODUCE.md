@@ -12,25 +12,35 @@ for f in src/*.rs; do
   "/tmp/$n" > "/tmp/$n.log"
   python3 tools/compare_log_numbers.py "logs/$n.log" "/tmp/$n.log"
 done
+
+# Two engines carry optional flags that Paper 3B relies on.
+# The canonical D6 baseline is not the default; ask for it explicitly.
+/tmp/e8_planck_mvp --canonical > /tmp/paper3b_canonical_geometry.log
+/tmp/e8_planck_mvp --r1-stats  > /tmp/paper3b_r1d_stats.log
+/tmp/e8_phase8_2_m3b_sparse_3d_maxwell_area --r1-stats >> /tmp/paper3b_r1d_stats.log
 `@
 
 Each comparison should end with `numeric sequence identical (N tokens)`. All six build at
 **0 error / 0 warning**.
 
-| engine | wall clock |
-| --- | --- |
-| e8_planck_mvp | ~9 s |
-| e8_phase7_null_cone_collision | ~2 s |
-| e8_phase8_2_m3_multispin_microstate_entropy | ~1 s |
-| e8_phase8_2_m3b_sparse_3d_maxwell_area | ~3 s |
-| e8_phase8_2_m4_bh_106_45_bridge | ~2 s |
-| e8_phase9a_m2b_dirac_log_entropy | ~1 s |
+| engine | default run | notes |
+| --- | --- | --- |
+| e8_planck_mvp | 8.55 s | 10.27 s with `--canonical` |
+| e8_phase7_null_cone_collision | 1.72 s | |
+| e8_phase8_2_m3_multispin_microstate_entropy | 7.43 s | |
+| e8_phase8_2_m3b_sparse_3d_maxwell_area | 104.27 s | |
+| e8_phase8_2_m4_bh_106_45_bridge | 0.13 s | |
+| e8_phase9a_m2b_dirac_log_entropy | 11.77 s | |
+| **total** | **133.87 s** | the figure in Table 1 of the manuscript |
 
 ## 2. Where each number lives
 
 | quantity | engine | log |
 | --- | --- | --- |
-| `alpha_E8 = 0.02462`, `kappa` ladder | e8_planck_mvp | `phase1_e8_planck_mvp.log` |
+| **`alpha_E8 = 0.02694`, `kappa_SM = 3.566 l_P` (canonical D6)** | e8_planck_mvp `--canonical` | `paper3b_canonical_geometry.log` |
+| observer-count convergence, 16 observers | e8_planck_mvp `--r1-stats` | `paper3b_r1d_stats.log` |
+| per-observer spread, 3 observers | e8_phase8_2_m3b_sparse_3d_maxwell_area `--r1-stats` | `paper3b_r1d_stats.log` |
+| `alpha_E8 = 0.02462`, `kappa = 3.409 l_P` (legacy Icosian) | e8_planck_mvp (default) | `phase1_e8_planck_mvp.log` |
 | CHM locality, 629x boost, Penington cascade | e8_phase7_null_cone_collision | `e8_phase7_null_cone_collision.log` |
 | four-spin anomalies | e8_phase8_2_m3_multispin_microstate_entropy | matching `.log` |
 | gauge envelope, `eta_EM`, mode density | e8_phase8_2_m3b_sparse_3d_maxwell_area | matching `.log` |
