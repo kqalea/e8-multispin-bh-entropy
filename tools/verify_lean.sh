@@ -40,13 +40,22 @@ tail -2 "$BUILD_LOG" || true
 if [ "$FAIL" -eq 0 ]; then echo "   build: 0 error / 0 warning"; else echo "   build: FAILED"; fi
 
 echo "== [2/3] forbidden tokens =="
-HITS=$(grep -rnE "$FORBIDDEN" E8Core/ E8Core.lean 2>/dev/null | grep -v '^\s*--' || true)
+# The scan has to look at code, not at prose. Every one of these words also appears legitimately
+# in the module documentation -- Audit.lean says "any sorryAx or custom axiom would mean the
+# formalisation is not closed", which is exactly the sentence describing this check. Grepping the
+# raw text therefore reports the documentation as a violation, and a check that cries wolf on its
+# own comments is worse than no check.
+#
+# So comments are stripped first: line comments, and block comments with Lean's nesting rule
+# (/- -/ nests, so a depth counter is required rather than a non-greedy match). String literals
+# are left alone, since no forbidden token is meaningful inside one.
+HITS=$(python3 tools/strip_lean_comments.py E8Core/ E8Core.lean 2>/dev/null | grep -nE "$FORBIDDEN" || true)
 if [ -n "$HITS" ]; then
-  echo "   FORBIDDEN tokens found:"
+  echo "   FORBIDDEN tokens found in code:"
   echo "$HITS" | head -20 | sed 's/^/     /'
   FAIL=1
 else
-  echo "   none"
+  echo "   none in code (documentation mentions of these words are not violations)"
 fi
 
 echo "== [3/3] axiom whitelist =="
