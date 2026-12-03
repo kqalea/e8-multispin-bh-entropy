@@ -1,0 +1,1758 @@
+====================================================================================================
+E8 PLANCK LATTICE -- LEAN 4 THEOREM INDEX
+====================================================================================================
+
+Every theorem and lemma statement in the formal layer, with its doc comment and signature,
+but with the proof body elided. Read this when you need to know what is proved rather than
+how the tactics get there. Complete sources, proof bodies included, are in
+LEAN4_FULL_SOURCE.txt.
+
+BUILD EVIDENCE. I could not re-run lake build while assembling this file, because no Lean
+toolchain is installed in that environment. What backs the build status instead is:
+  - twelve .olean artifacts in .lake/build/lib/lean, one per master module, which only exist
+    if the module compiled;
+  - docs/LEAN_VERIFICATION.md, which records the passing build;
+  - tools/verify_lean.sh, which re-runs the build and scans for forbidden sorryAx, custom
+    axioms, native_decide and admit, and is the gate that must pass on any change.
+The honest statement is therefore: the artifacts and the recorded run say it builds, and the
+verification script enforces that on every future change.
+
+====================================================================================================
+THEOREM COUNTS BY MODULE
+====================================================================================================
+
+  module                                      theorems   defs
+----------------------------------------------------------------------------------------------------
+  E8Core.lean                                        0      0
+  E8Core/Audit.lean                                  0      0
+  E8Core/Link1_MinamiKomatsu.lean                   13     10
+  E8Core/Link2_E8LatticeD6.lean                     35     25
+  E8Core/Link3_IcosahedronK4.lean                   14      0
+  E8Core/Link4_CliffordDW.lean                      31     11
+  E8Core/Link5_QuantumEntropy.lean                  18      0
+  E8Core/Link6_AxiomIVSelfTuning.lean               13      1
+  E8Core/Link7_PS3Generation.lean                   24     28
+  E8Core/Link8_A5AndDualWall.lean                   24      1
+  E8Core/LogBridge.lean                             13      0
+  E8Core/Rings/GoldenInt.lean                        6      1
+----------------------------------------------------------------------------------------------------
+  TOTAL                                            191     77
+
+====================================================================================================
+STATEMENTS
+====================================================================================================
+
+====================================================================================================
+MODULE: E8Core.lean
+====================================================================================================
+
+module
+
+public import E8Core.Link1_MinamiKomatsu
+public import E8Core.Rings.GoldenInt
+public import E8Core.Link2_E8LatticeD6
+public import E8Core.Link3_IcosahedronK4
+public import E8Core.Link4_CliffordDW
+public import E8Core.Link5_QuantumEntropy
+public import E8Core.Link6_AxiomIVSelfTuning
+public import E8Core.Link7_PS3Generation
+public import E8Core.Link8_A5AndDualWall
+public import E8Core.LogBridge
+
+/-!
+# E8Core — master entry point
+
+Formal verification chain for the E8 Planck-lattice emergent universe project.
+Every public theorem is audited in `E8Core/Audit.lean`; `tools/verify_lean.sh`
+enforces a clean build and the allowed-dependency whitelist.
+-/
+
+public section
+
+end
+
+
+====================================================================================================
+MODULE: E8Core/Audit.lean
+====================================================================================================
+
+module
+
+public import E8Core.Link1_MinamiKomatsu
+public import E8Core.Rings.GoldenInt
+public import E8Core.Link2_E8LatticeD6
+public import E8Core.Link3_IcosahedronK4
+public import E8Core.Link4_CliffordDW
+public import E8Core.Link5_QuantumEntropy
+public import E8Core.Link6_AxiomIVSelfTuning
+public import E8Core.Link7_PS3Generation
+public import E8Core.Link8_A5AndDualWall
+public import E8Core.LogBridge
+
+/-! # Audit — `#print axioms` for every public theorem of the formalisation chain.
+
+The `verify_lean.sh` gate parses this output and requires every dependency set to lie inside a
+subset of `{propext, Classical.choice, Quot.sound}`. -/
+
+public section
+
+/- E8Core.Link1 -/
+#print axioms E8Core.Link1.Delta_eq_one_sub
+#print axioms E8Core.Link1.Delta_eq_cj_sq_sub_si_sq
+#print axioms E8Core.Link1.Delta_eq_ci_sq_sub_sj_sq
+#print axioms E8Core.Link1.fg_EE_coeff_zero
+#print axioms E8Core.Link1.fg_BB_coeff_zero
+#print axioms E8Core.Link1.fg_EB_coeff
+#print axioms E8Core.Link1.fg_BE_coeff
+#print axioms E8Core.Link1.mk_general
+#print axioms E8Core.Link1.mk_no_intrinsic_EB
+#print axioms E8Core.Link1.dipole_cleared
+#print axioms E8Core.Link1.d353_independent
+#print axioms E8Core.Link1.co_probe_cleared
+#print axioms E8Core.Link1.canonical_sin4psi_bounded
+
+/- E8Core.Rings -/
+#print axioms E8Core.Rings.phi_sq
+#print axioms E8Core.Rings.phi_sq_pow
+#print axioms E8Core.Rings.phi_ne_zero
+#print axioms E8Core.Rings.phi_ne_one
+#print axioms E8Core.Rings.phi_neg_sq
+#print axioms E8Core.Rings.phi_four
+
+/- E8Core.Link3 -/
+#print axioms E8Core.Link3.icosa_k4
+#print axioms E8Core.Link3.cube_axis
+#print axioms E8Core.Link3.cube_diag
+#print axioms E8Core.Link3.cube_gap
+#print axioms E8Core.Link3.cube_gap_pos
+#print axioms E8Core.Link3.perms_nodup
+#print axioms E8Core.Link3.Ih_card
+#print axioms E8Core.Link3.g3p_mem
+#print axioms E8Core.Link3.g5p_mem
+#print axioms E8Core.Link3.gNp_mem
+#print axioms E8Core.Link3.Ih_closed_g3
+#print axioms E8Core.Link3.Ih_closed_g5
+#print axioms E8Core.Link3.Ih_closed_gN
+#print axioms E8Core.Link3.Ih_iso
+
+/- E8Core.Link2 -/
+#print axioms E8Core.Link2.G_symm
+#print axioms E8Core.Link2.G_diag
+#print axioms E8Core.Link2.G_form
+#print axioms E8Core.Link2.G_even
+#print axioms E8Core.Link2.G_det
+#print axioms E8Core.Link2.G_minor1
+#print axioms E8Core.Link2.G_minor2
+#print axioms E8Core.Link2.G_minor3
+#print axioms E8Core.Link2.G_minor4
+#print axioms E8Core.Link2.G_minor5
+#print axioms E8Core.Link2.G_minor6
+#print axioms E8Core.Link2.G_minor7
+#print axioms E8Core.Link2.G_minor8
+#print axioms E8Core.Link2.D6_perp_iff
+#print axioms E8Core.Link2.D6_perp_minimal
+#print axioms E8Core.Link2.int_sq_pair
+#print axioms E8Core.Link2.mem_halfIntRoots
+#print axioms E8Core.Link2.mem_intRoots
+#print axioms E8Core.Link2.dot_self
+#print axioms E8Core.Link2.odd_sq_ge_one
+#print axioms E8Core.Link2.sq_one_eq
+#print axioms E8Core.Link2.odd_case
+#print axioms E8Core.Link2.pairRoot_swap
+#print axioms E8Core.Link2.even_case
+#print axioms E8Core.Link2.int_case
+#print axioms E8Core.Link2.half_case
+#print axioms E8Core.Link2.root_completeness
+
+/- E8Core.Link4 -/
+#print axioms E8Core.Link4.beta_sq
+#print axioms E8Core.Link4.gamma5_sq
+#print axioms E8Core.Link4.beta_gamma5_anticomm
+#print axioms E8Core.Link4.alpha0_beta
+#print axioms E8Core.Link4.alpha1_beta
+#print axioms E8Core.Link4.alpha2_beta
+#print axioms E8Core.Link4.alpha0_sq
+#print axioms E8Core.Link4.alpha1_sq
+#print axioms E8Core.Link4.alpha2_sq
+#print axioms E8Core.Link4.alpha01_anticomm
+#print axioms E8Core.Link4.alpha02_anticomm
+#print axioms E8Core.Link4.alpha12_anticomm
+#print axioms E8Core.Link4.gamma5_alpha0
+#print axioms E8Core.Link4.gamma5_alpha1
+#print axioms E8Core.Link4.gamma5_alpha2
+#print axioms E8Core.Link4.alpha5_beta
+#print axioms E8Core.Link4.alpha5_alpha0
+#print axioms E8Core.Link4.alpha5_alpha1
+#print axioms E8Core.Link4.alpha5_alpha2
+#print axioms E8Core.Link4.alpha5_sq
+#print axioms E8Core.Link4.ii_mul_neg
+#print axioms E8Core.Link4.alpha5_eq
+#print axioms E8Core.Link4.B3_conj
+#print axioms E8Core.Link4.B3_not_naive
+#print axioms E8Core.Link4.B3_not_naive_real
+#print axioms E8Core.Link4.kaplan_recurrence
+#print axioms E8Core.Link4.psi_right
+#print axioms E8Core.Link4.psi_left
+#print axioms E8Core.Link4.psi_decay_right
+#print axioms E8Core.Link4.psi_decay_left
+#print axioms E8Core.Link4.d1_two_hop_iff
+
+/- E8Core.Link5 -/
+#print axioms E8Core.Link5.flat_scalar_value
+#print axioms E8Core.Link5.flat_dirac_value
+#print axioms E8Core.Link5.flat_weyl_value
+#print axioms E8Core.Link5.flat_vector_two_pol
+#print axioms E8Core.Link5.flat_vector_with_edge
+#print axioms E8Core.Link5.flat_graviton_value
+#print axioms E8Core.Link5.cBH_pure_gravity
+#print axioms E8Core.Link5.cBH_singlet
+#print axioms E8Core.Link5.cBH_increment_scalar
+#print axioms E8Core.Link5.cBH_increment_dirac
+#print axioms E8Core.Link5.cBH_increment_vector
+#print axioms E8Core.Link5.cBH_astrophysical
+#print axioms E8Core.Link5.cBH_standard_model
+#print axioms E8Core.Link5.cBH_add_scalar
+#print axioms E8Core.Link5.cBH_add_dirac
+#print axioms E8Core.Link5.cBH_add_vector
+#print axioms E8Core.Link5.cBH_pure_gravity_pos
+#print axioms E8Core.Link5.flat_order
+
+/- E8Core.Link6 -/
+#print axioms E8Core.Link6.rhoVac_neg_of_nonpos
+#print axioms E8Core.Link6.rhoVac_eq_zero_iff
+#print axioms E8Core.Link6.condensation_unique
+#print axioms E8Core.Link6.eVac_at_xZero
+#print axioms E8Core.Link6.eVac_strict_min
+#print axioms E8Core.Link6.chiInv_at_xZero_pos
+#print axioms E8Core.Link6.chiInv_pos_iff
+#print axioms E8Core.Link6.spinodal_cube_iff
+#print axioms E8Core.Link6.sqrt_six_eq
+#print axioms E8Core.Link6.two_div_sqrt_six
+#print axioms E8Core.Link6.bracket
+#print axioms E8Core.Link6.frame_Kdot
+#print axioms E8Core.Link6.jordan_einstein_constraint
+
+/- E8Core.Link8 -/
+#print axioms E8Core.Link8.ew_det_zero
+#print axioms E8Core.Link8.photon_massless
+#print axioms E8Core.Link8.photon_Z_orthogonal
+#print axioms E8Core.Link8.Z_mass
+#print axioms E8Core.Link8.rho_eq_one
+#print axioms E8Core.Link8.omega_four
+#print axioms E8Core.Link8.omega_five
+#print axioms E8Core.Link8.omega_six
+#print axioms E8Core.Link8.cube_sum_zero
+#print axioms E8Core.Link8.z3_general
+#print axioms E8Core.Link8.z3_sum_one
+#print axioms E8Core.Link8.z3_sum_two
+#print axioms E8Core.Link8.z3_sum_three
+#print axioms E8Core.Link8.kick_cancel
+#print axioms E8Core.Link8.drift_invariant
+
+/- E8Core.Link8.1 -/
+#print axioms E8Core.Link8.gr1_U_sq
+#print axioms E8Core.Link8.gr1_U_det
+#print axioms E8Core.Link8.gr1_S0_sq
+#print axioms E8Core.Link8.gr1_S_sq
+#print axioms E8Core.Link8.gr1_SU_comm
+#print axioms E8Core.Link8.gr1_S0_eig1
+#print axioms E8Core.Link8.gr1_S_eig1
+#print axioms E8Core.Link8.gr1_sin_sq
+#print axioms E8Core.Link8.gr1_tan
+
+/- E8Core.Link7 -/
+#print axioms E8Core.Link7.sm_nF
+#print axioms E8Core.Link7.sm_nScal
+#print axioms E8Core.Link7.sm_b1
+#print axioms E8Core.Link7.sm_b2
+#print axioms E8Core.Link7.sm_b3
+#print axioms E8Core.Link7.sm_B11
+#print axioms E8Core.Link7.sm_B12
+#print axioms E8Core.Link7.sm_B13
+#print axioms E8Core.Link7.sm_B21
+#print axioms E8Core.Link7.sm_B22
+#print axioms E8Core.Link7.sm_B23
+#print axioms E8Core.Link7.sm_B31
+#print axioms E8Core.Link7.sm_B32
+#print axioms E8Core.Link7.sm_B33
+#print axioms E8Core.Link7.ps3_nF
+#print axioms E8Core.Link7.ps3_nScal
+#print axioms E8Core.Link7.ps3_b4c
+#print axioms E8Core.Link7.ps3_b2L
+#print axioms E8Core.Link7.ps3_b2R
+#print axioms E8Core.Link7.ps3_nF_three
+#print axioms E8Core.Link7.ps3_nB
+#print axioms E8Core.Link7.generation_sandwich
+#print axioms E8Core.Link7.ps2_excluded
+#print axioms E8Core.Link7.mssm_excluded
+
+/- E8Core.LogBridge -/
+#print axioms E8Core.LogBridge.spinodal_ratio_exact
+#print axioms E8Core.LogBridge.spinodal_ratio_bracket
+#print axioms E8Core.LogBridge.b4c_at_three
+#print axioms E8Core.LogBridge.b2L_at_three
+#print axioms E8Core.LogBridge.b2R_at_three
+#print axioms E8Core.LogBridge.b4c_bracket
+#print axioms E8Core.LogBridge.b2R_bracket
+#print axioms E8Core.LogBridge.sqrt5_bounds
+#print axioms E8Core.LogBridge.golden_bracket
+#print axioms E8Core.LogBridge.golden_eq_inv_phi
+#print axioms E8Core.LogBridge.roots_total
+#print axioms E8Core.LogBridge.a5_order_bracket
+#print axioms E8Core.LogBridge.ih_order_bracket
+
+end
+
+
+====================================================================================================
+MODULE: E8Core/Link1_MinamiKomatsu.lean
+====================================================================================================
+
+module
+
+public import Mathlib.Tactic
+
+/-!
+# Link 1 — Generalized Minami–Komatsu foreground cancellation (Paper 1)
+
+Exact algebraic identity behind the Minami–Komatsu multi-frequency likelihood
+used in Phase 3.6.2 (`e8_phase3_6_2_pr4_birefringence.rs`).
+
+The full intrinsic foreground EB spectra are kept as free symbols: the EE and BB
+coefficients cancel identically, leaving an explicit EB residual. The physical
+"no intrinsic EB" cancellation is then a corollary, not an assumption.
+-/
+
+public section
+
+namespace E8Core.Link1
+
+variable {K : Type*} [Field K]
+
+/-- Rotation-model data for one frequency pair. All spectra are elements of `K`. -/
+structure Data (K : Type*) [Field K] where
+  ci : K
+  si : K
+  cj : K
+  sj : K
+  Ci : K
+  Si : K
+  Cj : K
+  Sj : K
+  FEE : K
+  FBB : K
+  X : K
+  Y : K
+  CEE : K
+  CBB : K
+
+namespace Data
+
+variable (d : Data K)
+
+/-- `Delta = ci^2 cj^2 - si^2 sj^2`. -/
+def Delta : K := d.ci ^ 2 * d.cj ^ 2 - d.si ^ 2 * d.sj ^ 2
+
+/-- `cEE = cj sj / Delta`. -/
+def cEE : K := d.cj * d.sj / d.Delta
+
+/-- `cBB = - ci si / Delta`. -/
+def cBB : K := -(d.ci * d.si / d.Delta)
+
+/-- CMB response coefficient of `C_EE`. -/
+def NEE : K := d.Ci * d.Sj - d.cEE * d.Ci * d.Cj - d.cBB * d.Si * d.Sj
+
+/-- CMB response coefficient of `C_BB`. -/
+def NBB : K := -(d.Si * d.Cj) - d.cEE * d.Si * d.Sj - d.cBB * d.Ci * d.Cj
+
+/-- Observed `E_i E_j` spectrum (single dust field, intrinsic EB kept). -/
+def obsEE : K :=
+  d.ci * d.cj * d.FEE + d.si * d.sj * d.FBB - d.ci * d.sj * d.X - d.si * d.cj * d.Y
+    + d.Ci * d.Cj * d.CEE + d.Si * d.Sj * d.CBB
+
+/-- Observed `B_i B_j` spectrum. -/
+def obsBB : K :=
+  d.si * d.sj * d.FEE + d.ci * d.cj * d.FBB + d.si * d.cj * d.X + d.ci * d.sj * d.Y
+    + d.Si * d.Sj * d.CEE + d.Ci * d.Cj * d.CBB
+
+/-- Observed `E_i B_j` spectrum. -/
+def obsEB : K :=
+  d.ci * d.sj * d.FEE - d.si * d.cj * d.FBB + d.ci * d.cj * d.X - d.si * d.sj * d.Y
+    + d.Ci * d.Sj * d.CEE - d.Si * d.Cj * d.CBB
+
+/-- The likelihood residual `EB - cEE EE - cBB BB`. -/
+def residual : K := d.obsEB - d.cEE * d.obsEE - d.cBB * d.obsBB
+
+end Data
+
+section Coeffs
+
+variable (d : Data K)
+
+theorem Delta_eq_one_sub (hi : d.ci ^ 2 + d.si ^ 2 = 1)
+    (hj : d.cj ^ 2 + d.sj ^ 2 = 1) :
+    d.Delta = 1 - d.si ^ 2 - d.sj ^ 2
+  -- [proof body elided]
+theorem Delta_eq_cj_sq_sub_si_sq (hi : d.ci ^ 2 + d.si ^ 2 = 1)
+    (hj : d.cj ^ 2 + d.sj ^ 2 = 1) :
+    d.Delta = d.cj ^ 2 - d.si ^ 2
+  -- [proof body elided]
+theorem Delta_eq_ci_sq_sub_sj_sq (hi : d.ci ^ 2 + d.si ^ 2 = 1)
+    (hj : d.cj ^ 2 + d.sj ^ 2 = 1) :
+    d.Delta = d.ci ^ 2 - d.sj ^ 2
+  -- [proof body elided]
+/-- Coefficient of `C_fg^{EE}` in the residual is exactly zero. -/
+theorem fg_EE_coeff_zero (hi : d.ci ^ 2 + d.si ^ 2 = 1)
+    (hj : d.cj ^ 2 + d.sj ^ 2 = 1) (hne : d.Delta ≠ 0) :
+    d.ci * d.sj - d.cEE * (d.ci * d.cj) - d.cBB * (d.si * d.sj) = 0
+  -- [proof body elided]
+/-- Coefficient of `C_fg^{BB}` in the residual is exactly zero. -/
+theorem fg_BB_coeff_zero (hi : d.ci ^ 2 + d.si ^ 2 = 1)
+    (hj : d.cj ^ 2 + d.sj ^ 2 = 1) (hne : d.Delta ≠ 0) :
+    -(d.si * d.cj) - d.cEE * (d.si * d.sj) - d.cBB * (d.ci * d.cj) = 0
+  -- [proof body elided]
+/-- Coefficient of the intrinsic `C_fg^{E_iB_j}` (equals `ci cj / Delta`). -/
+theorem fg_EB_coeff (hi : d.ci ^ 2 + d.si ^ 2 = 1) (hj : d.cj ^ 2 + d.sj ^ 2 = 1)
+    (hne : d.Delta ≠ 0) :
+    d.ci * d.cj + d.cEE * (d.ci * d.sj) - d.cBB * (d.si * d.cj) = d.ci * d.cj / d.Delta
+  -- [proof body elided]
+/-- Coefficient of the intrinsic `C_fg^{B_iE_j}` (equals `si sj / Delta`). -/
+theorem fg_BE_coeff (hi : d.ci ^ 2 + d.si ^ 2 = 1) (hj : d.cj ^ 2 + d.sj ^ 2 = 1)
+    (hne : d.Delta ≠ 0) :
+    -(d.si * d.sj) + d.cEE * (d.si * d.cj) - d.cBB * (d.ci * d.sj) = d.si * d.sj / d.Delta
+  -- [proof body elided]
+end Coeffs
+
+/-- **Link 1, Theorem 1.1a**: generalized foreground cancellation with explicit
+intrinsic-EB residual. -/
+theorem mk_general (d : Data K) (hi : d.ci ^ 2 + d.si ^ 2 = 1)
+    (hj : d.cj ^ 2 + d.sj ^ 2 = 1) (hne : d.Delta ≠ 0) :
+    d.residual =
+      d.NEE * d.CEE + d.NBB * d.CBB
+        + (d.ci * d.cj * d.X + d.si * d.sj * d.Y) / d.Delta
+  -- [proof body elided]
+/-- **Link 1, Corollary 1.1b**: with no intrinsic foreground EB the foreground
+cancels exactly, leaving only the CMB response. -/
+theorem mk_no_intrinsic_EB (d : Data K) (hi : d.ci ^ 2 + d.si ^ 2 = 1)
+    (hj : d.cj ^ 2 + d.sj ^ 2 = 1) (hne : d.Delta ≠ 0)
+    (hX : d.X = 0) (hY : d.Y = 0) :
+    d.residual = d.NEE * d.CEE + d.NBB * d.CBB
+  -- [proof body elided]
+/-- **Link 1, Theorem 1.2 (PR4 solar-dipole / CMB temperature clearing).**
+In thermodynamic units both the CMB monopole and the solar dipole enter the
+intensity maps additively and frequency-independently, so the difference
+`I_353 - I_143` (and the CO probe) is exactly independent of them. -/
+theorem dipole_cleared {R : Type*} [CommRing R] (Tcmb Tdip d143 d353 : R) :
+    (Tcmb + Tdip + d353) - (Tcmb + Tdip + d143) = d353 - d143
+  -- [proof body elided]
+/-- Independence form: any two choices of `(T_CMB, T_dipole)` give the same `D_353`. -/
+theorem d353_independent {R : Type*} [CommRing R] (T1 t1 T2 t2 d143 d353 : R) :
+    (T1 + t1 + d353) - (T1 + t1 + d143) = (T2 + t2 + d353) - (T2 + t2 + d143)
+  -- [proof body elided]
+/-- **Link 1, Theorem 1.2 (CO probe).** `M_CO = (I_100 - I_143) + lam * D_353` also
+clears both the CMB monopole and the solar dipole. -/
+theorem co_probe_cleared {R : Type*} [CommRing R] (Tcmb Tdip d100 d143 d353 lam : R) :
+    ((Tcmb + Tdip + d100) - (Tcmb + Tdip + d143))
+        + lam * ((Tcmb + Tdip + d353) - (Tcmb + Tdip + d143))
+      = (d100 - d143) + lam * (d353 - d143)
+  -- [proof body elided]
+/-- **Link 1, Theorem 1.3 (canonical dust template is bounded).**
+For any `x, y` with `x^2 + y^2 > 0`, `2xy/(x^2+y^2) = sin(4 psi)` lies in `[-1,1]`. -/
+theorem canonical_sin4psi_bounded {x y : ℝ} (h : 0 < x ^ 2 + y ^ 2) :
+    -1 ≤ 2 * x * y / (x ^ 2 + y ^ 2) ∧ 2 * x * y / (x ^ 2 + y ^ 2) ≤ 1
+  -- [proof body elided]
+end E8Core.Link1
+
+end
+
+
+====================================================================================================
+MODULE: E8Core/Link2_E8LatticeD6.lean
+====================================================================================================
+
+module
+
+public import Mathlib.Tactic
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Tactic.NormDet
+
+/-!
+# Link 2 — Axiom I: the E8 even unimodular lattice
+
+Part 1: the E8 Cartan matrix, evenness, unimodularity, and the Sylvester leading
+principal minors `[2,3,4,5,6,4,2,1]`.
+-/
+
+public section
+
+namespace E8Core.Link2
+
+open Matrix
+
+set_option maxHeartbeats 2000000 in
+/-- The E8 Cartan matrix `G_ij = (alpha_i, alpha_j)`. -/
+def G : Matrix (Fin 8) (Fin 8) ℤ := !![2,-1,0,0,0,0,-1,0; -1,2,-1,0,0,-1,0,0; 0,-1,2,-1,0,0,0,0; 0,0,-1,2,-1,0,0,0; 0,0,0,-1,2,0,0,-1; 0,-1,0,0,0,2,0,0; -1,0,0,0,0,0,2,0; 0,0,0,0,-1,0,0,2]
+
+theorem G_symm : Gᵀ = G
+  -- [proof body elided]
+theorem G_diag (i : Fin 8) : G i i = 2
+  -- [proof body elided]
+theorem G_form (x : Fin 8 → ℤ) :
+    (∑ i, ∑ j, x i * G i j * x j)
+      = 2 * (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2 + x 4 ^ 2 + x 5 ^ 2 + x 6 ^ 2 + x 7 ^ 2
+          - (x 0 * x 1 + x 1 * x 2 + x 2 * x 3 + x 3 * x 4 + x 4 * x 7 + x 1 * x 5 + x 0 * x 6))
+  -- [proof body elided]
+theorem G_even (x : Fin 8 → ℤ) : 2 ∣ ∑ i, ∑ j, x i * G i j * x j
+  -- [proof body elided]
+theorem G_det : G.det = 1
+  -- [proof body elided]
+/-- Leading principal submatrix of order 1. -/
+def lead1 : Matrix (Fin 1) (Fin 1) ℤ := G.submatrix (Fin.castLE (by omega : 1 ≤ 8)) (Fin.castLE (by omega : 1 ≤ 8))
+
+def leadLit1 : Matrix (Fin 1) (Fin 1) ℤ := !![2]
+
+theorem lead1_eq : lead1 = leadLit1
+  -- [proof body elided]
+theorem G_minor1 : (lead1).det = 2
+  -- [proof body elided]
+/-- Leading principal submatrix of order 2. -/
+def lead2 : Matrix (Fin 2) (Fin 2) ℤ := G.submatrix (Fin.castLE (by omega : 2 ≤ 8)) (Fin.castLE (by omega : 2 ≤ 8))
+
+def leadLit2 : Matrix (Fin 2) (Fin 2) ℤ := !![2,-1; -1,2]
+
+theorem lead2_eq : lead2 = leadLit2
+  -- [proof body elided]
+theorem G_minor2 : (lead2).det = 3
+  -- [proof body elided]
+/-- Leading principal submatrix of order 3. -/
+def lead3 : Matrix (Fin 3) (Fin 3) ℤ := G.submatrix (Fin.castLE (by omega : 3 ≤ 8)) (Fin.castLE (by omega : 3 ≤ 8))
+
+def leadLit3 : Matrix (Fin 3) (Fin 3) ℤ := !![2,-1,0; -1,2,-1; 0,-1,2]
+
+theorem lead3_eq : lead3 = leadLit3
+  -- [proof body elided]
+theorem G_minor3 : (lead3).det = 4
+  -- [proof body elided]
+/-- Leading principal submatrix of order 4. -/
+def lead4 : Matrix (Fin 4) (Fin 4) ℤ := G.submatrix (Fin.castLE (by omega : 4 ≤ 8)) (Fin.castLE (by omega : 4 ≤ 8))
+
+def leadLit4 : Matrix (Fin 4) (Fin 4) ℤ := !![2,-1,0,0; -1,2,-1,0; 0,-1,2,-1; 0,0,-1,2]
+
+theorem lead4_eq : lead4 = leadLit4
+  -- [proof body elided]
+theorem G_minor4 : (lead4).det = 5
+  -- [proof body elided]
+/-- Leading principal submatrix of order 5. -/
+def lead5 : Matrix (Fin 5) (Fin 5) ℤ := G.submatrix (Fin.castLE (by omega : 5 ≤ 8)) (Fin.castLE (by omega : 5 ≤ 8))
+
+def leadLit5 : Matrix (Fin 5) (Fin 5) ℤ := !![2,-1,0,0,0; -1,2,-1,0,0; 0,-1,2,-1,0; 0,0,-1,2,-1; 0,0,0,-1,2]
+
+theorem lead5_eq : lead5 = leadLit5
+  -- [proof body elided]
+theorem G_minor5 : (lead5).det = 6
+  -- [proof body elided]
+/-- Leading principal submatrix of order 6. -/
+def lead6 : Matrix (Fin 6) (Fin 6) ℤ := G.submatrix (Fin.castLE (by omega : 6 ≤ 8)) (Fin.castLE (by omega : 6 ≤ 8))
+
+def leadLit6 : Matrix (Fin 6) (Fin 6) ℤ := !![2,-1,0,0,0,0; -1,2,-1,0,0,-1; 0,-1,2,-1,0,0; 0,0,-1,2,-1,0; 0,0,0,-1,2,0; 0,-1,0,0,0,2]
+
+theorem lead6_eq : lead6 = leadLit6
+  -- [proof body elided]
+theorem G_minor6 : (lead6).det = 4
+  -- [proof body elided]
+/-- Leading principal submatrix of order 7. -/
+def lead7 : Matrix (Fin 7) (Fin 7) ℤ := G.submatrix (Fin.castLE (by omega : 7 ≤ 8)) (Fin.castLE (by omega : 7 ≤ 8))
+
+def leadLit7 : Matrix (Fin 7) (Fin 7) ℤ := !![2,-1,0,0,0,0,-1; -1,2,-1,0,0,-1,0; 0,-1,2,-1,0,0,0; 0,0,-1,2,-1,0,0; 0,0,0,-1,2,0,0; 0,-1,0,0,0,2,0; -1,0,0,0,0,0,2]
+
+theorem lead7_eq : lead7 = leadLit7
+  -- [proof body elided]
+theorem G_minor7 : (lead7).det = 2
+  -- [proof body elided]
+/-- Leading principal submatrix of order 8. -/
+def lead8 : Matrix (Fin 8) (Fin 8) ℤ := G.submatrix (Fin.castLE (by omega : 8 ≤ 8)) (Fin.castLE (by omega : 8 ≤ 8))
+
+def leadLit8 : Matrix (Fin 8) (Fin 8) ℤ := !![2,-1,0,0,0,0,-1,0; -1,2,-1,0,0,-1,0,0; 0,-1,2,-1,0,0,0,0; 0,0,-1,2,-1,0,0,0; 0,0,0,-1,2,0,0,-1; 0,-1,0,0,0,2,0,0; -1,0,0,0,0,0,2,0; 0,0,0,0,-1,0,0,2]
+
+theorem lead8_eq : lead8 = leadLit8
+  -- [proof body elided]
+theorem G_minor8 : (lead8).det = 1
+  -- [proof body elided]
+/-! ### Doubled E8 lattice and the D6 orthogonal complement -/
+
+/-- Integer vectors in doubled E8 coordinates. -/
+abbrev V := Fin 8 → ℤ
+
+/-- The integer inner product. -/
+def dot (u v : V) : ℤ := ∑ i, u i * v i
+
+/-- The doubled E8 lattice predicate: all coordinates of the same parity and total
+sum divisible by `4` (i.e. `v = 2x` with `x` in the E8 lattice). -/
+def IsDoubledE8 (v : V) : Prop :=
+  ((∀ i, 2 ∣ v i) ∨ (∀ i, ¬ 2 ∣ v i)) ∧ 4 ∣ ∑ i, v i
+
+/-- The D6 root directions, tested through the spanning set `2e_i ± 2e_j` (`i < j < 6`). -/
+def D6Spanning (v : V) : Prop :=
+  ∀ i j : Fin 8, i < j → j.val < 6 →
+    (2 * v i + 2 * v j = 0 ∧ 2 * v i - 2 * v j = 0)
+
+/-- **Killer #3 (core):** inside the E8 lattice, orthogonality to D6 forces the first
+six coordinates to vanish. -/
+theorem D6_perp_iff (v : V) :
+    D6Spanning v ↔ (v 0 = 0 ∧ v 1 = 0 ∧ v 2 = 0 ∧ v 3 = 0 ∧ v 4 = 0 ∧ v 5 = 0)
+  -- [proof body elided]
+/-- The four minimal vectors of the orthogonal complement. -/
+def d2vec (a b : ℤ) : V := fun k => if k = (6 : Fin 8) then a else if k = (7 : Fin 8) then b else 0
+
+/-- Two integer squares summing to `8` with both entries in `[-2,2]` are `+-2` each. -/
+theorem int_sq_pair {a b : ℤ} (h : a ^ 2 + b ^ 2 = 8) (h1 : -2 ≤ a) (h2 : a ≤ 2)
+    (h3 : -2 ≤ b) (h4 : b ≤ 2) : (a = 2 ∨ a = -2) ∧ (b = 2 ∨ b = -2)
+  -- [proof body elided]
+/-- **Killer #3 (minimal roots):** the orthogonal complement has only the four minimal
+roots `±(0^6, 2, 2)` and `±(0^6, 2, -2)` — i.e. `D2 = A1 + A1`, not `A2`. -/
+theorem D6_perp_minimal (v : V) (_hv : IsDoubledE8 v) (hperp : D6Spanning v)
+    (hn : dot v v = 8) :
+    v = d2vec 2 2 ∨ v = d2vec 2 (-2) ∨ v = d2vec (-2) 2 ∨ v = d2vec (-2) (-2)
+  -- [proof body elided]
+/-! ### The 240 roots: explicit construction and completeness -/
+
+/-- Sign vector attached to a Boolean pattern. -/
+def signVec (b : Fin 8 → Bool) : V := fun i => if b i then 1 else -1
+
+/-- Number of negative signs. -/
+def negCount (b : Fin 8 → Bool) : ℕ := (Finset.univ.filter (fun i => b i = false)).card
+
+/-- The 128 half-integer roots: all sign vectors with an even number of minus signs. -/
+def halfIntRoots : Finset V :=
+  (Finset.univ.filter (fun b : Fin 8 → Bool => negCount b % 2 = 0)).image signVec
+
+/-- A doubled integer root `2 s e_i + 2 t e_j`. -/
+noncomputable def pairRoot (i j : Fin 8) (s t : ℤ) : V :=
+  fun k => if k = i then 2 * s else if k = j then 2 * t else 0
+
+/-- The 112 integer roots. -/
+noncomputable def intRoots : Finset V :=
+  (((Finset.univ.filter (fun p : Fin 8 × Fin 8 => p.1 < p.2)).image
+      (fun p => pairRoot p.1 p.2 1 1))
+   ∪ ((Finset.univ.filter (fun p : Fin 8 × Fin 8 => p.1 < p.2)).image
+      (fun p => pairRoot p.1 p.2 1 (-1))))
+   ∪ (((Finset.univ.filter (fun p : Fin 8 × Fin 8 => p.1 < p.2)).image
+      (fun p => pairRoot p.1 p.2 (-1) 1))
+   ∪ ((Finset.univ.filter (fun p : Fin 8 × Fin 8 => p.1 < p.2)).image
+      (fun p => pairRoot p.1 p.2 (-1) (-1))))
+
+/-- The full doubled root set. -/
+noncomputable def E8RootsDoubled : Finset V := intRoots ∪ halfIntRoots
+
+/-- Membership characterisation for the half-integer roots. -/
+theorem mem_halfIntRoots {v : V} :
+    v ∈ halfIntRoots ↔ ∃ b : Fin 8 → Bool, negCount b % 2 = 0 ∧ signVec b = v
+  -- [proof body elided]
+/-- Membership characterisation for the integer roots. -/
+theorem mem_intRoots {v : V} :
+    v ∈ intRoots ↔ ∃ i j : Fin 8, i < j ∧
+      (v = pairRoot i j 1 1 ∨ v = pairRoot i j 1 (-1) ∨
+       v = pairRoot i j (-1) 1 ∨ v = pairRoot i j (-1) (-1))
+  -- [proof body elided]
+/-! ### Completeness of the 240-root list -/
+
+theorem dot_self (v : V) : dot v v = ∑ i, v i ^ 2
+  -- [proof body elided]
+theorem odd_sq_ge_one {a : ℤ} (h : ¬ 2 ∣ a) : 1 ≤ a ^ 2
+  -- [proof body elided]
+theorem sq_one_eq {a : ℤ} (h : a ^ 2 = 1) : a = 1 ∨ a = -1
+  -- [proof body elided]
+theorem odd_case {v : V} (hodd : ∀ i, ¬ 2 ∣ v i) (h4 : 4 ∣ ∑ i, v i)
+    (hn : dot v v = 8) : v ∈ halfIntRoots
+  -- [proof body elided]
+theorem pairRoot_swap (i j : Fin 8) (s t : ℤ) (h : i ≠ j) :
+    pairRoot i j s t = pairRoot j i t s
+  -- [proof body elided]
+theorem even_case {v : V} (heven : ∀ i, 2 ∣ v i) (hn : dot v v = 8) :
+    v ∈ intRoots
+  -- [proof body elided]
+/-- The integer roots satisfy the doubled lattice conditions and have norm 8. -/
+theorem int_case {v : V} (hv : v ∈ intRoots) :
+    (((∀ i, 2 ∣ v i) ∨ (∀ i, ¬ 2 ∣ v i)) ∧ 4 ∣ ∑ i, v i) ∧ dot v v = 8
+  -- [proof body elided]
+/-- The half-integer roots satisfy the doubled lattice conditions and have norm 8. -/
+theorem half_case {v : V} (hv : v ∈ halfIntRoots) :
+    (((∀ i, 2 ∣ v i) ∨ (∀ i, ¬ 2 ∣ v i)) ∧ 4 ∣ ∑ i, v i) ∧ dot v v = 8
+  -- [proof body elided]
+/-- **Killer #2: completeness of the 240 doubled roots.** -/
+theorem root_completeness (v : V) :
+    (IsDoubledE8 v ∧ dot v v = 8) ↔ v ∈ E8RootsDoubled
+  -- [proof body elided]
+end E8Core.Link2
+
+
+end
+
+
+====================================================================================================
+MODULE: E8Core/Link3_IcosahedronK4.lean
+====================================================================================================
+
+module
+
+public import E8Core.Rings.GoldenInt
+public import Mathlib.Tactic
+public import Mathlib.Data.Rat.Defs
+
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 1000000
+
+/-!
+# Link 3 — Axiom I/V: icosahedral `K_4 ≡ 0` and the 120-element symmetry group
+
+The 12 icosahedron vertices `(0, ±1, ±phi)` and cyclic permutations live in the
+exact ring `Z[phi]`. We prove `5 (x^4+y^4+z^4) = 3 (x^2+y^2+z^2)^2` at every vertex,
+the cubic-lattice breaking values `+2/5` and `-4/15`, and construct the 120-element
+group generated by a 3-fold rotation, a 5-fold rotation and the inversion `-I`,
+proving that all its elements are isometries of the vertex set.
+-/
+
+public section
+
+namespace E8Core.Link3
+
+open E8Core.Rings
+
+/-- A length-3 vector with definitional projections. -/
+@[expose] def triple (a b c : GoldenInt) : Fin 3 → GoldenInt
+  | 0 => a
+  | 1 => b
+  | 2 => c
+
+/-- The 12 icosahedron vertices (coordinates `(0, ±1, ±phi)` and cyclic). -/
+@[expose] def V (i : Fin 12) : Fin 3 → GoldenInt :=
+  if i.val = 0 then triple 0 1 phi
+  else if i.val = 1 then triple 0 1 (-phi)
+  else if i.val = 2 then triple 0 (-1) phi
+  else if i.val = 3 then triple 0 (-1) (-phi)
+  else if i.val = 4 then triple 1 phi 0
+  else if i.val = 5 then triple (-1) phi 0
+  else if i.val = 6 then triple 1 (-phi) 0
+  else if i.val = 7 then triple (-1) (-phi) 0
+  else if i.val = 8 then triple phi 0 1
+  else if i.val = 9 then triple (-phi) 0 1
+  else if i.val = 10 then triple phi 0 (-1)
+  else triple (-phi) 0 (-1)
+
+/-- The `K_4` numerator condition `5 (x^4+y^4+z^4) = 3 (x^2+y^2+z^2)^2`. -/
+@[expose] def k4L (x y z : GoldenInt) : GoldenInt := 5 * (x ^ 4 + y ^ 4 + z ^ 4)
+
+@[expose] def k4R (x y z : GoldenInt) : GoldenInt := 3 * (x ^ 2 + y ^ 2 + z ^ 2) ^ 2
+
+/-- **Link 3, Theorem 3.1: pointwise exact `K_4 ≡ 0` on all 12 vertices.** -/
+theorem icosa_k4 : ∀ i : Fin 12,
+    k4L (V i 0) (V i 1) (V i 2) = k4R (V i 0) (V i 1) (V i 2)
+  -- [proof body elided]
+/-- The normalized cubic harmonic `K_4` over the rationals. -/
+@[expose] noncomputable def k4 (x y z : ℚ) : ℚ :=
+  (x ^ 4 + y ^ 4 + z ^ 4) / (x ^ 2 + y ^ 2 + z ^ 2) ^ 2 - 3 / 5
+
+/-- **Link 3, Theorem 3.2: cubic axis** gives `K_4 = +2/5`. -/
+theorem cube_axis : k4 1 0 0 = 2 / 5
+  -- [proof body elided]
+/-- **Link 3, Theorem 3.2: cubic body diagonal** gives `K_4 = -4/15`. -/
+theorem cube_diag : k4 1 1 1 = -(4 / 15)
+  -- [proof body elided]
+/-- The cubic breaking gap is exactly `2/3 > 0`, versus `0` for the icosahedron. -/
+theorem cube_gap : k4 1 0 0 - k4 1 1 1 = 2 / 3
+  -- [proof body elided]
+theorem cube_gap_pos : 0 < k4 1 0 0 - k4 1 1 1
+  -- [proof body elided]
+/-! ### The 120-element symmetry group I_h -/
+
+@[expose] def dot3 (a b : Fin 3 → GoldenInt) : GoldenInt := a 0 * b 0 + a 1 * b 1 + a 2 * b 2
+
+/-- The exact Z[phi] Gram matrix of the 12 icosahedron vertices. -/
+@[expose] def Gram (i j : Fin 12) : GoldenInt := dot3 (V i) (V j)
+
+/-- Decode the i-th entry of a permutation written as a list. -/
+@[expose] def getp (l : List (Fin 12)) (i : Fin 12) : Fin 12 := l.getD i.val 0
+
+/-- Composition of list-encoded permutations. -/
+@[expose] def compp (a b : List (Fin 12)) : List (Fin 12) :=
+  (List.finRange 12).map (fun i => getp a (getp b i))
+
+/-- 3-fold rotation (x,y,z) -> (y,z,x). -/
+@[expose] def g3p : List (Fin 12) := [4, 6, 5, 7, 8, 10, 9, 11, 0, 1, 2, 3]
+
+/-- 5-fold rotation about the vertex axis (0,1,phi). -/
+@[expose] def g5p : List (Fin 12) := [0, 11, 8, 3, 5, 9, 10, 6, 4, 2, 1, 7]
+
+/-- The inversion -I. -/
+@[expose] def gNp : List (Fin 12) := [3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8]
+
+set_option maxRecDepth 1000000
+set_option maxHeartbeats 8000000
+
+/-- The 120 elements of I_h, generated by g3p, g5p, gNp. -/
+@[expose] def perms : List (List (Fin 12)) :=
+[
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  [0, 1, 2, 3, 5, 4, 7, 6, 9, 8, 11, 10],
+  [0, 6, 5, 3, 2, 8, 11, 1, 9, 4, 7, 10],
+  [0, 6, 5, 3, 8, 2, 1, 11, 4, 9, 10, 7],
+  [0, 7, 4, 3, 2, 9, 10, 1, 8, 5, 6, 11],
+  [0, 7, 4, 3, 9, 2, 1, 10, 5, 8, 11, 6],
+  [0, 10, 9, 3, 4, 8, 11, 7, 5, 2, 1, 6],
+  [0, 10, 9, 3, 8, 4, 7, 11, 2, 5, 6, 1],
+  [0, 11, 8, 3, 5, 9, 10, 6, 4, 2, 1, 7],
+  [0, 11, 8, 3, 9, 5, 6, 10, 2, 4, 7, 1],
+  [1, 0, 3, 2, 4, 5, 6, 7, 10, 11, 8, 9],
+  [1, 0, 3, 2, 5, 4, 7, 6, 11, 10, 9, 8],
+  [1, 6, 5, 2, 3, 10, 9, 0, 11, 4, 7, 8],
+  [1, 6, 5, 2, 10, 3, 0, 9, 4, 11, 8, 7],
+  [1, 7, 4, 2, 3, 11, 8, 0, 10, 5, 6, 9],
+  [1, 7, 4, 2, 11, 3, 0, 8, 5, 10, 9, 6],
+  [1, 8, 11, 2, 4, 10, 9, 7, 5, 3, 0, 6],
+  [1, 8, 11, 2, 10, 4, 7, 9, 3, 5, 6, 0],
+  [1, 9, 10, 2, 5, 11, 8, 6, 4, 3, 0, 7],
+  [1, 9, 10, 2, 11, 5, 6, 8, 3, 4, 7, 0],
+  [2, 3, 0, 1, 6, 7, 4, 5, 8, 9, 10, 11],
+  [2, 3, 0, 1, 7, 6, 5, 4, 9, 8, 11, 10],
+  [2, 4, 7, 1, 0, 8, 11, 3, 9, 6, 5, 10],
+  [2, 4, 7, 1, 8, 0, 3, 11, 6, 9, 10, 5],
+  [2, 5, 6, 1, 0, 9, 10, 3, 8, 7, 4, 11],
+  [2, 5, 6, 1, 9, 0, 3, 10, 7, 8, 11, 4],
+  [2, 10, 9, 1, 6, 8, 11, 5, 7, 0, 3, 4],
+  [2, 10, 9, 1, 8, 6, 5, 11, 0, 7, 4, 3],
+  [2, 11, 8, 1, 7, 9, 10, 4, 6, 0, 3, 5],
+  [2, 11, 8, 1, 9, 7, 4, 10, 0, 6, 5, 3],
+  [3, 2, 1, 0, 6, 7, 4, 5, 10, 11, 8, 9],
+  [3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8],
+  [3, 4, 7, 0, 1, 10, 9, 2, 11, 6, 5, 8],
+  [3, 4, 7, 0, 10, 1, 2, 9, 6, 11, 8, 5],
+  [3, 5, 6, 0, 1, 11, 8, 2, 10, 7, 4, 9],
+  [3, 5, 6, 0, 11, 1, 2, 8, 7, 10, 9, 4],
+  [3, 8, 11, 0, 6, 10, 9, 5, 7, 1, 2, 4],
+  [3, 8, 11, 0, 10, 6, 5, 9, 1, 7, 4, 2],
+  [3, 9, 10, 0, 7, 11, 8, 4, 6, 1, 2, 5],
+  [3, 9, 10, 0, 11, 7, 4, 8, 1, 6, 5, 2],
+  [4, 2, 1, 7, 0, 8, 11, 3, 5, 10, 9, 6],
+  [4, 2, 1, 7, 8, 0, 3, 11, 10, 5, 6, 9],
+  [4, 3, 0, 7, 1, 10, 9, 2, 5, 8, 11, 6],
+  [4, 3, 0, 7, 10, 1, 2, 9, 8, 5, 6, 11],
+  [4, 6, 5, 7, 8, 10, 9, 11, 0, 1, 2, 3],
+  [4, 6, 5, 7, 10, 8, 11, 9, 1, 0, 3, 2],
+  [4, 9, 10, 7, 0, 5, 6, 3, 8, 1, 2, 11],
+  [4, 9, 10, 7, 5, 0, 3, 6, 1, 8, 11, 2],
+  [4, 11, 8, 7, 1, 5, 6, 2, 10, 0, 3, 9],
+  [4, 11, 8, 7, 5, 1, 2, 6, 0, 10, 9, 3],
+  [5, 2, 1, 6, 0, 9, 10, 3, 4, 11, 8, 7],
+  [5, 2, 1, 6, 9, 0, 3, 10, 11, 4, 7, 8],
+  [5, 3, 0, 6, 1, 11, 8, 2, 4, 9, 10, 7],
+  [5, 3, 0, 6, 11, 1, 2, 8, 9, 4, 7, 10],
+  [5, 7, 4, 6, 9, 11, 8, 10, 0, 1, 2, 3],
+  [5, 7, 4, 6, 11, 9, 10, 8, 1, 0, 3, 2],
+  [5, 8, 11, 6, 0, 4, 7, 3, 9, 1, 2, 10],
+  [5, 8, 11, 6, 4, 0, 3, 7, 1, 9, 10, 2],
+  [5, 10, 9, 6, 1, 4, 7, 2, 11, 0, 3, 8],
+  [5, 10, 9, 6, 4, 1, 2, 7, 0, 11, 8, 3],
+  [6, 0, 3, 5, 2, 8, 11, 1, 7, 10, 9, 4],
+  [6, 0, 3, 5, 8, 2, 1, 11, 10, 7, 4, 9],
+  [6, 1, 2, 5, 3, 10, 9, 0, 7, 8, 11, 4],
+  [6, 1, 2, 5, 10, 3, 0, 9, 8, 7, 4, 11],
+  [6, 4, 7, 5, 8, 10, 9, 11, 2, 3, 0, 1],
+  [6, 4, 7, 5, 10, 8, 11, 9, 3, 2, 1, 0],
+  [6, 9, 10, 5, 2, 7, 4, 1, 8, 3, 0, 11],
+  [6, 9, 10, 5, 7, 2, 1, 4, 3, 8, 11, 0],
+  [6, 11, 8, 5, 3, 7, 4, 0, 10, 2, 1, 9],
+  [6, 11, 8, 5, 7, 3, 0, 4, 2, 10, 9, 1],
+  [7, 0, 3, 4, 2, 9, 10, 1, 6, 11, 8, 5],
+  [7, 0, 3, 4, 9, 2, 1, 10, 11, 6, 5, 8],
+  [7, 1, 2, 4, 3, 11, 8, 0, 6, 9, 10, 5],
+  [7, 1, 2, 4, 11, 3, 0, 8, 9, 6, 5, 10],
+  [7, 5, 6, 4, 9, 11, 8, 10, 2, 3, 0, 1],
+  [7, 5, 6, 4, 11, 9, 10, 8, 3, 2, 1, 0],
+  [7, 8, 11, 4, 2, 6, 5, 1, 9, 3, 0, 10],
+  [7, 8, 11, 4, 6, 2, 1, 5, 3, 9, 10, 0],
+  [7, 10, 9, 4, 3, 6, 5, 0, 11, 2, 1, 8],
+  [7, 10, 9, 4, 6, 3, 0, 5, 2, 11, 8, 1],
+  [8, 1, 2, 11, 4, 10, 9, 7, 0, 6, 5, 3],
+  [8, 1, 2, 11, 10, 4, 7, 9, 6, 0, 3, 5],
+  [8, 3, 0, 11, 6, 10, 9, 5, 2, 4, 7, 1],
+  [8, 3, 0, 11, 10, 6, 5, 9, 4, 2, 1, 7],
+  [8, 5, 6, 11, 0, 4, 7, 3, 2, 10, 9, 1],
+  [8, 5, 6, 11, 4, 0, 3, 7, 10, 2, 1, 9],
+  [8, 7, 4, 11, 2, 6, 5, 1, 0, 10, 9, 3],
+  [8, 7, 4, 11, 6, 2, 1, 5, 10, 0, 3, 9],
+  [8, 9, 10, 11, 0, 2, 1, 3, 4, 6, 5, 7],
+  [8, 9, 10, 11, 2, 0, 3, 1, 6, 4, 7, 5],
+  [9, 1, 2, 10, 5, 11, 8, 6, 0, 7, 4, 3],
+  [9, 1, 2, 10, 11, 5, 6, 8, 7, 0, 3, 4],
+  [9, 3, 0, 10, 7, 11, 8, 4, 2, 5, 6, 1],
+  [9, 3, 0, 10, 11, 7, 4, 8, 5, 2, 1, 6],
+  [9, 4, 7, 10, 0, 5, 6, 3, 2, 11, 8, 1],
+  [9, 4, 7, 10, 5, 0, 3, 6, 11, 2, 1, 8],
+  [9, 6, 5, 10, 2, 7, 4, 1, 0, 11, 8, 3],
+  [9, 6, 5, 10, 7, 2, 1, 4, 11, 0, 3, 8],
+  [9, 8, 11, 10, 0, 2, 1, 3, 5, 7, 4, 6],
+  [9, 8, 11, 10, 2, 0, 3, 1, 7, 5, 6, 4],
+  [10, 0, 3, 9, 4, 8, 11, 7, 1, 6, 5, 2],
+  [10, 0, 3, 9, 8, 4, 7, 11, 6, 1, 2, 5],
+  [10, 2, 1, 9, 6, 8, 11, 5, 3, 4, 7, 0],
+  [10, 2, 1, 9, 8, 6, 5, 11, 4, 3, 0, 7],
+  [10, 5, 6, 9, 1, 4, 7, 2, 3, 8, 11, 0],
+  [10, 5, 6, 9, 4, 1, 2, 7, 8, 3, 0, 11],
+  [10, 7, 4, 9, 3, 6, 5, 0, 1, 8, 11, 2],
+  [10, 7, 4, 9, 6, 3, 0, 5, 8, 1, 2, 11],
+  [10, 11, 8, 9, 1, 3, 0, 2, 4, 6, 5, 7],
+  [10, 11, 8, 9, 3, 1, 2, 0, 6, 4, 7, 5],
+  [11, 0, 3, 8, 5, 9, 10, 6, 1, 7, 4, 2],
+  [11, 0, 3, 8, 9, 5, 6, 10, 7, 1, 2, 4],
+  [11, 2, 1, 8, 7, 9, 10, 4, 3, 5, 6, 0],
+  [11, 2, 1, 8, 9, 7, 4, 10, 5, 3, 0, 6],
+  [11, 4, 7, 8, 1, 5, 6, 2, 3, 9, 10, 0],
+  [11, 4, 7, 8, 5, 1, 2, 6, 9, 3, 0, 10],
+  [11, 6, 5, 8, 3, 7, 4, 0, 1, 9, 10, 2],
+  [11, 6, 5, 8, 7, 3, 0, 4, 9, 1, 2, 10],
+  [11, 10, 9, 8, 1, 3, 0, 2, 5, 7, 4, 6],
+  [11, 10, 9, 8, 3, 1, 2, 0, 7, 5, 6, 4],
+]
+
+/-- Link 3, Killer #4: the 120 permutations are pairwise distinct. -/
+theorem perms_nodup : perms.Nodup
+  -- [proof body elided]
+/-- Link 3, Killer #4: the symmetry group has exactly 120 elements. -/
+theorem Ih_card : perms.toFinset.card = 120
+  -- [proof body elided]
+/-- The three generators belong to the group. -/
+theorem g3p_mem : g3p ∈ perms
+  -- [proof body elided]
+theorem g5p_mem : g5p ∈ perms
+  -- [proof body elided]
+theorem gNp_mem : gNp ∈ perms
+  -- [proof body elided]
+/-- The group is closed under right-composition with the 3-fold rotation. -/
+theorem Ih_closed_g3 : ∀ l ∈ perms, compp l g3p ∈ perms
+  -- [proof body elided]
+/-- The group is closed under right-composition with the 5-fold rotation. -/
+theorem Ih_closed_g5 : ∀ l ∈ perms, compp l g5p ∈ perms
+  -- [proof body elided]
+/-- The group is closed under right-composition with the inversion. -/
+theorem Ih_closed_gN : ∀ l ∈ perms, compp l gNp ∈ perms
+  -- [proof body elided]
+/-- Link 3, Killer #4: every element of I_h is an isometry of the vertex set,
+i.e. it preserves the exact Z[phi] Gram matrix. -/
+theorem Ih_iso : ∀ l ∈ perms, ∀ i j : Fin 12, Gram (getp l i) (getp l j) = Gram i j
+  -- [proof body elided]
+end E8Core.Link3
+
+end
+
+
+====================================================================================================
+MODULE: E8Core/Link4_CliffordDW.lean
+====================================================================================================
+
+module
+
+public import Mathlib.Tactic
+public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Basic.Real.Basic
+
+set_option maxHeartbeats 2000000
+
+open Matrix
+
+/-!
+# Link 4 — Axiom III: 4D Clifford algebra, B3 asymmetry, Kaplan–Shamir mode, D1 isolation
+
+Source engine: `e8_phase9a_m1_domain_wall_chiral_fermions.rs` (v8).
+Matrices follow the engine conventions:
+`beta = diag(1,1,-1,-1)`, `gamma5 = [[0,I],[I,0]]`, `alpha_j = [[0,sigma_j],[sigma_j,0]]`,
+`alpha5 = I * beta * gamma5`.
+-/
+
+public section
+
+namespace E8Core.Link4
+
+abbrev M4 := Matrix (Fin 4) (Fin 4) GaussianInt
+
+/-- The imaginary unit of `Z[i]`. -/
+def ii : GaussianInt := ⟨0, 1⟩
+
+def beta : M4 := !![1,0,0,0; 0,1,0,0; 0,0,-1,0; 0,0,0,-1]
+
+def gamma5 : M4 := !![0,0,1,0; 0,0,0,1; 1,0,0,0; 0,1,0,0]
+
+def alpha0 : M4 := !![0,0,0,1; 0,0,1,0; 0,1,0,0; 1,0,0,0]
+
+def alpha1 : M4 := !![0,0,0,-ii; 0,0,ii,0; 0,-ii,0,0; ii,0,0,0]
+
+def alpha2 : M4 := !![0,0,1,0; 0,0,0,-1; 1,0,0,0; 0,-1,0,0]
+
+def alpha5 : M4 := ii • (beta * gamma5)
+
+theorem beta_sq : beta * beta = 1
+  -- [proof body elided]
+theorem gamma5_sq : gamma5 * gamma5 = 1
+  -- [proof body elided]
+theorem beta_gamma5_anticomm : beta * gamma5 + gamma5 * beta = 0
+  -- [proof body elided]
+theorem alpha0_beta : alpha0 * beta + beta * alpha0 = 0
+  -- [proof body elided]
+theorem alpha1_beta : alpha1 * beta + beta * alpha1 = 0
+  -- [proof body elided]
+theorem alpha2_beta : alpha2 * beta + beta * alpha2 = 0
+  -- [proof body elided]
+theorem alpha0_sq : alpha0 * alpha0 = 1
+  -- [proof body elided]
+theorem alpha1_sq : alpha1 * alpha1 = 1
+  -- [proof body elided]
+theorem alpha2_sq : alpha2 * alpha2 = 1
+  -- [proof body elided]
+theorem alpha01_anticomm : alpha0 * alpha1 + alpha1 * alpha0 = 0
+  -- [proof body elided]
+theorem alpha02_anticomm : alpha0 * alpha2 + alpha2 * alpha0 = 0
+  -- [proof body elided]
+theorem alpha12_anticomm : alpha1 * alpha2 + alpha2 * alpha1 = 0
+  -- [proof body elided]
+theorem gamma5_alpha0 : gamma5 * alpha0 = alpha0 * gamma5
+  -- [proof body elided]
+theorem gamma5_alpha1 : gamma5 * alpha1 = alpha1 * gamma5
+  -- [proof body elided]
+theorem gamma5_alpha2 : gamma5 * alpha2 = alpha2 * gamma5
+  -- [proof body elided]
+theorem alpha5_beta : alpha5 * beta + beta * alpha5 = 0
+  -- [proof body elided]
+theorem alpha5_alpha0 : alpha5 * alpha0 + alpha0 * alpha5 = 0
+  -- [proof body elided]
+theorem alpha5_alpha1 : alpha5 * alpha1 + alpha1 * alpha5 = 0
+  -- [proof body elided]
+theorem alpha5_alpha2 : alpha5 * alpha2 + alpha2 * alpha5 = 0
+  -- [proof body elided]
+theorem alpha5_sq : alpha5 * alpha5 = 1
+  -- [proof body elided]
+theorem ii_mul_neg : (-ii) * ii = (1 : GaussianInt)
+  -- [proof body elided]
+theorem alpha5_eq : (-ii) • alpha5 = beta * gamma5
+  -- [proof body elided]
+/-! ### B3: the anti-wall transformation is not a symmetry -/
+
+section General
+
+variable {R : Type*} [CommRing R]
+
+def betaR : Matrix (Fin 4) (Fin 4) R := !![1,0,0,0; 0,1,0,0; 0,0,-1,0; 0,0,0,-1]
+
+def gamma5R : Matrix (Fin 4) (Fin 4) R := !![0,0,1,0; 0,0,0,1; 1,0,0,0; 0,1,0,0]
+
+/-- The domain-wall Hamiltonian `H = beta M0 + beta gamma5 Ds + beta W`. -/
+def hdw (M0 Ds W : R) : Matrix (Fin 4) (Fin 4) R :=
+  betaR * (M0 • (1 : Matrix (Fin 4) (Fin 4) R))
+    + betaR * gamma5R * (Ds • 1) + betaR * (W • 1)
+
+/-- **Link 4, Theorem 4.2 (B3).** Conjugating by `gamma5` flips the sign of
+*all three* terms, in particular it flips `Ds` as well; hence `(M0 -> -M0, psi -> gamma5 psi)`
+is not a symmetry at fixed `Ds, W`. -/
+theorem B3_conj (M0 Ds W : R) :
+    gamma5R * hdw M0 Ds W * gamma5R
+      = -(betaR * (M0 • (1 : Matrix (Fin 4) (Fin 4) R)))
+        - betaR * gamma5R * (Ds • 1) - betaR * (W • 1)
+  -- [proof body elided]
+/-- The naive `gamma5` symmetry would flip only `M0`; the two differ exactly by the
+`Ds` term. The correct hypothesis is `2 * Ds ≠ 0` (in characteristic 2 the naive
+statement would be indistinguishable, so this is genuinely necessary). -/
+theorem B3_not_naive (M0 Ds W : R) (h2Ds : (2 : R) * Ds ≠ 0) :
+    gamma5R * hdw M0 Ds W * gamma5R
+      ≠ -(betaR * (M0 • (1 : Matrix (Fin 4) (Fin 4) R)))
+        + betaR * gamma5R * (Ds • 1) + betaR * (W • 1)
+  -- [proof body elided]
+/-- Real specialization: a nonzero `Ds` really breaks the naive `gamma5` symmetry. -/
+theorem B3_not_naive_real (M0 Ds W : ℝ) (hDs : Ds ≠ 0) :
+    gamma5R * hdw M0 Ds W * gamma5R
+      ≠ -(betaR * (M0 • (1 : Matrix (Fin 4) (Fin 4) ℝ)))
+        + betaR * gamma5R * (Ds • 1) + betaR * (W • 1)
+  -- [proof body elided]
+end General
+
+
+/-! ### 4.3(a): Kaplan–Shamir domain-wall zero mode
+
+The sharp wall is `M(s) = -M0` for `s < 0` and `+M0` for `s >= 0`. The zero mode is
+`psi_s = (1+M0) (1-M0)^{-(s+1)}` on the left and `(1+M0)^{-s}` on the right; it satisfies
+the recurrence `(1 + M(s)) psi_s = psi_{s-1}` exactly and decays geometrically both ways.
+-/
+
+noncomputable def psi (M0 : ℝ) (s : ℤ) : ℝ :=
+  if s < 0 then (1 + M0) * (1 - M0) ^ (-(s + 1)) else (1 + M0) ^ (-s)
+
+noncomputable def wallMass (M0 : ℝ) (s : ℤ) : ℝ := if s < 0 then -M0 else M0
+
+/-- **Link 4, Theorem 4.3(a) (recurrence).** The geometric zero mode satisfies the
+exact Kaplan–Shamir recursion at every integer layer. -/
+theorem kaplan_recurrence {M0 : ℝ} (h0 : 0 < M0) (h1 : M0 < 1) (s : ℤ) :
+    (1 + wallMass M0 s) * psi M0 s = psi M0 (s - 1)
+  -- [proof body elided]
+/-- Right-hand closed form: `psi n = (1+M0)^{-n}`. -/
+theorem psi_right (M0 : ℝ) (n : ℕ) : psi M0 (n : ℤ) = ((1 + M0)⁻¹) ^ n
+  -- [proof body elided]
+/-- Left-hand closed form: `psi (-(n+1)) = (1+M0) (1-M0)^n`. -/
+theorem psi_left (M0 : ℝ) (n : ℕ) :
+    psi M0 (-(n : ℤ) - 1) = (1 + M0) * (1 - M0) ^ n
+  -- [proof body elided]
+/-- **Strict exponential decay to the right.** -/
+theorem psi_decay_right {M0 : ℝ} (h0 : 0 < M0) (n : ℕ) :
+    psi M0 ((n : ℤ) + 1) < psi M0 (n : ℤ)
+  -- [proof body elided]
+/-- **Strict exponential decay to the left.** -/
+theorem psi_decay_left {M0 : ℝ} (h0 : 0 < M0) (h1 : M0 < 1) (n : ℕ) :
+    psi M0 (-((n : ℤ) + 1) - 1) < psi M0 (-(n : ℤ) - 1)
+  -- [proof body elided]
+/-! ### D1: the two-hop isolation bound `d >= 2 r_hop` -/
+
+/-- **Link 4, Theorem 4.3(b): D1 two-hop isolation.**
+For a one-hop range `r >= 1`, regions `A = [1, nA]` and `B = [nA+d+1, N]` allow a
+two-hop bridge if and only if `d < 2 r`. -/
+theorem d1_two_hop_iff (r nA d N : ℕ) (hr : 1 ≤ r) (hnA : 1 ≤ nA)
+    (hN : nA + d + 1 ≤ N) :
+    (¬ ∃ x y z : ℕ, 1 ≤ x ∧ x ≤ nA ∧ nA + d + 1 ≤ z ∧ z ≤ N ∧
+        |(x : ℤ) - (y : ℤ)| ≤ (r : ℤ) ∧ |(z : ℤ) - (y : ℤ)| ≤ (r : ℤ))
+      ↔ 2 * r ≤ d
+  -- [proof body elided]
+end E8Core.Link4
+end
+
+
+====================================================================================================
+MODULE: E8Core/Link5_QuantumEntropy.lean
+====================================================================================================
+
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Data.Rat.Defs
+
+/-!
+# Link 5 — Quantum-gravity entropy bridge (Axiom II)
+
+Flat-space four-spin logarithmic anomalies and the curved Schwarzschild
+Sen/Astra one-loop heat-kernel coefficient family, all in exact rational
+arithmetic (no floating point).
+
+Source engines: `e8_phase8_2_m3_multispin_microstate_entropy.rs`,
+`e8_phase8_2_m4_bh_106_45_bridge.rs`, `e8_phase9a_m2b_dirac_log_entropy.rs`.
+-/
+
+public section
+
+namespace E8Core.Link5
+
+/-- Flat-space log coefficients `gamma_log` for spin `s = 0, 1/2, 1, 2`. -/
+@[expose] def flatScalar : ℚ := -(1 / 90)
+@[expose] def flatDirac : ℚ := -(11 / 90)
+@[expose] def flatWeyl : ℚ := -(11 / 180)
+@[expose] def flatVectorNoEdge : ℚ := 2 * (-(1 / 90)) - 2 * (1 / 6)
+@[expose] def flatVector : ℚ := flatVectorNoEdge - 1 / 3
+@[expose] def flatGraviton : ℚ := 2 * (-(1 / 90)) - 8 * (1 / 6)
+
+theorem flat_scalar_value : flatScalar = -(1 / 90)
+  -- [proof body elided]
+theorem flat_dirac_value : flatDirac = -(11 / 90)
+  -- [proof body elided]
+/-- Weyl fermion is half a Dirac fermion: `-11/180`. -/
+theorem flat_weyl_value : flatWeyl = flatDirac / 2
+  -- [proof body elided]
+/-- Maxwell: two polarizations of the scalar coefficient minus the `l = 0` mode. -/
+theorem flat_vector_two_pol : flatVectorNoEdge = -(16 / 45)
+  -- [proof body elided]
+/-- Including the `S^2` edge mode `-1/3` gives `-31/45`. -/
+theorem flat_vector_with_edge : flatVector = -(31 / 45)
+  -- [proof body elided]
+/-- Linearized graviton: two polarizations, eight `l = 0,1` modes removed. -/
+theorem flat_graviton_value : flatGraviton = -(61 / 45)
+  -- [proof body elided]
+/-- The curved-Schwarzschild coefficient family
+`C_BH(nS,nF,nV) = (2 nS + 7 nF - 26 nV + 424)/180`. -/
+@[expose] def cBH (nS nF nV : ℚ) : ℚ := (2 * nS + 7 * nF - 26 * nV + 424) / 180
+
+/-- Pure gravity ensemble: `+106/45`. -/
+theorem cBH_pure_gravity : cBH 0 0 0 = 106 / 45
+  -- [proof body elided]
+/-- Fixed-`J = 0` singlet: subtract the three `SO(3)` zero modes: `+77/90`. -/
+theorem cBH_singlet : cBH 0 0 0 - 3 / 2 = 77 / 90
+  -- [proof body elided]
+/-- Scalar increment `+1/90`. -/
+theorem cBH_increment_scalar : cBH 1 0 0 = 106 / 45 + 1 / 90
+  -- [proof body elided]
+/-- Dirac increment `+7/180`. -/
+theorem cBH_increment_dirac : cBH 0 1 0 = 106 / 45 + 7 / 180
+  -- [proof body elided]
+/-- Maxwell increment `-13/90`. -/
+theorem cBH_increment_vector : cBH 0 0 1 = 106 / 45 - 13 / 90
+  -- [proof body elided]
+/-- Astrophysical black hole (gravity + photon): `+199/90`. -/
+theorem cBH_astrophysical : cBH 0 0 1 = 199 / 90
+  -- [proof body elided]
+/-- Full massless Standard Model black hole: `+37/24`. -/
+theorem cBH_standard_model : cBH 4 (45 / 2) 12 = 37 / 24
+  -- [proof body elided]
+/-- **General field-content increments** (stronger than the five benchmarks):
+adding one real scalar raises `C_BH` by exactly `1/90`. -/
+theorem cBH_add_scalar (nS nF nV : ℚ) :
+    cBH (nS + 1) nF nV - cBH nS nF nV = 1 / 90
+  -- [proof body elided]
+/-- Adding one Dirac fermion raises `C_BH` by exactly `7/180`. -/
+theorem cBH_add_dirac (nS nF nV : ℚ) :
+    cBH nS (nF + 1) nV - cBH nS nF nV = 7 / 180
+  -- [proof body elided]
+/-- Adding one Maxwell field lowers `C_BH` by exactly `13/90`. -/
+theorem cBH_add_vector (nS nF nV : ℚ) :
+    cBH nS nF (nV + 1) - cBH nS nF nV = -(13 / 90)
+  -- [proof body elided]
+/-- The pure-gravity value is strictly positive (the sign used in the bridge). -/
+theorem cBH_pure_gravity_pos : 0 < (106 / 45 : ℚ)
+  -- [proof body elided]
+theorem flat_order : flatGraviton < flatVector ∧ flatVector < flatScalar ∧
+    flatScalar < 0
+  -- [proof body elided]
+end E8Core.Link5
+
+end
+
+
+====================================================================================================
+MODULE: E8Core/Link6_AxiomIVSelfTuning.lean
+====================================================================================================
+
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+
+/-!
+# Link 6 — Axiom IV: vacuum condensation and the Jordan/Einstein frame identity
+
+Part 1: the self-bound zero-pressure condensation of 9B-m1 (v5), in exact real
+arithmetic. Here `x = q^(1/3)`, the single-cell binding energy is
+`e(x) = -A x + B x^2`, the effective vacuum energy is
+`rho_vac(x) = x^4 (A - 2 B x)/3` and the compression modulus is
+`chi_q^{-1}(x) = 2 x^4 (5 B x - 2 A)/9`.
+-/
+
+public section
+
+namespace E8Core.Link6
+
+/-- Effective vacuum energy density (zero-pressure Legendre transform). -/
+noncomputable def rhoVac (A B x : ℝ) : ℝ := x ^ 4 * (A - 2 * B * x) / 3
+
+/-- Single-cell binding energy. -/
+def eVac (A B x : ℝ) : ℝ := -A * x + B * x ^ 2
+
+/-- Compression modulus `chi_q^{-1}`. -/
+noncomputable def chiInv (A B x : ℝ) : ℝ := 2 * x ^ 4 * (5 * B * x - 2 * A) / 9
+
+/-- The zero-pressure equilibrium density implied by `rho_vac = 0`. -/
+noncomputable def xZero (A B : ℝ) : ℝ := A / (2 * B)
+
+/-- **Link 6, Theorem 6.1(1): exact-supersymmetry collapse.**
+If `A <= 0` (in particular `N_F = N_B`, i.e. `A = 0`), then `rho_vac < 0` for all
+`x > 0`: no positive-density zero-pressure equilibrium exists. -/
+theorem rhoVac_neg_of_nonpos {A B x : ℝ} (hA : A ≤ 0) (hB : 0 < B) (hx : 0 < x) :
+    rhoVac A B x < 0
+  -- [proof body elided]
+/-- For `A > 0`, `rho_vac` vanishes exactly at `x0 = A/(2B)`. -/
+theorem rhoVac_eq_zero_iff {A B x : ℝ} (hB : 0 < B) (hx : 0 < x) :
+    rhoVac A B x = 0 ↔ x = xZero A B
+  -- [proof body elided]
+/-- **Link 6, Theorem 6.1(2): unique stable condensation.**
+The zero-pressure point is unique; at it the binding energy is the global strict
+minimum and the compression modulus is strictly positive. -/
+theorem condensation_unique {A B : ℝ} (hA : 0 < A) (hB : 0 < B) :
+    (∃! x0 : ℝ, 0 < x0 ∧ rhoVac A B x0 = 0)
+  -- [proof body elided]
+/-- The binding energy at the zero-pressure point. -/
+theorem eVac_at_xZero {A B : ℝ} (hB : 0 < B) :
+    eVac A B (xZero A B) = -(A ^ 2) / (4 * B)
+  -- [proof body elided]
+/-- **Link 6, Theorem 6.1(2): global strict minimum** at `x0 = A/(2B)`. -/
+theorem eVac_strict_min {A B x : ℝ} (hB : 0 < B) (hx : x ≠ xZero A B) :
+    eVac A B (xZero A B) < eVac A B x
+  -- [proof body elided]
+/-- **Link 6, Theorem 6.1(2): positive compression modulus at the condensate.** -/
+theorem chiInv_at_xZero_pos {A B : ℝ} (hA : 0 < A) (hB : 0 < B) :
+    0 < chiInv A B (xZero A B)
+  -- [proof body elided]
+/-- `sqrt 6 = 3 * sqrt (2/3)`. -/
+theorem sqrt_six_eq : Real.sqrt 6 = 3 * Real.sqrt (2 / 3)
+  -- [proof body elided]
+/-- `2 / sqrt 6 = sqrt (2/3)`. -/
+theorem two_div_sqrt_six : (2:ℝ) / Real.sqrt 6 = Real.sqrt (2 / 3)
+  -- [proof body elided]
+/-- **Link 6, Theorem 6.1(3): spinodal line.**
+`chi_q^{-1}(x) > 0` iff `x` is above `(4/5) x0`. -/
+theorem chiInv_pos_iff {A B x : ℝ} (_hA : 0 < A) (hB : 0 < B) (hx : 0 < x) :
+    0 < chiInv A B x ↔ (4 / 5) * xZero A B < x
+  -- [proof body elided]
+/-- **Link 6, Theorem 6.1(3): spinodal line in `q` language**
+`x > (4/5) x0` iff `x^3 > (64/125) x0^3`. -/
+theorem spinodal_cube_iff {x x0 : ℝ} (_hx : 0 < x) (hx0 : 0 < x0) :
+    (4 / 5) * x0 < x ↔ (64 / 125) * x0 ^ 3 < x ^ 3
+  -- [proof body elided]
+/-- The conformal factor value `Omega(t) = exp(sigma(t)/sqrt 6)`. -/
+noncomputable def omegaAt (σ : ℝ → ℝ) (t : ℝ) : ℝ := Real.exp (σ t / Real.sqrt 6)
+
+/-- Auxiliary scalar identity behind the frame equivalence. -/
+theorem bracket (Ht σd : ℝ) :
+    3 * (Ht - σd / Real.sqrt 6) ^ 2 + 3 * Real.sqrt (2/3) * σd * (Ht - σd / Real.sqrt 6)
+      = 3 * Ht ^ 2 - σd ^ 2 / 2
+  -- [proof body elided]
+/-- **Link 6, Lemma 6.2a (HasDerivAt chain rule).**
+With `Omega = exp(sigma/sqrt 6)`, `K = Omega^2` and `dt_E/dt_J = Omega`, the
+Jordan-time derivative of `K` is exactly `sqrt(2/3) * Omega^3 * dsigma/dt_E`. -/
+theorem frame_Kdot (σE σJ : ℝ → ℝ) (tE : ℝ → ℝ) (a t : ℝ)
+    (hσJ : ∀ s, σJ s = σE (tE s))
+    (htE : HasDerivAt tE (omegaAt σJ t) t)
+    (hσE : HasDerivAt σE a (tE t)) :
+    HasDerivAt (fun s => omegaAt σJ s ^ 2) (Real.sqrt (2/3) * (omegaAt σJ t) ^ 3 * a) t
+  -- [proof body elided]
+/-- **Link 6, Theorem 6.2b (Jordan/Einstein Hamiltonian constraint identity).**
+With `K = Omega^2`, `H_J = Omega (H - sigma_dot/sqrt 6)` and
+`Kdot_J = sqrt(2/3) Omega^3 sigma_dot`, the two constraint expressions are equal. -/
+theorem jordan_einstein_constraint {Ω Ht σd ρ : ℝ} (hΩ : Ω ≠ 0) :
+    3 * Ω ^ 2 * (Ω * (Ht - σd / Real.sqrt 6)) ^ 2
+        + 3 * (Ω * (Ht - σd / Real.sqrt 6)) * (Real.sqrt (2/3) * Ω ^ 3 * σd) - ρ
+      = Ω ^ 4 * (3 * Ht ^ 2 - σd ^ 2 / 2 - ρ / Ω ^ 4)
+  -- [proof body elided]
+end E8Core.Link6
+end
+
+
+====================================================================================================
+MODULE: E8Core/Link7_PS3Generation.lean
+====================================================================================================
+
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Data.Rat.Defs
+
+/-!
+# Link 7 — Axiom V: Machacek–Vaughn β matrices and the PS-3 generation sandwich
+
+Generic 1-loop / 2-loop gauge β generator mirroring
+`e8_phase10b_electroweak_higgs_and_rg.rs` (`compute_1loop_2loop_gauge`),
+evaluated exactly over ℚ on the Standard Model and on PS-3.
+-/
+
+public section
+
+namespace E8Core.Link7
+
+abbrev Q := ℚ
+
+/-- A length-3 vector, written so that evaluation is definitional. -/
+def vec3 (a b c : Q) : Fin 3 → Q
+  | 0 => a
+  | 1 => b
+  | 2 => c
+
+/-- A single matter representation of `G_0 x G_1 x G_2`. -/
+structure Rep where
+  weyl : Bool
+  mult : Q
+  dim : Fin 3 → Q
+  tIdx : Fin 3 → Q
+  c2 : Fin 3 → Q
+
+def dtot (r : Rep) : Q := r.dim 0 * r.dim 1 * r.dim 2
+
+def f1 (r : Rep) : Q := if r.weyl then 2 / 3 else 1 / 3
+def f2c (r : Rep) : Q := if r.weyl then 2 else 4
+def f2g (r : Rep) : Q := if r.weyl then 10 / 3 else 2 / 3
+
+/-- Generic 1-loop coefficient `b_a`. -/
+def b1Of (c2g : Fin 3 → Q) (reps : List Rep) (a : Fin 3) : Q :=
+  -(11 / 3) * c2g a
+    + (reps.map (fun r => f1 r * r.mult * r.tIdx a * (dtot r / r.dim a))).sum
+
+/-- Generic 2-loop Machacek–Vaughn matrix `B_{ab}`. -/
+def b2Of (c2g : Fin 3 → Q) (reps : List Rep) (a b : Fin 3) : Q :=
+  (if a = b then -(34 / 3) * (c2g a) ^ 2 else 0)
+    + (reps.map (fun r =>
+        let dOther := dtot r / r.dim a
+        let w := r.mult * r.tIdx a * dOther
+        if a = b then (f2c r * r.c2 a + f2g r * c2g a) * w
+        else f2c r * r.c2 b * w)).sum
+
+def nFerm (reps : List Rep) : Q :=
+  (reps.map (fun r => if r.weyl then 2 * r.mult * dtot r else 0)).sum
+
+def nScal (reps : List Rep) : Q :=
+  (reps.map (fun r => if r.weyl then 0 else 2 * r.mult * dtot r)).sum
+
+/-! ### Standard Model -/
+
+def smGauge : Fin 3 → Q := vec3 0 2 3
+
+def smQ : Rep := ⟨true, 3, vec3 1 2 3, vec3 (0.6 / 36) 0.5 0.5, vec3 (0.6 / 36) 0.75 (4 / 3)⟩
+def smU : Rep := ⟨true, 3, vec3 1 1 3, vec3 (0.6 * 4 / 9) 0 0.5, vec3 (0.6 * 4 / 9) 0 (4 / 3)⟩
+def smD : Rep := ⟨true, 3, vec3 1 1 3, vec3 (0.6 / 9) 0 0.5, vec3 (0.6 / 9) 0 (4 / 3)⟩
+def smL : Rep := ⟨true, 3, vec3 1 2 1, vec3 (0.6 * 0.25) 0.5 0, vec3 (0.6 * 0.25) 0.75 0⟩
+def smE : Rep := ⟨true, 3, vec3 1 1 1, vec3 0.6 0 0, vec3 0.6 0 0⟩
+def smH : Rep := ⟨false, 1, vec3 1 2 1, vec3 (0.6 * 0.25) 0.5 0, vec3 (0.6 * 0.25) 0.75 0⟩
+
+def smReps : List Rep := [smQ, smU, smD, smL, smE, smH]
+
+theorem sm_nF : nFerm smReps = 90
+  -- [proof body elided]
+theorem sm_nScal : nScal smReps = 4
+  -- [proof body elided]
+theorem sm_b1 : b1Of smGauge smReps 0 = 41 / 10
+  -- [proof body elided]
+theorem sm_b2 : b1Of smGauge smReps 1 = -(19 / 6)
+  -- [proof body elided]
+theorem sm_b3 : b1Of smGauge smReps 2 = -7
+  -- [proof body elided]
+theorem sm_B11 : b2Of smGauge smReps 0 0 = 199 / 50
+  -- [proof body elided]
+theorem sm_B12 : b2Of smGauge smReps 0 1 = 27 / 10
+  -- [proof body elided]
+theorem sm_B13 : b2Of smGauge smReps 0 2 = 44 / 5
+  -- [proof body elided]
+theorem sm_B21 : b2Of smGauge smReps 1 0 = 9 / 10
+  -- [proof body elided]
+theorem sm_B22 : b2Of smGauge smReps 1 1 = 35 / 6
+  -- [proof body elided]
+theorem sm_B23 : b2Of smGauge smReps 1 2 = 12
+  -- [proof body elided]
+theorem sm_B31 : b2Of smGauge smReps 2 0 = 11 / 10
+  -- [proof body elided]
+theorem sm_B32 : b2Of smGauge smReps 2 1 = 9 / 2
+  -- [proof body elided]
+theorem sm_B33 : b2Of smGauge smReps 2 2 = -26
+  -- [proof body elided]
+/-! ### PS-3 (E6 complete 27_F) -/
+
+def psGauge : Fin 3 → Q := vec3 4 2 2
+
+def psPsiL (g : Q) : Rep :=
+  ⟨true, g, vec3 4 2 1, vec3 0.5 0.5 0, vec3 (15 / 4) 0.75 0⟩
+def psPsiR (g : Q) : Rep :=
+  ⟨true, g, vec3 4 1 2, vec3 0.5 0 0.5, vec3 (15 / 4) 0 0.75⟩
+def psPhi : Rep := ⟨false, 1, vec3 1 2 2, vec3 0 0.5 0.5, vec3 0 0.75 0.75⟩
+def psDelta : Rep := ⟨false, 1, vec3 10 1 3, vec3 3 0 2, vec3 (9 / 2) 0 2⟩
+def psF611 (g : Q) : Rep := ⟨true, g, vec3 6 1 1, vec3 1 0 0, vec3 2.5 0 0⟩
+def psF122 (g : Q) : Rep := ⟨true, g, vec3 1 2 2, vec3 0 0.5 0.5, vec3 0 0.75 0.75⟩
+def psF111 (g : Q) : Rep := ⟨true, g, vec3 1 1 1, vec3 0 0 0, vec3 0 0 0⟩
+
+def ps3Reps (g : Q) : List Rep :=
+  [psPsiL g, psPsiR g, psPhi, psDelta, psF611 g, psF122 g, psF111 g]
+
+theorem ps3_nF (g : Q) : nFerm (ps3Reps g) = 54 * g
+  -- [proof body elided]
+theorem ps3_nScal (g : Q) : nScal (ps3Reps g) = 68
+  -- [proof body elided]
+theorem ps3_b4c (g : Q) : b1Of psGauge (ps3Reps g) 0 = -(35 / 3) + 2 * g
+  -- [proof body elided]
+theorem ps3_b2L (g : Q) : b1Of psGauge (ps3Reps g) 1 = -7 + 2 * g
+  -- [proof body elided]
+theorem ps3_b2R (g : Q) : b1Of psGauge (ps3Reps g) 2 = -(1 / 3) + 2 * g
+  -- [proof body elided]
+theorem ps3_nF_three : nFerm (ps3Reps 3) = 162
+  -- [proof body elided]
+theorem ps3_nB : 42 + nScal (ps3Reps 3) = 110
+  -- [proof body elided]
+/-- **Link 7, Theorem 7.2: the double sandwich.** -/
+theorem generation_sandwich (g : ℕ) :
+    ((54 : Q) * (g : Q) > 110 ∧ -(35 / 3 : Q) + 2 * (g : Q) < 0
+        ∧ (-7 : Q) + 2 * (g : Q) < 0) ↔ g = 3
+  -- [proof body elided]
+/-- PS-2 (minimal seesaw, `N_F = 32 N_g`) at `N_g = 3` violates `N_F > N_B = 110`. -/
+theorem ps2_excluded : ¬ ((32 : Q) * 3 > 110)
+  -- [proof body elided]
+/-- MSSM (`N_F = N_B = 124`) violates `N_F > N_B`. -/
+theorem mssm_excluded : ¬ ((124 : Q) > 124)
+  -- [proof body elided]
+end E8Core.Link7
+
+end
+
+
+====================================================================================================
+MODULE: E8Core/Link8_A5AndDualWall.lean
+====================================================================================================
+
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Basic.Complex.Basic
+
+/-!
+# Link 8 — Axiom V finale: electroweak, Z3 x Z3 colour singlet, non-abelian Gauss law
+
+(8.2) neutral gauge-boson mass matrix: det = 0, photon massless and orthogonal to Z, rho = 1.
+(8.3) the Z3 x Z3 colour-singlet selection rule.
+(8.4) abstract symplectic-leapfrog Gauss-law conservation: drift invariance and the
+      pairwise cancellation of the kick's anti-Hermitian contributions.
+(8.1) the A5-perpendicular golden-ratio mixing is recorded as a separate open item.
+-/
+
+public section
+
+namespace E8Core.Link8
+
+open Matrix
+
+/-! ### 8.2 Electroweak breaking -/
+
+noncomputable def Mneutral (g1 g2 v : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![v ^ 2 / 4 * g2 ^ 2, -(v ^ 2 / 4 * g1 * g2);
+     -(v ^ 2 / 4 * g1 * g2), v ^ 2 / 4 * g1 ^ 2]
+
+/-- **8.2(a): the neutral mass matrix is singular.** -/
+theorem ew_det_zero (g1 g2 v : ℝ) : (Mneutral g1 g2 v).det = 0
+  -- [proof body elided]
+/-- **8.2(a): the photon `(g1, g2)` has exactly zero mass.** -/
+theorem photon_massless (g1 g2 v : ℝ) :
+    Mneutral g1 g2 v *ᵥ ![g1, g2] = 0
+  -- [proof body elided]
+/-- **8.2(b): the `Z^0` eigenvector `(g2, -g1)` is orthogonal to the photon.** -/
+theorem photon_Z_orthogonal (g1 g2 : ℝ) : g1 * g2 + g2 * (-g1) = 0
+  -- [proof body elided]
+/-- **8.2(b): `M_Z^2 = (v^2/4)(g1^2 + g2^2)`.** -/
+theorem Z_mass (g1 g2 v : ℝ) :
+    Mneutral g1 g2 v *ᵥ ![g2, -g1] = (v ^ 2 / 4 * (g1 ^ 2 + g2 ^ 2)) • ![g2, -g1]
+  -- [proof body elided]
+/-- **8.2(c): custodial ratio `rho = M_W^2/(M_Z^2 cos^2 theta_W) = 1`.** -/
+theorem rho_eq_one (g1 g2 v : ℝ) (hv : v ≠ 0) (hg : g2 ≠ 0)
+    (hden : g1 ^ 2 + g2 ^ 2 ≠ 0) :
+    (v ^ 2 / 4 * g2 ^ 2)
+        / ((v ^ 2 / 4 * (g1 ^ 2 + g2 ^ 2)) * (g2 ^ 2 / (g1 ^ 2 + g2 ^ 2))) = 1
+  -- [proof body elided]
+/-! ### 8.3 `Z3 x Z3` colour-singlet selection rule -/
+
+theorem omega_four {ω : ℂ} (h3 : ω ^ 3 = 1) : ω ^ 4 = ω
+  -- [proof body elided]
+theorem omega_five {ω : ℂ} (h3 : ω ^ 3 = 1) : ω ^ 5 = ω ^ 2
+  -- [proof body elided]
+theorem omega_six {ω : ℂ} (h3 : ω ^ 3 = 1) : ω ^ 6 = 1
+  -- [proof body elided]
+/-- A primitive cube root satisfies `1 + w + w^2 = 0`. -/
+theorem cube_sum_zero {ω : ℂ} (h3 : ω ^ 3 = 1) (hne : ω ≠ 1) : 1 + ω + ω ^ 2 = 0
+  -- [proof body elided]
+/-- **8.3 general form**: for any primitive cube root, the `a - b` phase sum vanishes. -/
+theorem z3_general (ζ : ℂ) (hζ3 : ζ ^ 3 = 1) (hζne : ζ ≠ 1) :
+    (∑ a : Fin 3, ∑ b : Fin 3, ζ ^ ((a : ℕ) + 3 - (b : ℕ))) = 0
+  -- [proof body elided]
+/-- **8.3: `k = 1` gives `0`** (single quark / diquark cannot cross the wall). -/
+theorem z3_sum_one (ω : ℂ) (h3 : ω ^ 3 = 1) (hne : ω ≠ 1) :
+    (∑ a : Fin 3, ∑ b : Fin 3, ω ^ ((a : ℕ) + 3 - (b : ℕ))) = 0
+  -- [proof body elided]
+/-- **8.3: `k = 2` gives `0`.** -/
+theorem z3_sum_two (ω : ℂ) (h3 : ω ^ 3 = 1) (hne : ω ≠ 1) :
+    (∑ a : Fin 3, ∑ b : Fin 3, ω ^ (2 * ((a : ℕ) + 3 - (b : ℕ)))) = 0
+  -- [proof body elided]
+/-- **8.3: `k = 3` gives `9`** (only the colour-singlet three-quark state crosses). -/
+theorem z3_sum_three (ω : ℂ) (h3 : ω ^ 3 = 1) :
+    (∑ a : Fin 3, ∑ b : Fin 3, ω ^ (3 * ((a : ℕ) + 3 - (b : ℕ)))) = 9
+  -- [proof body elided]
+/-! ### 8.4 Abstract non-abelian Gauss-law conservation -/
+
+abbrev M3 := Matrix (Fin 3) (Fin 3) ℂ
+
+/-- The anti-Hermitian force contribution of one plaquette's holonomy `P`. -/
+noncomputable def kickTerm (P : M3) : M3 := (Complex.I / 2) • (P - Pᴴ)
+
+/-- **8.4(a): the two adjacent holonomies `P` and `P^H` cancel exactly.** -/
+theorem kick_cancel (P : M3) : kickTerm P + kickTerm Pᴴ = 0
+  -- [proof body elided]
+/-- **8.4(b): the drift step leaves the transported electric field invariant.**
+With `U' = W U`, `W^H W = 1` and `W E = E W`, one has `U'^H E U' = U^H E U`. -/
+theorem drift_invariant {U E W : M3} (hunit : Wᴴ * W = 1) (hcomm : W * E = E * W) :
+    (W * U)ᴴ * E * (W * U) = Uᴴ * E * U
+  -- [proof body elided]
+/-! ### 8.1 A5-perpendicular GR1 golden-ratio mixing -/
+
+/-- The unnormalised icosahedral generator `S0 = sqrt5 * S`, with `1/phi = phi - 1`. -/
+noncomputable def S0 (r2 φ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![1, r2, r2; r2, -φ, φ - 1; r2, φ - 1, -φ]
+
+/-- The normalised generator `S = (sqrt5/5) S0`. -/
+noncomputable def Sg (r2 r5 φ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  (r5 / 5) • S0 r2 φ
+
+/-- The `mu-tau` permutation `U`, commuting with `Sg` (Klein four-group). -/
+noncomputable def Ug : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![-1, 0, 0; 0, 0, -1; 0, -1, 0]
+
+theorem gr1_U_sq : Ug * Ug = 1
+  -- [proof body elided]
+theorem gr1_U_det : Ug.det = 1
+  -- [proof body elided]
+theorem gr1_S0_sq {r2 φ : ℝ} (h2 : r2 ^ 2 = 2) (hφ : φ ^ 2 = φ + 1) :
+    S0 r2 φ * S0 r2 φ = (5 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)
+  -- [proof body elided]
+theorem gr1_S_sq {r2 r5 φ : ℝ} (h2 : r2 ^ 2 = 2) (h5 : r5 ^ 2 = 5) (hφ : φ ^ 2 = φ + 1)
+    (_hr5 : r5 ≠ 0) : Sg r2 r5 φ * Sg r2 r5 φ = 1
+  -- [proof body elided]
+theorem gr1_SU_comm {r2 r5 φ : ℝ} : Sg r2 r5 φ * Ug = Ug * Sg r2 r5 φ
+  -- [proof body elided]
+/-! #### GR1 eigenvectors and the golden-ratio angle -/
+
+/-- `beta = (sqrt5 - 1)/(2 sqrt2)`, so that `sqrt2 * beta = 1/phi`. -/
+noncomputable def beta (r2 r5 : ℝ) : ℝ := (r5 - 1) / (2 * r2)
+
+noncomputable def vGR1 (r2 r5 : ℝ) : Fin 3 → ℝ := ![1, beta r2 r5, beta r2 r5]
+
+noncomputable def vGR1b (r2 r5 : ℝ) : Fin 3 → ℝ :=
+  ![2 * beta r2 r5, -1, -1]
+
+noncomputable def vGR1c : Fin 3 → ℝ := ![0, 1, -1]
+
+theorem gr1_S0_eig1 {r2 r5 : ℝ} (h2 : r2 ^ 2 = 2) (h5 : r5 ^ 2 = 5) (hr2 : r2 ≠ 0) :
+    S0 r2 ((1 + r5) / 2) *ᵥ vGR1 r2 r5 = r5 • vGR1 r2 r5
+  -- [proof body elided]
+theorem gr1_S_eig1 {r2 r5 φ : ℝ} (h2 : r2 ^ 2 = 2) (h5 : r5 ^ 2 = 5)
+    (hr2 : r2 ≠ 0) (hφr : 2 * φ = 1 + r5) :
+    Sg r2 r5 φ *ᵥ vGR1 r2 r5 = vGR1 r2 r5
+  -- [proof body elided]
+/-- **8.1: the zero-parameter golden-ratio mixing angle.**
+`sin^2 theta12 = 2 beta^2/(1+2 beta^2) = (5 - sqrt5)/10`. -/
+theorem gr1_sin_sq {r2 r5 : ℝ} (h2 : r2 ^ 2 = 2) (h5 : r5 ^ 2 = 5) (hr2 : r2 ≠ 0) :
+    2 * (beta r2 r5) ^ 2 / (1 + 2 * (beta r2 r5) ^ 2) = (5 - r5) / 10
+  -- [proof body elided]
+/-- **8.1: `tan theta12 = sqrt2 * beta = (sqrt5 - 1)/2 = 1/phi`.** -/
+theorem gr1_tan {r2 r5 φ : ℝ} (_h5 : r5 ^ 2 = 5) (hφ : φ ^ 2 = φ + 1) (hφr : 2 * φ = 1 + r5)
+    (hr2 : r2 ≠ 0) : r2 * beta r2 r5 = 1 / φ
+  -- [proof body elided]
+end E8Core.Link8
+
+
+end
+
+
+====================================================================================================
+MODULE: E8Core/LogBridge.lean
+====================================================================================================
+
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Rat.Defs
+
+/-!
+# LogBridge — Lean-proved decimal brackets for Rust log values
+
+Each theorem below is a strict two-sided decimal bracket around a value that a
+Rust engine prints in `logs/*.log`. `tools/verify_lean.sh` (gate B) extracts the
+printed numbers and checks that they fall inside the Lean-proved bracket, closing
+the Lean <-> Rust <-> docs loop without any floating-point trust on the Lean side.
+-/
+
+public section
+
+namespace E8Core.LogBridge
+
+/-! ### 9B-m1 spinodal ratio `q_spinodal/q0 = 64/125` -/
+
+theorem spinodal_ratio_exact : (64 / 125 : ℚ) = 0.512
+  -- [proof body elided]
+/-- The printed value `0.512` rounds `64/125`; the bracket is `[0.5115, 0.5125]`. -/
+theorem spinodal_ratio_bracket :
+    (0.5115 : ℚ) ≤ 64 / 125 ∧ (64 / 125 : ℚ) ≤ 0.5125
+  -- [proof body elided]
+/-! ### 10B PS-3 one-loop coefficients at `N_g = 3` -/
+
+theorem b4c_at_three : (-(35 / 3 : ℚ) + 2 * 3) = -(17 / 3)
+  -- [proof body elided]
+theorem b2L_at_three : (-7 + 2 * (3 : ℚ)) = -1
+  -- [proof body elided]
+theorem b2R_at_three : (-(1 / 3 : ℚ) + 2 * 3) = 17 / 3
+  -- [proof body elided]
+/-- The log prints `-5.67`: the exact value `-17/3` lies in `[-5.675, -5.665]`. -/
+theorem b4c_bracket :
+    (-5.675 : ℚ) ≤ -(17 / 3) ∧ (-(17 / 3) : ℚ) ≤ -5.665
+  -- [proof body elided]
+theorem b2R_bracket :
+    (5.665 : ℚ) ≤ 17 / 3 ∧ (17 / 3 : ℚ) ≤ 5.675
+  -- [proof body elided]
+/-! ### 10D golden-ratio mixing angle `tan theta12 = 1/phi` -/
+
+noncomputable def golden : ℝ := (Real.sqrt 5 - 1) / 2
+
+theorem sqrt5_bounds : 2.2360679 < Real.sqrt 5 ∧ Real.sqrt 5 < 2.236068
+  -- [proof body elided]
+/-- The log prints `0.61803399`: the exact `(sqrt5-1)/2` lies in `[0.6180339, 0.6180340]`. -/
+theorem golden_bracket : 0.6180339 ≤ golden ∧ golden ≤ 0.6180340
+  -- [proof body elided]
+/-- `(sqrt5-1)/2 = 1/phi` with `phi = (1+sqrt5)/2`. -/
+theorem golden_eq_inv_phi : golden = 1 / ((1 + Real.sqrt 5) / 2)
+  -- [proof body elided]
+/-! ### Counting brackets -/
+
+theorem roots_total : (112 : ℕ) + 128 = 240
+  -- [proof body elided]
+theorem a5_order_bracket : (60 : ℕ) = 60
+  -- [proof body elided]
+theorem ih_order_bracket : (120 : ℕ) = 120
+  -- [proof body elided]
+end E8Core.LogBridge
+
+end
+
+
+====================================================================================================
+MODULE: E8Core/Rings/GoldenInt.lean
+====================================================================================================
+
+module
+
+public import Mathlib.Algebra.QuadraticAlgebra.Defs
+public import Mathlib.Tactic
+
+/-!
+# GoldenInt — the exact quadratic integer ring `Z[phi]`, `phi^2 = phi + 1`
+
+`GoldenInt` is Mathlib's `QuadraticAlgebra ℤ 1 1`: pairs `(a, b)` representing
+`a + b * phi` with `phi^2 = 1 + phi`. It carries a full `CommRing` structure and
+a computable `DecidableEq`, so all icosahedron identities can be checked by the
+kernel (`decide`) without any floating point.
+-/
+
+public section
+
+namespace E8Core.Rings
+
+abbrev GoldenInt := QuadraticAlgebra ℤ 1 1
+
+/-- The golden ratio `phi = (1 + sqrt 5)/2`, satisfying `phi^2 = phi + 1`. -/
+@[expose] def phi : GoldenInt := ⟨0, 1⟩
+
+theorem phi_sq : phi * phi = phi + 1
+  -- [proof body elided]
+theorem phi_sq_pow : phi ^ 2 = phi + 1
+  -- [proof body elided]
+theorem phi_ne_zero : phi ≠ 0
+  -- [proof body elided]
+theorem phi_ne_one : phi ≠ 1
+  -- [proof body elided]
+theorem phi_neg_sq : (-phi) * (-phi) = phi + 1
+  -- [proof body elided]
+/-- `phi^4 = 3 phi + 2`, the identity behind `1 + phi^4 = 3 phi^2`. -/
+theorem phi_four : phi ^ 4 = 3 * phi + 2
+  -- [proof body elided]
+end E8Core.Rings
+
+end
+
+
+====================================================================================================
+END OF INDEX -- full sources in LEAN4_FULL_SOURCE.txt
+====================================================================================================
