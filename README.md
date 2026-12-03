@@ -1,5 +1,8 @@
 # e8-multispin-bh-entropy
 
+[![CI](https://github.com/kqalea/e8-multispin-bh-entropy/actions/workflows/ci.yml/badge.svg)](https://github.com/kqalea/e8-multispin-bh-entropy/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24759523.svg)](https://doi.org/10.5281/zenodo.24759523)
+
 Six dependency-free Rust engines that compute multi-spin entanglement area laws on a 3D
 E8 → H3 icosahedral quasicrystal, the induced Newton constant they imply, and the universal
 logarithmic corrections to black-hole entropy.
