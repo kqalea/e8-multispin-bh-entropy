@@ -121,16 +121,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install elan
+      - name: Install elan and the pinned toolchain
+        # elan-init with --default-toolchain none leaves no toolchain on the box, and then any
+        # elan shim fails with "no default toolchain configured" before it ever reads the pin.
+        # Install the exact toolchain from formal/lean-toolchain here instead, so the failure
+        # mode is a clear missing-version error rather than a confusing shim complaint.
         run: |
           set -eux
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          TC=$(cat formal/lean-toolchain)
+          echo "pinned toolchain: $TC"
+          "$HOME/.elan/bin/elan" toolchain install "$TC"
+          "$HOME/.elan/bin/elan" default "$TC"
 
-      - name: Show the pinned toolchain
+      - name: Show the resolved toolchain
+        working-directory: formal
         run: |
-          cat formal/lean-toolchain
+          cat lean-toolchain
           lake --version
 
       - name: Fetch the Mathlib build cache
